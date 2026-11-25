@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="An interactive, cycle-level view of one GPU SM executing a memory-bound FP32 decode matrix-vector product."
+    />
+    <title>Decode · Inside one SM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <meta name="color-scheme" content="dark" />
+    <style>html,body{color:#edf2f7;background:#07080b}</style>
+    <script type="module" crossorigin src="../assets/smToResultsDecode-D07mwkOd.js"></script>
+    <link rel="modulepreload" crossorigin href="../assets/modulepreload-polyfill-P2Xu9kJm.js">
+    <link rel="modulepreload" crossorigin href="../assets/render-performance-CrZQPUxh.js">
+    <link rel="modulepreload" crossorigin href="../assets/sm-timing-DeleHBop.js">
+    <link rel="modulepreload" crossorigin href="../assets/timeline-DWXhnMUK.js">
+    <link rel="modulepreload" crossorigin href="../assets/sm-page-CC3EWd1Y.js">
+    <link rel="stylesheet" crossorigin href="../assets/sm-page-DSlh-Cwg.css">
+  </head>
+  <body>
+    <div id="viewport"></div>
+    <div id="hud">
+      <header class="top">
+        <div class="identity">
+          <p class="eyebrow">Inside one SM · decode · FP32</p>
+          <h1>x[1×256] · W[256×32] → y[1×32]</h1>
+          <div class="legend" aria-label="Data colors">
+            <span><i class="swatch x"></i>x · activations</span>
+            <span><i class="swatch w"></i>W · weights</span>
+            <span><i class="swatch y"></i>y · running sums</span>
+            <span><i class="swatch active"></i>issuing warp</span>
+          </div>
+        </div>
+        <div class="phase-copy" aria-live="polite">
+          <p id="phase-kicker" class="eyebrow">Step 1 / 9</p>
+          <h2 id="phase-title"></h2>
+          <p id="phase-body"></p>
+        </div>
+      </header>
+
+
+      <section class="card timeline" aria-label="Cycle timeline for this SM">
+        <header>
+          <p class="eyebrow">Cycle timeline · 8 warps</p>
+          <div class="chips" aria-hidden="true">
+            <span class="issue"><i></i>issue</span>
+            <span class="wait"><i></i>waiting on L2 or shared memory</span>
+            <span class="compute"><i></i>FFMA</span>
+            <span class="result"><i></i>shuffle + FADD</span>
+            <span class="store"><i></i>store</span>
+          </div>
+          <span class="tl-summary">a W chunk lands every <b id="chunk-interval">64 cycles</b> · each warp has <b id="math-per-load">6 cycles</b> of FFMA for it</span>
+        </header>
+        <div id="timeline"></div>
+      </section>
+
+      <footer class="transport">
+        <a class="home" href="../">← Main page</a>
+        <button id="play" type="button">Play</button>
+        <div class="scrub-wrap">
+          <div id="marks" class="marks even"></div>
+          <input id="scrub" type="range" min="0" max="42" step="0.01" value="0" aria-label="Timeline" />
+        </div>
+        <span id="clock">cyc 000</span>
+      </footer>
+      <p class="hint">Space play · ← → scrub · drag the timeline to seek · drag the scene to orbit · illustrative H100-class timing</p>
+    </div>
+  </body>
+</html>

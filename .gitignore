@@ -1,6 +1,5 @@
 .DS_Store
 node_modules/
-dist/
 .server.log
 __pycache__/
 *.py[cod]
