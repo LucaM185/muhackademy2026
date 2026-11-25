@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"]
+  },
+  "include": ["HBMtoSM/src", "HBMtoSM-decode/src", "HBMtoSM-compare/src", "HBMtoSM-multigpu-decode/src", "HBMtoSM-multigpu-prefill/src", "SMtoResults/src", "SMtoResults-decode/src", "vite.config.ts"]
+}

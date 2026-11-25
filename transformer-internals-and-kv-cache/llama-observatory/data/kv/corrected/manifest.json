@@ -1,0 +1,232 @@
+{
+  "format": "float32 little-endian, token/head/dimension",
+  "source": "llama.cpp FP16 state; legacy parser output reordered",
+  "tokens": [
+    128000,
+    791,
+    3925,
+    315,
+    25213,
+    5039,
+    1268,
+    6848,
+    5944,
+    505,
+    38696,
+    311,
+    3318,
+    12933,
+    13,
+    362,
+    43678,
+    16181,
+    264,
+    8668,
+    315,
+    11460,
+    323,
+    10800,
+    1855,
+    4037,
+    1139,
+    264,
+    4724,
+    13,
+    63120,
+    15714,
+    279,
+    1646,
+    16343,
+    2038,
+    505,
+    6931,
+    11460,
+    11,
+    1418,
+    279,
+    1401,
+    323,
+    907,
+    6636,
+    10756,
+    62671,
+    44713,
+    13,
+    9062,
+    6324,
+    2098,
+    1572,
+    1202,
+    13340,
+    1603,
+    279,
+    1646,
+    56978,
+    279,
+    1828,
+    3492,
+    13
+  ],
+  "layers": [
+    {
+      "layer": 0,
+      "shape": [
+        64,
+        8,
+        64
+      ],
+      "K": "data/kv/corrected/layer_00_K.f32.bin",
+      "V": "data/kv/corrected/layer_00_V.f32.bin"
+    },
+    {
+      "layer": 1,
+      "shape": [
+        64,
+        8,
+        64
+      ],
+      "K": "data/kv/corrected/layer_01_K.f32.bin",
+      "V": "data/kv/corrected/layer_01_V.f32.bin"
+    },
+    {
+      "layer": 2,
+      "shape": [
+        64,
+        8,
+        64
+      ],
+      "K": "data/kv/corrected/layer_02_K.f32.bin",
+      "V": "data/kv/corrected/layer_02_V.f32.bin"
+    },
+    {
+      "layer": 3,
+      "shape": [
+        64,
+        8,
+        64
+      ],
+      "K": "data/kv/corrected/layer_03_K.f32.bin",
+      "V": "data/kv/corrected/layer_03_V.f32.bin"
+    },
+    {
+      "layer": 4,
+      "shape": [
+        64,
+        8,
+        64
+      ],
+      "K": "data/kv/corrected/layer_04_K.f32.bin",
+      "V": "data/kv/corrected/layer_04_V.f32.bin"
+    },
+    {
+      "layer": 5,
+      "shape": [
+        64,
+        8,
+        64
+      ],
+      "K": "data/kv/corrected/layer_05_K.f32.bin",
+      "V": "data/kv/corrected/layer_05_V.f32.bin"
+    },
+    {
+      "layer": 6,
+      "shape": [
+        64,
+        8,
+        64
+      ],
+      "K": "data/kv/corrected/layer_06_K.f32.bin",
+      "V": "data/kv/corrected/layer_06_V.f32.bin"
+    },
+    {
+      "layer": 7,
+      "shape": [
+        64,
+        8,
+        64
+      ],
+      "K": "data/kv/corrected/layer_07_K.f32.bin",
+      "V": "data/kv/corrected/layer_07_V.f32.bin"
+    },
+    {
+      "layer": 8,
+      "shape": [
+        64,
+        8,
+        64
+      ],
+      "K": "data/kv/corrected/layer_08_K.f32.bin",
+      "V": "data/kv/corrected/layer_08_V.f32.bin"
+    },
+    {
+      "layer": 9,
+      "shape": [
+        64,
+        8,
+        64
+      ],
+      "K": "data/kv/corrected/layer_09_K.f32.bin",
+      "V": "data/kv/corrected/layer_09_V.f32.bin"
+    },
+    {
+      "layer": 10,
+      "shape": [
+        64,
+        8,
+        64
+      ],
+      "K": "data/kv/corrected/layer_10_K.f32.bin",
+      "V": "data/kv/corrected/layer_10_V.f32.bin"
+    },
+    {
+      "layer": 11,
+      "shape": [
+        64,
+        8,
+        64
+      ],
+      "K": "data/kv/corrected/layer_11_K.f32.bin",
+      "V": "data/kv/corrected/layer_11_V.f32.bin"
+    },
+    {
+      "layer": 12,
+      "shape": [
+        64,
+        8,
+        64
+      ],
+      "K": "data/kv/corrected/layer_12_K.f32.bin",
+      "V": "data/kv/corrected/layer_12_V.f32.bin"
+    },
+    {
+      "layer": 13,
+      "shape": [
+        64,
+        8,
+        64
+      ],
+      "K": "data/kv/corrected/layer_13_K.f32.bin",
+      "V": "data/kv/corrected/layer_13_V.f32.bin"
+    },
+    {
+      "layer": 14,
+      "shape": [
+        64,
+        8,
+        64
+      ],
+      "K": "data/kv/corrected/layer_14_K.f32.bin",
+      "V": "data/kv/corrected/layer_14_V.f32.bin"
+    },
+    {
+      "layer": 15,
+      "shape": [
+        64,
+        8,
+        64
+      ],
+      "K": "data/kv/corrected/layer_15_K.f32.bin",
+      "V": "data/kv/corrected/layer_15_V.f32.bin"
+    }
+  ]
+}

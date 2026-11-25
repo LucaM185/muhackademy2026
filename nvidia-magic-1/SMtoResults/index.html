@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="An interactive, cycle-level view of one GPU SM: twelve warps hide shared-memory latency behind each other while one pipelined Tensor Core accumulates C."
+    />
+    <title>Prefill · Inside one SM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+    <meta name="color-scheme" content="dark" />
+    <style>html, body { background: #07080b; color: #edf2f7; }</style>
+    <link rel="stylesheet" href="/src/sm-view.css" />
+  </head>
+  <body>
+    <div id="viewport"></div>
+    <div id="hud">
+      <header class="top">
+        <div class="identity">
+          <p class="eyebrow">Inside one SM · prefill · Tensor Core</p>
+          <h1>Shared memory → Tensor Core → C</h1>
+          <div class="legend" aria-label="Data colors">
+            <span><i class="swatch x"></i>A · operand</span>
+            <span><i class="swatch w"></i>B · operand</span>
+            <span><i class="swatch y"></i>C · accumulators</span>
+            <span><i class="swatch active"></i>issuing warp</span>
+          </div>
+        </div>
+        <div class="phase-copy" aria-live="polite">
+          <p id="phase-kicker" class="eyebrow">Step 1 / 10</p>
+          <h2 id="phase-title"></h2>
+          <p id="phase-body"></p>
+        </div>
+      </header>
+
+      <section class="card timeline" aria-label="Cycle timeline for this SM">
+        <header>
+          <p class="eyebrow">Cycle timeline · 12 warps</p>
+          <div class="chips" aria-hidden="true">
+            <span class="issue"><i></i>issue</span>
+            <span class="wait"><i></i>waiting on shared memory</span>
+            <span class="compute"><i></i>Tensor Core stage S1–S4</span>
+            <span class="hold"><i></i>C in registers</span>
+            <span class="store"><i></i>write back</span>
+          </div>
+          <span class="tl-summary">one Tensor Core · a new MMA enters <b id="tensor-interval">every 4 cycles</b> · each takes <b id="math-per-load">16 cycles</b></span>
+        </header>
+        <div id="timeline"></div>
+      </section>
+
+      <footer class="transport">
+        <a class="home" href="../">← Main page</a>
+        <button id="play" type="button">Play</button>
+        <div class="scrub-wrap">
+          <div id="marks" class="marks even"></div>
+          <input id="scrub" type="range" min="0" max="64" step="0.01" value="0" aria-label="Timeline" />
+        </div>
+        <span id="clock">cyc 000</span>
+      </footer>
+      <p class="hint">Space play · ← → scrub · drag the timeline to seek · drag the scene to orbit</p>
+    </div>
+    <script type="module" src="/SMtoResults/src/main.ts"></script>
+  </body>
+</html>

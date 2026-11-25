@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!--
+  Precompute mdbr-leaf-ir vectors for every word in the examples and in data/layers/words.json,
+  so the page can draw the RAG view without downloading the 46 MB model (it is fetched only
+  when a word outside this list is used). Runs the same transformers.js model as the page.
+
+  Serve the repo root (python3 -m http.server), open
+  http://localhost:8000/tools/export_leaf_cache.html, wait for "Download" and save the file
+  as data/leaf_cache.json.
+-->
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <script type="importmap">
+      { "imports": { "@huggingface/transformers": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.1/+esm" } }
+    </script>
+  </head>
+  <body>
+    <pre id="out">running…</pre>
+    <script type="module">
+      import { LeafEmbeddings } from "../lib/leaf.js";
+      import { collectWords } from "../lib/engine.js";
+      import { EXAMPLES } from "../lib/examples.js";
+
+      const out = document.getElementById("out");
+      try {
+        const listed = await fetch("../data/layers/words.json").then((r) => r.json());
+        const fromExamples = Object.values(EXAMPLES).flatMap((ex) =>
+          collectWords({ ...ex, references: ex.refs.split("\n") })
+        );
+        const words = [...new Set([...fromExamples, ...listed])];
+        const leaf = await LeafEmbeddings.load();
+        await leaf.prepare(words);
+        const dim = leaf.cache.get(words[0]).length;
+        const all = new Float32Array(words.length * dim);
+        words.forEach((w, i) => all.set(leaf.cache.get(w), i * dim));
+        const bytes = new Uint8Array(all.buffer);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        const json = JSON.stringify({ model: "MongoDB/mdbr-leaf-ir", dtype: "fp16", dim, words, f32: btoa(bin) });
+        out.textContent = json;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+        a.download = "leaf_cache.json";
+        a.textContent = `Download (${words.length} words)`;
+        document.body.prepend(a);
+      } catch (err) {
+        out.textContent = `ERROR ${err.message}`;
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+.env
+.env.*
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+*.gguf
+*.safetensors
+/models/
+/llama-observatory/data/kv/parsed/
+/llama-observatory/data/reference_cache.npz

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Inside Llama · Quantizzazione della KV cache</title>
+  <link rel="stylesheet" href="site.css?v=absolute-axis">
+  <script>
+    if (new URLSearchParams(location.search).has('embed')) {
+      document.documentElement.classList.add('embedded');
+    }
+  </script>
+</head>
+<body>
+<main id="cache">
+  <nav class="tabs page-links" aria-label="Pagine dell’osservatorio">
+    <a href="index.html#flow">Tabella del forward pass</a>
+  </nav>
+  <section id="quant" aria-labelledby="quant-title">
+    <div class="hero">
+      <div>
+        <h1 id="quant-title">Quantizzazione della <em>KV cache.</em></h1>
+        <p>Confronto offline sulla cache FP16 di Llama 3.2 1B, a partire da un prompt di 64 token.</p>
+      </div>
+      <div class="switch" role="group" aria-label="Tensore per tutti i grafici">
+        <button type="button" data-kv-kind="K" aria-pressed="false">K</button>
+        <button type="button" data-kv-kind="V" class="active" aria-pressed="true">V</button>
+      </div>
+    </div>
+    <p class="rank-note" id="magnitude-note">Sull’asse X c’è il modulo originale FP16, mediato sui vettori selezionati dopo aver allineato le componenti dalla più grande alla più piccola. I valori grandi sono a sinistra. Ogni metodo è confrontato sulle stesse coordinate originali.</p>
+
+    <article class="chart-card" id="mean">
+      <div class="chart-title">
+        <div><h3>FP4 vs FP8 vs FP4+Q vs LM+Q</h3>
+          <p id="mean-description">Media su 1.536 vettori dei layer 0–2 (64 posizioni × 8 teste × 3 layer).</p>
+        </div>
+        <label class="chart-control">Mostra
+          <select id="mean-metric">
+            <option value="magnitude">Modulo</option>
+            <option value="error">Errore assoluto</option>
+          </select>
+        </label>
+      </div>
+      <canvas id="errorChart" role="img" aria-label="Confronto delle curve medie in funzione del modulo FP16" aria-describedby="magnitude-note mean-description"></canvas>
+      <p class="axis-label">Modulo originale FP16</p>
+      <div class="legend" id="errorLegend"></div>
+      <div class="rank-inspect">
+        <label>Ispeziona <input id="mean-point" type="range" min="0" max="63" value="0" aria-label="Valore originale FP16 nel grafico della media"></label>
+        <output id="mean-values" for="mean-point"></output>
+      </div>
+    </article>
+
+    <article class="chart-card" id="p99">
+      <div class="chart-title">
+        <div><h3>FP4 vs FP8 vs FP4+Q vs LM+Q · <span id="rank-stat-title">top 1% per max(x)</span></h3>
+          <p id="rank-stat-description"></p>
+        </div>
+        <div class="switch" role="group" aria-label="Tensore per tutti i grafici">
+          <button type="button" data-kv-kind="K" aria-pressed="false">K</button>
+          <button type="button" data-kv-kind="V" class="active" aria-pressed="true">V</button>
+        </div>
+      </div>
+      <div class="chart-controls">
+        <label class="chart-control">Statistica
+          <select id="rank-stat">
+            <option value="max">Media sul top 1% per max(x)</option>
+            <option value="absmax">Media sul top 1% per max(|x|)</option>
+            <option value="p99">P99 dell’errore su tutti i vettori</option>
+          </select>
+        </label>
+        <label class="chart-control" id="top-metric-control">Mostra
+          <select id="top-metric">
+            <option value="magnitude">Modulo</option>
+            <option value="error">Errore assoluto</option>
+          </select>
+        </label>
+      </div>
+      <canvas id="p99Chart" role="img" aria-labelledby="rank-stat-title" aria-describedby="magnitude-note rank-stat-description"></canvas>
+      <p class="axis-label">Modulo originale FP16</p>
+      <div class="legend" id="p99Legend"></div>
+      <div class="rank-inspect">
+        <label>Ispeziona <input id="top-point" type="range" min="0" max="63" value="0" aria-label="Valore originale FP16 nel grafico dei vettori estremi"></label>
+        <output id="top-values" for="top-point"></output>
+      </div>
+    </article>
+
+    <article class="chart-card" id="top-components">
+      <div class="chart-title">
+        <div><h3>Distribuzione dell’errore per vettore (top 10% di valore assoluto)</h3>
+          <p id="component-description"></p>
+        </div>
+      </div>
+      <div class="chart-controls">
+        <label class="chart-control">Componenti
+          <select id="component-count">
+            <option value="7">Top 10% · 7 componenti (arrotondato)</option>
+            <option value="9">Prime 9 · vecchi rank 0–8</option>
+          </select>
+        </label>
+        <label class="chart-control">Errore per vettore
+          <select id="component-metric">
+            <option value="l1">Somma degli errori assoluti</option>
+            <option value="area">Area dell’errore rispetto al modulo FP16</option>
+            <option value="relative_l2">L2 relativo sulle componenti selezionate</option>
+          </select>
+        </label>
+      </div>
+      <canvas id="componentChart" role="img" aria-label="Distribuzione degli errori sulle componenti più grandi in modulo" aria-describedby="component-description component-axis"></canvas>
+      <div class="legend" id="componentLegend"></div>
+      <p class="caption" id="component-axis"></p>
+    </article>
+
+    <article class="chart-card" id="distribution">
+      <div class="chart-title">
+        <div><h3>Distribuzione dell’errore per vettore</h3>
+          <p>Ogni campione è un vettore KV di 64 componenti per layer, token e testa. L’errore L2 relativo è ‖x̂ − x‖₂ / ‖x‖₂. P90 e P99 descrivono la coda degli errori più alti.</p>
+        </div>
+        <label class="chart-control">Layer
+          <select id="distributionScope" aria-label="Layer per i percentili">
+            <option value="all">Tutti (0–15)</option>
+            <option value="first3">Solo 0–2</option>
+          </select>
+        </label>
+      </div>
+      <canvas id="quantileChart" role="img" aria-label="Errore L2 relativo in percentuale per percentile dei vettori"></canvas>
+      <div class="legend" id="quantileLegend"></div>
+      <p class="caption">Asse X: percentile dei vettori. Asse Y: errore L2 relativo (%). Ciascuna curva ordina i vettori per l’errore del proprio metodo.</p>
+      <details>
+        <summary>Tabelle dei percentili e confronto appaiato</summary>
+        <div id="percentileTables" class="metrics"></div>
+      </details>
+    </article>
+
+    <p class="caption">I moduli ricostruiti sono riportati nella scala e nelle coordinate originali, dopo dequantizzazione e rotazione inversa per i metodi +Q. <a href="data/analysis.json">Dati dei grafici</a> · <a href="data/kv/session.ggsq">Cache originale</a></p>
+  </section>
+</main>
+<script src="site.js?v=absolute-axis"></script>
+</body>
+</html>

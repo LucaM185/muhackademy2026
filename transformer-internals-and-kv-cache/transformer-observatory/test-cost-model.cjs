@@ -1,0 +1,38 @@
+const assert = require('node:assert/strict');
+const model = require('./dist/cost-model.js');
+const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < Math.max(1, expected) * 1e-10, `${actual} != ${expected}`);
+const kinds = Array.from({length:32}, (_,n)=>model.kindFor(n));
+assert.ok(kinds.every(x=>x==='mla'));
+const short=model.measure('prefill',1024);
+const long=model.measure('prefill',2048);
+near(long.kv_cache.params/short.kv_cache.params,2);
+assert.equal(short.kv_cache.flops,0);
+assert.equal(short.kv_cache.bytes,short.kv_cache.params*2);
+near(long.q_latent.flops/short.q_latent.flops,2);
+assert.ok(long.scores.flops/short.scores.flops>3.99);
+assert.equal(long.scores.params,0);
+assert.equal(long.values.params,0);
+assert.equal(short.head.flops,long.head.flops);
+assert.equal(short.embedding.flops,0);
+assert.equal(short.experts.params,3*3*2048*1536);
+assert.equal(short.experts.params,long.experts.params);
+const decodeShort=model.measure('decode',1024);
+const decodeLong=model.measure('decode',16384);
+near(decodeLong.scores.flops/decodeShort.scores.flops,16);
+assert.equal(decodeShort.q_latent.flops,decodeLong.q_latent.flops);
+assert.equal(decodeShort.experts.flops,decodeLong.experts.flops);
+for(const phase of ['prefill','decode'])for(const seq of [1024,2048,4096,8192,16384]){
+ const full=model.wholeModel(phase,seq);
+ const selected=model.measure(phase,seq);
+ const outside=['kv_cache','embedding','final_norm','head','sample'];
+ const sums={params:0,flops:0,time:0};
+ const add=r=>{for(const key of Object.keys(sums))sums[key]+=r[key];};
+ outside.forEach(id=>add(selected[id]));
+ Array.from({length:model.config.layers},()=>Object.entries(model.measure(phase,seq)).filter(([id])=>!outside.includes(id)).forEach(([,r])=>add(r)));
+ for(const key of Object.keys(sums))near(full[key],sums[key]);
+ assert.ok(Number.isFinite(full.time)&&full.time>0);
+ const reference=model.measure('prefill',1024);
+ const referenceWeights=model.wholeModel('prefill',1024).params-reference.kv_cache.params;
+ assert.equal(full.params-selected.kv_cache.params,referenceWeights);
+}
+console.log('Passed: MLA scaling, fixed-expert activity, and whole-model accounting.');

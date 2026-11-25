@@ -1,0 +1,1430 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>torch.matmul() · Muhackademy 2026</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a 1600x900 blueprint plate scaled to the window. Navy ground with a drawn grid,
+   heavy wide uppercase titles, thin light-blue strokes, mono HUD labels, orange as the only hot colour.
+   No gradients anywhere: flat fills, lines and glow only. */
+:root{
+  --bg:#0a1528; --panel:rgba(8,18,36,.72); --line:rgba(166,208,255,.28); --line2:rgba(190,220,255,.75);
+  --ink:#eef4ff; --fg:#eef4ff; --blue:#a6d0ff; --mu:#8aa3c4; --mu2:#4f6688;
+  --orange:#ff7a45; --peach:#f3a072; --navy:#1b1c3f; --amber:#ffb238; --red:#ff5454; --green:#8fe3a0; --lilac:#c7b5ff;
+  --clay:var(--orange); --sage:var(--green);
+  --sans:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --serif:var(--sans);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#04070d;color:var(--ink);font-family:var(--sans);overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%);background:var(--bg);overflow:hidden;transition:background-color .4s}
+#gridbg{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none;transition:opacity .4s}
+#stage.flash{background:var(--peach)}
+#stage.flash #gridbg,#stage.flash #ruler,#stage.flash #mm,#stage.flash .hud,#stage.flash #count{opacity:0}
+
+.slide{position:absolute;inset:0;padding:58px 110px 52px 80px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+.slide.active{opacity:1;visibility:visible}
+header{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;padding-left:0;margin-top:34px}
+header .sc{font:600 15px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--orange);text-shadow:0 0 14px rgba(255,120,60,.5)}
+h2{font-family:var(--sans);font-size:46px;font-weight:900;font-stretch:112%;letter-spacing:-.01em;line-height:.92;text-transform:uppercase;text-wrap:balance;color:var(--ink);text-shadow:0 0 28px rgba(130,185,255,.3)}
+.body{flex:1;display:flex;gap:36px;align-items:center;justify-content:center;min-height:0;position:relative}
+.side{width:470px;display:flex;flex-direction:column;gap:16px;font-size:21px;line-height:1.4;font-weight:500}
+.card{background:var(--panel);border:1.5px solid var(--line2);border-radius:0;padding:14px 18px;box-shadow:0 0 22px rgba(120,180,255,.14)}
+.mono{font-family:var(--mono)} .serif{font-family:var(--sans);font-weight:800}
+.mu{color:var(--mu)} .clay,.orange{color:var(--orange)} .amber{color:var(--amber)} .blue{color:var(--blue)} .sage{color:var(--green)} .lilac{color:var(--lilac)} .red{color:var(--red)}
+.clay,.orange{text-shadow:0 0 18px rgba(255,120,60,.35)}
+.formula{font-family:var(--mono);font-size:21px;color:#e6efff}
+.small{font-size:15px} .tag{font:600 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(190,220,255,.65)}
+canvas{display:block}
+aside.notes{display:none}
+
+/* step fragments */
+.frag{opacity:0;transform:translateY(12px);transition:opacity .45s ease,transform .5s cubic-bezier(.16,1,.3,1)}
+.frag.on{opacity:1;transform:none}
+
+/* entrance: titles wipe in, the rest arrives in order */
+.slide.enter .rise{animation:rise .65s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0)*80ms + 160ms)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.slide.enter header h2:not(.frag){animation:wipe .7s cubic-bezier(.16,1,.3,1) both .05s}
+.slide.enter header .sc{animation:wipe .5s steps(8) both}
+@keyframes wipe{from{clip-path:inset(-20px 100% -20px -20px)}to{clip-path:inset(-20px -40px -20px -20px)}}
+
+/* media placeholders: dashed frame with a drawn cross */
+.ph{position:relative;background:rgba(8,18,36,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none' viewBox='0 0 100 100'%3E%3Cpath d='M0 0L100 100M100 0L0 100' stroke='%23a6d0ff' stroke-opacity='.18' stroke-width='.4' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  border:1.5px dashed rgba(166,208,255,.5);display:flex;align-items:flex-end;justify-content:flex-start}
+.ph .lab{position:relative;z-index:1;margin:16px;font:600 12px var(--mono);letter-spacing:.16em;color:rgba(190,220,255,.65);text-transform:uppercase;background:var(--bg);padding:8px 10px;border:1px solid var(--line)}
+.ph .lab b{display:block;color:var(--ink);font:800 20px var(--sans);font-stretch:110%;text-transform:uppercase;letter-spacing:0;margin-top:4px}
+
+/* flash dividers: flat peach, navy type */
+.divider{justify-content:center;padding-left:120px}
+.divider .num{font:600 15px var(--mono);letter-spacing:.2em;color:rgba(27,28,63,.5)}
+.divider h1{font:900 118px/.86 var(--sans);font-stretch:112%;letter-spacing:-.02em;color:var(--navy);text-transform:uppercase;max-width:1380px;text-wrap:balance;margin-top:22px}
+.divider .sub{font:700 32px var(--sans);color:rgba(27,28,63,.7);margin-top:26px}
+.divider .rule{height:6px;background:var(--navy);width:0;margin-top:34px}
+.slide.enter.divider .rule{animation:grow 1s cubic-bezier(.16,1,.3,1) .3s both}
+.slide.enter.divider h1{animation:wipe .8s cubic-bezier(.16,1,.3,1) both .1s}
+@keyframes grow{to{width:420px}}
+
+/* title */
+.tgrid{flex:1;display:grid;grid-template-columns:360px 1fr 360px;gap:40px;align-items:stretch}
+.tcenter{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:10px 0}
+.kick{font:700 30px var(--sans);color:var(--ink);text-shadow:0 0 18px rgba(130,185,255,.3)}
+h1.t{font:900 96px/.86 var(--sans);font-stretch:115%;letter-spacing:-.02em;text-transform:none;color:var(--ink);text-shadow:0 0 36px rgba(130,185,255,.35)}
+h1.t .p{color:var(--orange);text-shadow:0 0 30px rgba(255,120,60,.45)}
+.subt{font:700 30px var(--sans);color:var(--blue);margin-top:14px}
+/* title: log scale bar, photos above and below the line */
+.ttop{display:flex;align-items:flex-end;justify-content:space-between;gap:40px}
+.ttop h1.t{font-size:84px}
+.ttop .subt{margin-top:10px}
+.scale{position:relative;flex:1;margin-top:10px;--lo:-9;--n:17}
+.scale .axis{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,var(--blue),var(--orange));box-shadow:0 0 14px rgba(130,185,255,.45);transform-origin:left}
+.slide.enter .scale .axis{animation:axis 1.2s cubic-bezier(.16,1,.3,1) both .1s}
+@keyframes axis{from{transform:scaleX(0)}to{transform:none}}
+.scale .tk{position:absolute;top:50%;left:calc((var(--d) - var(--lo)) / var(--n) * 100%)}
+.scale .tk::before{content:'';position:absolute;left:-.75px;top:-5px;width:1.5px;height:10px;background:rgba(166,208,255,.45)}
+.scale .tk.u::before{top:-9px;height:18px;background:rgba(166,208,255,.8)}
+.scale .tk span{position:absolute;bottom:16px;transform:translateX(-50%);font:600 13px var(--mono);letter-spacing:.08em;color:var(--mu2);white-space:nowrap}
+.scale .it{position:absolute;left:calc((var(--d) - var(--lo)) / var(--n) * 100%);width:0}
+.scale .it figure{position:absolute;width:280px;left:var(--o)}
+.scale .it.up figure{bottom:0}
+.scale .it.dn figure{top:0}
+.scale .it.up{bottom:calc(50% + 40px)}
+.scale .it.dn{top:calc(50% + 40px)}
+.scale .it::after{content:'';position:absolute;left:0;width:1.5px;height:40px;margin-left:-.75px;background:linear-gradient(var(--line2),var(--orange))}
+.scale .it.up::after{top:100%}
+.scale .it.dn::after{bottom:100%;background:linear-gradient(var(--orange),var(--line2))}
+.scale .it::before{content:'';position:absolute;left:0;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--orange);box-shadow:0 0 10px var(--orange)}
+.scale .it.up::before{top:calc(100% + 40px - 4.5px)}
+.scale .it.dn::before{bottom:calc(100% + 40px - 4.5px)}
+.scale figure{display:flex;flex-direction:column;gap:8px}
+.scale .it.dn figure{flex-direction:column-reverse}
+.scale figure img{display:block;width:100%;height:200px;object-fit:cover;border:1.5px solid var(--line2);background:#000;box-shadow:0 0 22px rgba(120,180,255,.16)}
+.scale figcaption{font:600 17px/1.25 var(--sans);color:var(--ink)}
+.scale figcaption b{display:block;font:600 14px var(--mono);color:var(--orange);letter-spacing:.04em;margin-bottom:2px}
+
+/* statements */
+.statement{font:900 72px/.92 var(--sans);font-stretch:112%;letter-spacing:-.015em;text-transform:uppercase;max-width:1250px;text-wrap:balance;text-shadow:0 0 30px rgba(130,185,255,.3)}
+.statement em{font-style:normal;color:var(--orange);text-shadow:0 0 30px rgba(255,120,60,.45)}
+.statement .low{display:block;font:700 30px var(--sans);text-transform:none;color:var(--blue);margin-top:18px;letter-spacing:0}
+
+/* gigacasting: two cut-out car bodies on a diagonal, before (Model 3) and after (Model Y) */
+.car{position:absolute;margin:0;display:flex;flex-direction:column;gap:14px}
+.car img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 34px rgba(120,180,255,.16))}
+.car figcaption{display:flex;flex-direction:column;gap:6px;font:900 40px/.9 var(--sans);font-stretch:112%;letter-spacing:-.01em;text-transform:uppercase;color:var(--ink);text-shadow:0 0 28px rgba(130,185,255,.3)}
+.car figcaption b{font:600 15px var(--mono);letter-spacing:.2em;color:var(--orange);text-shadow:0 0 14px rgba(255,120,60,.5)}
+.car figcaption::before{content:'';width:56px;height:2px;background:var(--orange);box-shadow:0 0 10px var(--orange);margin-bottom:6px}
+.car.m3{left:90px;top:92px;width:780px;transition:filter .9s ease}
+.car.my{right:120px;top:338px;width:790px;flex-direction:column-reverse}
+.car.my figcaption{align-items:flex-end;text-align:right}
+.car.my.frag{transform:translateX(70px);transition:opacity .8s ease,transform 1.1s cubic-bezier(.16,1,.3,1)}
+.car.my.frag.on{transform:none}
+.slide:has(.car.my.on) .car.m3{filter:saturate(.45) brightness(.55)}
+/* precisions: cut-out Tesla HW3 board (left) and Blackwell tensor core tower (right) */
+.pc{position:absolute;margin:0;display:flex;flex-direction:column;gap:14px}
+.pc img{display:block;filter:drop-shadow(0 0 34px rgba(120,180,255,.16))}
+.pc figcaption{display:flex;flex-direction:column;gap:6px;font:900 40px/.9 var(--sans);font-stretch:112%;letter-spacing:-.01em;text-transform:uppercase;color:var(--ink);text-shadow:0 0 28px rgba(130,185,255,.3)}
+.pc figcaption b{font:600 15px var(--mono);letter-spacing:.2em;color:var(--orange);text-shadow:0 0 14px rgba(255,120,60,.5)}
+.pc figcaption::before{content:'';width:56px;height:2px;background:var(--orange);box-shadow:0 0 10px var(--orange);margin-bottom:6px}
+.pc.hw3{left:80px;top:196px;width:640px}
+.pc.hw3 img{width:600px;height:auto}
+.pc.bw{left:900px;top:176px;width:600px;flex-direction:row;align-items:center;gap:40px}
+.pc.bw .txt{flex:1;display:flex;flex-direction:column;gap:14px}
+.pc.bw img{height:640px;width:auto}
+.pc.bw.frag{transform:translateX(60px);transition:opacity .8s ease,transform 1.1s cubic-bezier(.16,1,.3,1)}
+.pc.bw.frag.on{transform:none}
+.fmt{display:flex;align-items:baseline;gap:12px;font:600 21px var(--mono);background:var(--panel);border:1.5px solid var(--line2);padding:10px 16px;box-shadow:0 0 22px rgba(120,180,255,.14);white-space:nowrap}
+.fmt .x{color:var(--blue)} .fmt .ar{color:var(--mu)} .fmt .acc{color:var(--orange);text-shadow:0 0 14px rgba(255,120,60,.35)}
+.fmt .lab{font:500 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin-right:2px}
+.pc.hw3 .fmt{align-self:flex-start}
+.spec{font:500 15px/1.5 var(--mono);letter-spacing:.04em;color:var(--mu)}
+.prec-line{position:absolute;left:80px;bottom:58px;width:760px;text-wrap:balance;font:800 28px/1.1 var(--sans);font-stretch:108%;text-transform:uppercase;color:var(--ink);text-shadow:0 0 24px rgba(130,185,255,.3)}
+.prec-line em{font-style:normal;color:var(--orange);text-shadow:0 0 24px rgba(255,120,60,.45)}
+.credit{position:absolute;left:90px;bottom:58px;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mu2)}
+
+/* code */
+pre.code{font:500 20px/1.6 var(--mono);background:rgba(6,14,30,.9);border:1.5px solid var(--line2);padding:22px 26px;color:#e6efff;white-space:pre;box-shadow:0 0 26px rgba(120,180,255,.18)}
+pre.code .k{color:var(--orange)} pre.code .c{color:var(--mu2)} pre.code .f{color:var(--amber)} pre.code .n{color:var(--blue)}
+
+/* HUD */
+.hud{position:absolute;font:500 12px var(--mono);letter-spacing:.14em;color:rgba(170,205,255,.55);text-transform:uppercase;z-index:4;transition:opacity .4s}
+.reg{position:absolute;width:22px;height:22px;border:0 solid rgba(170,205,255,.45);z-index:4}
+#mm{position:absolute;right:110px;top:52px;font:600 15px var(--mono);letter-spacing:.06em;padding:6px 12px;border:1.5px solid var(--line);color:var(--mu2);background:var(--bg);transition:all .45s;z-index:5}
+#mm.on{color:var(--orange);border-color:var(--orange);box-shadow:0 0 18px rgba(255,122,69,.45);text-shadow:0 0 12px rgba(255,122,69,.6)}
+#mm.hide{opacity:0}
+#ruler{position:absolute;right:26px;top:110px;bottom:80px;width:46px;transition:opacity .4s}
+#ruler .tk{position:absolute;right:0;font:500 10px var(--mono);color:rgba(166,208,255,.32);transform:translateY(-50%);white-space:nowrap}
+#ruler .tk.on{color:var(--orange);font-weight:700;font-size:12px;text-shadow:0 0 10px rgba(255,122,69,.7)}
+#ruler .line{position:absolute;right:40px;top:0;bottom:0;width:1px;background:var(--line)}
+#mark,#mark2{position:absolute;right:35px;width:11px;height:11px;border:1.5px solid var(--orange);transform:translateY(-50%) rotate(45deg);transition:top .8s cubic-bezier(.16,1,.3,1),opacity .4s;box-shadow:0 0 12px var(--orange)}
+#mark2{opacity:0}
+#bar{position:absolute;left:0;bottom:0;height:2px;background:var(--orange);box-shadow:0 0 10px var(--orange);transition:width .5s}
+#count{display:none}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:40vh;overflow:auto;background:rgba(6,12,24,.97);border-top:1.5px solid var(--line2);padding:18px 28px;font:500 18px/1.55 var(--sans);color:#d8e6ff;display:none;z-index:10}
+#notes.show{display:block}
+#notes h4{color:var(--orange);font:600 12px var(--mono);margin-bottom:8px;letter-spacing:.16em}
+#notes p{margin-bottom:8px;max-width:1100px}
+#nav{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:14px;display:flex;gap:6px;z-index:11;opacity:.3;transition:opacity .3s}
+#nav:hover,#nav:focus-within{opacity:1}
+#nav button{background:rgba(10,16,28,.9);color:#cfe2ff;border:1px solid rgba(170,205,255,.4);width:42px;height:34px;font:500 14px var(--mono);cursor:pointer}
+#nav button:focus-visible{outline:2px solid var(--orange)}
+.hint{display:none}
+
+/* demo frame */
+.demo{position:relative;width:1360px;height:680px;border:1.5px solid var(--line2)}
+.demo iframe{position:absolute;inset:0;z-index:2;width:100%;height:100%;border:0;background:var(--bg)}
+.demo.zoom iframe{width:calc(100%/1.15);height:calc(100%/1.15);transform:scale(1.15);transform-origin:0 0}
+.slide.full{padding:0}
+.slide.full.active{z-index:6}
+.slide.full .demo{position:absolute;inset:0;width:auto;height:auto;border:0}
+.heat{display:grid;grid-template-columns:repeat(2,380px);gap:18px 30px}
+.heat figure{display:flex;flex-direction:column;gap:8px}
+.heat figcaption{font:600 20px var(--mono);color:var(--ink)}
+.heat img{display:block;width:380px;height:285px;image-rendering:pixelated;border:1.5px solid var(--line)}
+.heat-side{width:300px}
+.cbar{display:flex;height:22px;margin-top:10px;border:1px solid var(--line)}
+.cbar i{flex:1}
+.cbar-lab{display:flex;justify-content:space-between;font-size:13px;color:var(--mu);margin-top:6px}
+
+/* "cosa vuol dire nella pratica": pairs and their similarity on a -1..+1 bar */
+.simx{display:grid;grid-template-columns:180px 40px 180px 520px 120px 140px;column-gap:18px;row-gap:12px;align-items:center}
+.simx .sx-scale{grid-column:4;display:flex;justify-content:space-between;font:600 14px var(--mono)}
+.simx .sx-grp{grid-column:1/-1;font:600 13px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(190,220,255,.65);margin-top:6px}
+.simx .sx-row{display:contents}
+.simx .sx-row img{width:104px;height:104px;justify-self:center;image-rendering:pixelated;border:1.5px solid var(--line)}
+.simx .sx-row em{font:italic 700 30px var(--sans);text-align:center}
+.simx .sx-row b{font:900 46px var(--sans);color:var(--mu);text-align:center}
+.simx .sx-bar{position:relative;height:16px;border:1px solid var(--line)}
+.simx .sx-bar::after{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;border-left:1.5px solid var(--line2)}
+.simx .sx-bar i{position:absolute;top:0;bottom:0}
+.simx .sx-v{font:700 28px var(--mono);text-align:right}
+.simx .sx-l{font:500 20px var(--sans);color:var(--mu)}
+.simx .sx-note{grid-column:4/-1}
+.simx .frag.sx-row>*{opacity:0;transform:translateY(12px);transition:opacity .45s ease,transform .5s cubic-bezier(.16,1,.3,1)}
+.simx .frag.sx-row.on>*{opacity:1;transform:none}
+.slide.enter .simx .rise.sx-row>*{animation:rise .65s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0)*80ms + 160ms)}
+
+/* transformer blocks */
+.blk{border:1.5px solid var(--line);background:var(--panel);padding:10px 14px;font:600 18px var(--sans);text-align:center;transition:all .5s}
+.hl .mm{background:rgba(255,122,69,.14);border-color:var(--orange);color:var(--orange);box-shadow:0 0 18px rgba(255,122,69,.4)}
+
+/* buttons used by the transistor demo */
+.btns{position:absolute;display:flex;gap:12px}
+.btns button{font:600 18px var(--mono);background:var(--panel);color:var(--ink);border:1.5px solid var(--line2);padding:7px 16px;cursor:pointer}
+.btns button.on{background:var(--amber);color:#0a1528;border-color:var(--amber)}
+table td{padding-right:16px}
+
+/* magnifying lens + zoom between slides. The lens lives in stage coordinates above the slides;
+   during a zoom both slides get a camera transform and the inner one is clipped to the lens circle. */
+@property --la{syntax:'<angle>';inherits:true;initial-value:45deg}
+#lens{position:absolute;left:0;top:0;width:0;height:0;border-radius:50%;z-index:3;pointer-events:none;opacity:0;transform:scale(1.12);
+  --ez:cubic-bezier(.16,1,.3,1);transition:left .8s var(--ez),top .8s var(--ez),width .8s var(--ez),height .8s var(--ez),--la .8s var(--ez),opacity .45s ease,transform .6s var(--ez)}
+#lens.on{opacity:1;transform:none}
+#lens.snap{transition:opacity .45s ease,transform .6s var(--ez)}
+#lens.zoom,#lens.instant{transition:none}
+#lens.zoom{z-index:7;transform:none;opacity:1}
+/* the shade only has to reach the stage corners (the lens never shrinks below 1:1): a bigger one makes a huge layer to scale */
+#lens .dim{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 1800px rgba(3,7,15,.5)}
+#lens canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:none}
+#lens.mag canvas{display:block}
+#lens .ring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 3px var(--orange),0 0 28px 2px rgba(255,122,69,.55),inset 0 0 34px rgba(255,122,69,.22),inset 0 0 0 1px rgba(255,255,255,.12)}
+#lens .handle{position:absolute;left:calc(50% + 50% * cos(var(--la)));top:calc(50% + 50% * sin(var(--la)));width:150px;height:26px;margin-left:2px;
+  transform-origin:0 50%;transform:translateY(-50%) rotate(var(--la));background:#0f1f38;border:2.5px solid var(--orange);border-radius:13px;box-shadow:0 0 18px rgba(255,122,69,.45)}
+#lens .handle::before{content:'';position:absolute;left:-2px;top:50%;width:22px;height:34px;transform:translateY(-50%);background:var(--orange);border-radius:4px}
+.slide.zooming{transition:none!important;visibility:visible!important;transform-origin:0 0;will-change:transform,opacity}
+/* a zooming slide carries its own ground and grid, 600px past its edges: the lens circle is taller than a 16:9 slide */
+/* the inner slide is cut to the lens by clip-path (which also cuts the ground past its edges); its .demo iframes get a matching mask in JS */
+.slide.zooming .demo{mask-repeat:no-repeat}
+.slide.zooming::before{content:'';position:absolute;inset:-600px;z-index:-1;pointer-events:none;background:var(--bg) var(--gridimg) 0 0/2800px 2100px no-repeat}
+
+@media (prefers-reduced-motion:reduce){
+  .slide.enter .rise,.slide.enter .simx .rise.sx-row>*,.slide.enter header h2,.slide.enter header .sc,.slide.enter.divider h1,.slide.enter .scale .axis{animation:none}
+  .frag{transition:none}
+}
+
+</style>
+</head><body><div id="stage">
+<canvas id="gridbg"></canvas>
+<div class="reg" style="left:20px;top:20px;border-left-width:1.5px;border-top-width:1.5px"></div>
+<div class="reg" style="right:20px;top:20px;border-right-width:1.5px;border-top-width:1.5px"></div>
+<div class="reg" style="left:20px;bottom:20px;border-left-width:1.5px;border-bottom-width:1.5px"></div>
+<div class="reg" style="right:20px;bottom:20px;border-right-width:1.5px;border-bottom-width:1.5px"></div>
+<div class="hud" id="hudTL" style="left:40px;top:26px"></div>
+<div class="hud" id="hudTR" style="right:40px;top:26px"></div>
+<div class="hud" style="left:40px;bottom:26px">torch.matmul — muhackademy 2026</div>
+<div class="hud" id="hudBR" style="right:40px;bottom:26px"></div>
+<div id="mm">torch.matmul()</div>
+<!-- ============ TITLE ============ -->
+<section class="slide" data-id="title" data-nomm data-noruler>
+  <div class="ttop">
+    <div class="rise"><div class="kick">una riga di codice,</div><h1 class="t" style="margin-top:6px">torch<span class="p">.</span>matmul<span class="p">()</span></h1><div class="subt">dai nanometri all'orbita</div></div>
+    <div class="tag rise" style="--i:1">Muhackademy 2026</div>
+  </div>
+  <div class="scale">
+    <div class="axis"></div>
+    <div class="tk u" style="--d:-9"><span>nm</span></div><div class="tk" style="--d:-8"></div><div class="tk" style="--d:-7"></div><div class="tk u" style="--d:-6"><span>µm</span></div><div class="tk" style="--d:-5"></div><div class="tk" style="--d:-4"></div><div class="tk u" style="--d:-3"><span>mm</span></div><div class="tk" style="--d:-2"></div><div class="tk" style="--d:-1"></div><div class="tk u" style="--d:0"><span>m</span></div><div class="tk" style="--d:1"></div><div class="tk" style="--d:2"></div><div class="tk u" style="--d:3"><span>km</span></div><div class="tk" style="--d:4"></div><div class="tk" style="--d:5"></div><div class="tk u" style="--d:6"><span>1000 km</span></div><div class="tk" style="--d:7"></div><div class="tk" style="--d:8"></div>
+    <div class="it up" style="--d:-8;--o:-83px"><figure class="rise" style="--i:2"><img src="primaslide/EUV.png" alt="Fascio di luce EUV che rimbalza tra gli specchi di uno scanner litografico" style="object-position:48% 50%"><figcaption><b>10⁻⁸ m</b>transistor · litografia EUV 13.5 nm</figcaption></figure></div>
+    <div class="it dn" style="--d:-6;--o:-139px"><figure class="rise" style="--i:3"><img src="primaslide/Addition%20electronics.png" alt="Rendering di un circuito sommatore con le sue piste metalliche" style="object-position:50% 45%"><figcaption><b>10⁻⁶ m</b>circuiti: un sommatore</figcaption></figure></div>
+    <div class="it up" style="--d:-5;--o:-32px"><figure class="rise" style="--i:4"><img src="primaslide/Mutiplication%20electronics.png" alt="Rendering di un macrocell di moltiplicazione a 32 bit" style="object-position:62% 45%"><figcaption><b>10⁻⁵ m</b>un moltiplicatore a 32 bit</figcaption></figure></div>
+    <div class="it dn" style="--d:-2;--o:-131px"><figure class="rise" style="--i:5"><img src="primaslide/A19-die-shot.png" alt="Die shot del chip Apple A19 con core, cache e GPU evidenziati" style="object-position:50% 40%"><figcaption><b>10⁻² m</b>il chip: core, cache, NPU</figcaption></figure></div>
+    <div class="it up" style="--d:-1;--o:-64px"><figure class="rise" style="--i:6"><img src="primaslide/bare5090.png" alt="Scheda RTX 5090 senza dissipatore, con il chip al centro" style="object-position:50% 45%"><figcaption><b>10⁻¹ m</b>la scheda: silicio e rame</figcaption></figure></div>
+    <div class="it dn" style="--d:2;--o:-62px"><figure class="rise" style="--i:7"><img src="primaslide/datacenter.png" alt="Corridoio di un datacenter tra file di rack" style="object-position:50% 50%"><figcaption><b>10² m</b>datacenter: migliaia di GPU</figcaption></figure></div>
+    <div class="it up" style="--d:7;--o:-197px"><figure class="rise" style="--i:8"><img src="primaslide/earth-with-sats.png" alt="La Terra circondata dalla costellazione Starlink" style="object-position:52% 50%"><figcaption><b>10⁷ m</b>reti e satelliti · orbita a 550 km</figcaption></figure></div>
+  </div>
+  <aside class="notes"><p>Ciao a tutti.</p><p>Qua siamo in un hackerspace, e io mi occupo principalmente di AI. Negli ultimi anni ho visto un parallelismo molto curioso tra AI e Cybersecurity. Sono entrambi ambiti che partono dai nanometri e hanno impatto su scala globale. Entrambi richiedono una conoscenza dell’intero stack dell’hardware e software per essere apprezzati.</p></aside>
+</section>
+
+<!-- ============ PRESS ============ -->
+<section class="slide" data-id="press" data-steps="1" data-nomm>
+  <figure class="car m3 rise" style="--i:1"><img src="primaslide/model-3-2018.png" alt="Scocca della Tesla Model 3 del 2018: decine di pezzi stampati e saldati, evidenziati in colori diversi"><figcaption><b>2018</b>Model 3</figcaption></figure>
+  <figure class="car my frag" data-step="1"><img src="primaslide/model-y-gigacasting.png" alt="Scocca della Tesla Model Y: anteriore e posteriore sono due grandi pezzi unici in gigacasting, evidenziati in blu"><figcaption><b>gigacasting</b>Model Y</figcaption></figure>
+  <div class="credit">immagine © Michael Sura</div>
+  <aside class="notes"><p>Questo e l’underbody posteriore di una tesla model 3 2018, e composta da 300 componenti saldati tra loro. Materiali diversi, macchinari diversi. è cio che succede quando ciasun ingegnere trova una risposta individualmente giusta, ma collettivamente non funziona. [step] Poi hanno preso un enorme pressa fatta a Brescia e hanno stampato tutto in un colpo.</p><p>Perche vi sto dicendo questo? Il mio talk dell anno scorso era cosi, 50 slide, in cui mi sono concentrato molto a farle fattualmente corrette slide per slide, ma collettivamete erano caotiche. Questa volta proverò a farle funzionare collettivamente, e il filo conduttore del talk, è torch.matmul().</p></aside>
+</section>
+
+<!-- ============ DIVIDER 2 ============ -->
+<section class="slide divider" data-id="d2">
+  <div class="num rise">PLATE 02</div>
+  <h1 class="rise">Matrix multiplication</h1>
+  <div class="sub rise">the building blocks of intelligence</div>
+  <div class="rule"></div>
+  <aside class="notes">Perdonate la matematica, ce ne sarà un po', ma non preoccupatevi.</aside>
+</section>
+
+<!-- ============ EMBEDDING ============ -->
+<section class="slide" data-id="emb" data-noruler>
+  <header><span class="sc">emb</span><h2>Le parole diventano vettori</h2></header>
+  <div class="body"><div class="heat">
+    <figure class="rise" data-i="0"><figcaption>man − woman</figcaption><img src="embedding/heat-man-woman.png" alt="Heatmap 24×32 del vettore man − woman"></figure>
+    <figure class="rise" data-i="1"><figcaption>king</figcaption><img src="embedding/heat-king.png" alt="Heatmap 24×32 del vettore king"></figure>
+    <figure class="rise" data-i="2"><figcaption>queen</figcaption><img src="embedding/heat-queen.png" alt="Heatmap 24×32 del vettore queen"></figure>
+    <figure class="rise" data-i="3"><figcaption>king − man + woman</figcaption><img src="embedding/heat-king-minus-man-plus-woman.png" alt="Heatmap 24×32 del vettore king − man + woman"></figure>
+  </div>
+  <div class="side heat-side rise" data-i="4">
+    <div class="card"><div class="tag">1 parola = 768 numeri</div><div class="formula" style="margin-top:8px">24 righe × 32 colonne</div></div>
+    <div class="card"><div class="tag">valore</div>
+      <div class="cbar"><i style="background:#bcd7f7"></i><i style="background:#3987e5"></i><i style="background:#1d3a63"></i><i style="background:#20242e"></i><i style="background:#5e2626"></i><i style="background:#e66767"></i><i style="background:#f7c2c2"></i></div>
+      <div class="cbar-lab mono"><span>−0.04</span><span>0</span><span>+0.04</span></div>
+      <div class="small mu" style="margin-top:8px">blu &lt; 0 &lt; rosso</div></div>
+    <div class="tag">mdbr-leaf-ir · modello RAG</div>
+  </div></div>
+  <aside class="notes"><p>Ogni parola diventa una lista di numeri. Qui li disegno come immagini: 768 valori messi su una griglia 24 × 32, blu negativo, rosso positivo, più chiaro = più grande.</p><p>Questi vettori sono di mdbr-leaf-ir, un piccolo modello RAG; da ogni parola ho tolto la media di 1000 parole inglesi comuni, perché circa il 95% di ogni vettore è la componente "sono una parola inglese".</p><p>A occhio non si vede nulla: l’ordine delle dimensioni è arbitrario, le parole simili non formano forme. La somiglianza si vede nei numeri: king − man + woman ha cosine 0.73 con king, 0.60 con queen, 0.11 con apple.</p></aside>
+</section>
+
+<section class="slide full" data-id="emb-demo" data-noruler data-nomm>
+  <div class="demo"><div class="ph" style="position:absolute;inset:0;align-items:center;justify-content:center"><div class="lab" style="text-align:center">caricamento demo… (serve un server locale)<b>qwen-embedding-space · gender × royalty × age</b></div></div><iframe data-auto data-src="qwen-embedding-space/index.html?embed&amp;mode=all&amp;preset=Gender%20%C2%B7%20royalty%20%C2%B7%20age&amp;refs=emperor,princess,grandfather,girl&amp;spread=4&amp;rotate=0.8" title="qwen-embedding-space" style="display:none"></iframe></div>
+  <aside class="notes"><p>Demo a tutto schermo: Qwen layer 0, 12, 24 e il modello RAG, assi gender = man − woman, royalty = (king + queen) − (man + woman), age = old − young. Ruotano da sole, insieme. Il modello RAG non si scarica: i suoi vettori sono pre-calcolati, si scarica solo se scrivi una parola nuova. Per familiarità × genere scegli l’esempio dal menu Examples.</p><p>Perdonate la matematica, ce ne sarà un po, ma non preoccupatevi.</p><p>Questi sono degli embedding, sono quei vettori che un modello di AI usa nella fase iniziale per interpretare le parole. In particolare questi che vedete sono di Qwen. Sono vettori enormi, di 2048 valori, ciascuno associato al testo che gli diamo in input. Vediamo adesso degli esempi. Facciamo un grafico con familiarità e genere, definiti nel seguente modo:</p><p>familiarità = emb(friend) − emb(stranger)</p><p>genere = emb(male) − emb(female)</p><p>Vediamo in questo grafico un po di parole… Trovo molto curioso che secondo gli embedding di qwen dad e mom sono essenzialmente stesso livello di familiarità mentre uomo / donna sono molto spostati. Questo mostra come ci possa essere un bias intrinseco nei pesi del modello. Le operazioni che abbiamo fatto fino ad adesso sono indexing in un dizionario per estrarre gli embedding, somme vettoriali e moltiplicazioni. La moltiplicazione è lo step finale che ci restituisce la cosine similarity.</p><p>Demo: si carica da sola entrando nella slide, D per toglierla/ricaricarla; anche dopo aver cliccato nella demo le frecce cambiano slide (serve un server locale, es. python3 -m http.server nella cartella del talk). Dal menu Model si può passare ai layer 12/24 o al modello RAG.</p></aside>
+</section>
+
+<!-- ============ DOT ============ -->
+<section class="slide" data-id="dot" data-mm>
+  <header><span class="sc">a · b</span><h2>Come calcoliamo la similarità?</h2></header>
+  <div class="body">
+    <canvas id="cvDot" data-w="1100" data-h="640" class="rise"></canvas>
+  </div>
+  <aside class="notes"><p>Il prodotto scalare è una moltiplicazione tra matrici di dimensione (1, N), Quindi dovrebbe essere intuitivo come possiamo usare moltiplicazioni tra matrici come operazione per verificare la similarità tra diverse modalità.</p></aside>
+</section>
+
+<section class="slide" data-id="sim" data-steps="1" data-mm>
+  <header><span class="sc">a · b</span><h2>Cosa vuol dire nella pratica?</h2></header>
+  <div class="body"><div class="simx">
+    <div class="sx-scale"><span class="red">−1 opposti</span><span class="mu">0 scollegati</span><span class="clay">+1 simili</span></div>
+    <div class="sx-grp rise" data-i="1">pixel · 28 × 28 = 784 numeri</div>
+    <div class="sx-row rise" data-i="2"><img src="zero-mnist.png" alt="Cifra 0 scritta a mano (MNIST)"><b>·</b><img src="zero-mnist.png" alt="Un'altra cifra 0, ruotata" style="rotate:-12deg;scale:.9"><div class="sx-bar"><i style="left:50%;width:45%;background:var(--orange)"></i></div><span class="sx-v clay">+0.90</span><span class="sx-l">alto</span></div>
+    <div class="sx-row rise" data-i="3"><img src="zero-mnist.png" alt="Cifra 0 scritta a mano (MNIST)"><b>·</b><img src="one-mnist.png" alt="Cifra 1 scritta a mano (MNIST)"><div class="sx-bar"><i style="left:50%;width:15.5%;background:var(--mu)"></i></div><span class="sx-v mu">+0.31</span><span class="sx-l">basso</span></div>
+    <div class="sx-row rise" data-i="4"><img src="zero-mnist.png" alt="Cifra 0 scritta a mano (MNIST)"><b>·</b><img src="zero-mnist-neg.png" alt="La stessa cifra 0 con i pixel negati, disegnata in rosso"><div class="sx-bar"><i style="left:0;width:50%;background:var(--red)"></i></div><span class="sx-v red">−1.00</span><span class="sx-l">opposti</span></div>
+    <div class="sx-grp frag" data-step="1">parole · embedding</div>
+    <div class="sx-row w frag" data-step="1"><em>king</em><b>·</b><em>man</em><div class="sx-bar"><i style="left:50%;width:35%;background:var(--orange)"></i></div><span class="sx-v clay">+0.70</span><span class="sx-l">simili</span></div>
+    <div class="sx-row w frag" data-step="1"><em>king</em><b>·</b><em>apple</em><div class="sx-bar"><i style="left:50%;width:4%;background:var(--mu)"></i></div><span class="sx-v mu">+0.08</span><span class="sx-l">basso</span></div>
+    <div class="sx-row w frag" data-step="1"><em>good</em><b>·</b><em>evil</em><div class="sx-bar"><i style="left:27.5%;width:22.5%;background:var(--red)"></i></div><span class="sx-v red">−0.45</span><span class="sx-l">negativo</span></div>
+    <div class="sx-note frag tag" data-step="1">valori delle parole illustrativi</div>
+  </div></div>
+  <aside class="notes"><p>Cosa vuol dire nella pratica? Prendiamo due immagini di 0 scritti a mano: il prodotto scalare tra i loro pixel è alto, 0.90. Uno 0 contro un 1: basso, 0.31. E se prendo lo stesso 0 ma con tutti i pixel negativi (in rosso)? Punta nella direzione opposta: −1.</p><p>[step] Con le parole è lo stesso: king e man sono simili, king e apple quasi scollegati, good ed evil vanno in direzioni opposte, quindi negativo.</p><p>(Pixel: coseno reale su 28×28, il secondo 0 è lo stesso ruotato di 12°. Parole: valori illustrativi. Con mdbr-leaf-ir centrato i valori reali sono king·man 0.27, king·apple 0.13, good·evil +0.22: i contrari compaiono negli stessi contesti, quindi nei modelli reali sono spesso vicini, non opposti.)</p></aside>
+</section>
+
+<!-- ============ MATMUL ============ -->
+<section class="slide" data-id="mm5" data-steps="2" data-mm>
+  <header><span class="sc">A · B</span><h2>Moltiplicazione tra matrici</h2></header>
+  <div class="body"><canvas id="cvMM" data-w="1340" data-h="560"></canvas>
+    <div class="frag" data-step="1" style="position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:22px;color:var(--amber)">la stessa colonna di B serve a 3 righe contemporaneamente → <b>riuso dei dati</b></div></div>
+  <aside class="notes"><p>Vediamo nel dettaglio come si fa una moltiplicazione tra matrici.</p></aside>
+</section>
+
+<!-- ============ DIVIDER 3 ============ -->
+<section class="slide divider" data-id="d3" data-scale="-8">
+  <div class="num rise">PLATE 03</div>
+  <h1 class="rise">The silicon that makes MatMuls possible</h1>
+  <div class="sub rise">dalla fab al rame della scheda</div>
+  <div class="rule"></div>
+  <aside class="notes"></aside>
+</section>
+
+<section class="slide" data-id="fab" data-scale="-8" data-scale-also="3" data-nomm>
+  <header><span class="sc">10⁻⁸ m</span><h2>Una fab</h2></header>
+  <div class="body"><img class="rise" src="fab/dimensioni-fab.png" alt="Vista satellitare alla stessa scala: TSMC Fab 18 a Tainan, Taiwan, accanto all'area di UniBS Ingegneria a Brescia" style="display:block;width:1700px;max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 0 40px rgba(120,180,255,.14)"></div>
+  <aside class="notes"><p>Questa è una fab, è un impianto di produzione di semiconduttori.</p></aside>
+</section>
+
+<section class="slide" data-id="dope" data-scale="-10" data-steps="2" data-nomm>
+  <header><span class="sc">10⁻¹⁰ m</span><h2>Un atomo di silicio, e poi qualche intruso</h2></header>
+  <div class="body">
+    <canvas id="cvDope" data-w="900" data-h="600" class="rise"></canvas>
+    <div class="side">
+      <div class="rise">Il silicio puro conduce male: ogni elettrone esterno è impegnato in un legame.</div>
+      <div class="card frag" data-step="1"><b class="amber">Fosforo</b>, 5 elettroni: ne avanza uno libero.<div class="tag" style="margin-top:6px">silicio di tipo n</div></div>
+      <div class="card frag" data-step="2"><b class="lilac">Boro</b>, 3 elettroni: resta un buco che si sposta.<div class="tag" style="margin-top:6px">silicio di tipo p</div></div>
+      <div class="frag clay" data-step="2">Scegliendo cosa mettere e dove, decidiamo dove passa la corrente.</div>
+    </div>
+  </div>
+  <aside class="notes"><p>Questo è un atomo di silicio</p><p>Il silicio puro conduce male: ogni atomo usa i suoi 4 elettroni esterni per legarsi ai vicini, e non ne resta nessuno libero di muoversi. Se ogni milione di atomi ne sostituiamo qualcuno con il fosforo, che di elettroni ne ha 5, avanza un elettrone libero: è silicio di tipo n. Con il boro, che ne ha 3, manca un elettrone, e quel buco si sposta come una carica positiva: è silicio di tipo p. Non serve ricordare i dettagli. Conta solo questo: scegliendo cosa mettere e dove, decidiamo noi dove la corrente può passare.</p></aside>
+</section>
+
+<section class="slide" data-id="nmos"  data-nomm data-scale="-8" data-steps="3">
+  <header><span class="sc">10⁻⁸ m</span><h2>Il transistor: un interruttore controllato in tensione</h2></header>
+  <div class="body" style="transform:scale(.94);transform-origin:center">
+    <canvas id="cvNmos1" data-w="760" data-h="620" style="cursor:pointer"></canvas>
+    <div style="position:relative">
+      <canvas id="cvNmos2" data-w="700" data-h="620"></canvas>
+      <div class="btns frag" data-step="1" style="left:10px;top:-6px"><button id="bA">A = 0</button><button id="bB">B = 0</button><button id="bT">↻ auto</button></div>
+      <div class="frag a1" data-step="3" style="position:absolute;left:0;right:0;bottom:-44px;text-align:center;font-size:22px">AND + NOT ⇒ qualsiasi funzione logica</div>
+    </div>
+  </div>
+  <aside class="notes">Quando mettiamo assieme silicio drogato n e drogato p in questo modo otteniamo un interruttore controllato da una tensione: tensione sul gate → si forma un canale di elettroni tra source e drain.
+(click sulla sezione per forzare V_G)
+[step] Con due in serie facciamo una porta AND (premi A / B).
+[step] Rigirando i collegamenti facciamo una NOT.
+[step] Queste due sono sufficienti per costruire qualsiasi funzione logica.
+(Nota tecnica: in CMOS reale la porta "naturale" è la NAND, NMOS in serie + PMOS in parallelo, anch'essa universale.)</aside>
+</section>
+
+<section class="slide" data-id="bits" data-steps="3" data-scale="-7">
+  <header><span class="sc">bit</span><div style="display:grid"><h2 class="frag" data-only="0" style="grid-area:1/1">Contare in bit</h2><h2 class="frag" data-only="1" style="grid-area:1/1">Notazione esponenziale</h2><h2 class="frag" data-only="2" style="grid-area:1/1">Segno, esponente, mantissa</h2><h2 class="frag" data-only="3" style="grid-area:1/1">NVFP4 e GGUF: 4 bit e mezzo</h2></div></header>
+  <div class="body"><canvas id="cvBits" data-w="1340" data-h="600"></canvas></div>
+  <aside class="notes"><p>Questo è uno zero, se aggiungo uno, diventa 1, se aggiungo 1 diventa 0 con riporto di 1 (10), ancora 1 (11), ancora 1, si fanno 2 riporti (100). E cosi si conta in binario. semplice no?</p><p>Questo sistema funziona bene se vogliamo salvarci i centesimi di un conto in banca, ma se dovessimo rappresentare delle misurazioni? Che magari non necessitano di precisione assoluta…</p><p>Usiamo lo stesso metodo per il raggio della terra e la larghezza dei transistor dei processori. Da 6400 km a 14 nanometri. Con il metodo esponenziale diventano 6.4 * 10^6 e 1.4 * 10^-8.</p><p>10 perche siamo in base 10, l’esponente è il numero che sposta la posizione della mantissa, che è il coefficiente 6.4 o 1.4 in questi casi. In base 2 è uguale. Abbiamo un nostro numero che spostiamo a destra/sinistra in base ad un esponente.</p><p>Impacchettiamo mantissa ed esponente assieme ad un bit per il segno e abbiamo modo di rappresentare numeri decimali. Da notare come l’ho spiegato, i decimali ci sono utili perche ci permettono in base alla dimensione della mantissa e dell’esponente di ottenere rispettivamente piu capacità di rappresentare dettagli o piu capacità di descrivere un range ampio.</p><p>Ci sono tantissimi formati, FP64, FP32 FP16, BF16, FP8, FP4, NVFP4 sono i piu noti. Perche non possiamo crearci il nostro? Possiamo, ma i processori sono pensati per questi, quindi conviene (quasi) sempre usare questi.</p><p>Nota speciale per NVFP4, è un formato per grandi quantità di dati, che rappresenta ogni singolo valore in circa 4.5 bit e ogni blocco ha un esponente extra che si aggiunge ai singoli esponenti. Quando dati vicini sono abbastanza simili tra di loro, questo aiuta a comprimere meglio le informazioni.</p><p>Fuori dalle GPU datacenter, chi gira modelli in locale (llama.cpp, LM Studio, Ollama) usa i formati GGUF. Stessa idea di NVFP4: pesi interi a 4 bit più una scala per blocco. Q4_0 e Q4_K costano 4.5 bit per peso. Gli IQ4 non usano livelli equidistanti: i 4 bit sono un indice in una tabella di 16 valori, più fitti vicino allo zero dove stanno quasi tutti i pesi. IQ4_XS scende a 4.25 bit con superblocchi da 256. Unsloth Dynamic (UD-Q4_K_XL) non è un formato nuovo: è una ricetta che sceglie quanti bit dare a ogni tensore in base a dati di calibrazione. I tensori sensibili restano a 6-8 bit, gli altri scendono a 4.</p></aside>
+</section>
+
+<section class="slide" data-id="prec" data-steps="2" data-scale="-3" data-nomm>
+  <header><span class="sc">bit</span><h2>Le precisioni che usiamo davvero</h2></header>
+  <figure class="pc hw3 rise" style="--i:1">
+    <img src="precisioni/tesla-hw3-die.png" alt="Die shot del chip Tesla FSD (HW3): due NPU, GPU, cluster A72">
+    <figcaption><b>2019 · Tesla HW3</b>FSD computer</figcaption>
+    <div class="fmt"><span class="lab">NPU</span><span class="x">INT8 × INT8</span><span class="ar">→</span><span class="acc">Σ INT32</span></div>
+    <div class="spec">96 × 96 MAC per NPU · 2 NPU per chip · 2 chip<br>144 TOPS INT8 sotto i 100 W</div>
+  </figure>
+  <figure class="pc bw frag" data-step="1">
+    <img src="precisioni/blackwell-tensor-core.png" alt="Rendering del tensor core Blackwell in FP4: due matrici di input e la torre di prodotti accumulati, scontornato">
+    <div class="txt">
+      <figcaption><b>2024 · NVIDIA Blackwell</b>Tensor core</figcaption>
+      <div class="fmt"><span class="x">FP4 × FP4</span><span class="ar">→</span><span class="acc">Σ FP32</span></div>
+      <div class="fmt"><span class="x">FP8 × FP8</span><span class="ar">→</span><span class="acc">Σ FP16</span></div>
+      <div class="spec">dalla scheda tecnica: “FP4 Tensor TFLOPS<br>with FP32 Accumulate”</div>
+    </div>
+  </figure>
+  <div class="prec-line frag" data-step="2">si moltiplica in <em>pochi bit</em>, si somma in <em>tanti</em>: il moltiplicatore cresce come N², il sommatore come N</div>
+  <aside class="notes"><p>Questi formati non sono teoria, sono quelli che girano davvero nel silicio. La Tesla HW3, del 2019: ogni NPU è una griglia di 96 per 96 moltiplicatori che lavorano in INT8, interi a 8 bit, e accumulano il risultato in un intero a 32 bit. 144 TOPS in meno di 100 watt.</p><p>[step] Il tensor core di Blackwell fa la stessa cosa con i float: moltiplica in FP4 e accumula in FP32, oppure moltiplica in FP8 e accumula in FP16.</p><p>[step] Il trucco è sempre lo stesso: la moltiplicazione costa N² in area di silicio, la somma costa N. Quindi si moltiplica con meno bit possibili e si somma con più bit, così gli errori non si accumulano.</p></aside>
+</section>
+
+<section class="slide" data-id="mem"  data-mm data-scale="-3" data-steps="5">
+  <header><span class="sc">10⁻³ m</span><h2 style="font-size:32px">Problema: i calcoli di matmul scalano con N³ e accedere alla memoria per ogni valore sarebbe assurdo. Per questo ci servono livelli di cache</h2></header>
+  <div class="body" style="transform:scale(.94);transform-origin:center"><canvas id="cvMem" data-w="1480" data-h="660"></canvas></div>
+  <aside class="notes">Abbiamo un enorme problema di banda della RAM, quindi ci serve riutilizzare il più possibile. Ma non possiamo trasferire direttamente 200MB dalla DRAM al silicio della GPU e aspettarci che funzioni: non c'è lo spazio fisico e la latenza della RAM renderebbe caotico l'invio dei dati a tutti i registri.
+[step] La soluzione è una struttura a tier. Prima però i dati devono entrare nel chip: fuori, sul PCB, viaggiano su poche linee velocissime in PAM3; il PHY sul bordo del die li deserializza su tante linee lente. Poi cache L2…  [step] L1 / shared…  [step] registri.
+[step] E utilizziamo varie tecniche di latency hiding (es. double buffering) per massimizzare il throughput dei tensor core in tutte le situazioni.
+(latenze indicative)
+[step] Lente sul PHY: SER e DES. Avanti = zoom dentro la lente, sulle linee fisiche.</aside>
+</section>
+
+<section class="slide" data-id="lines" data-scale="-2" data-steps="3">
+  <header style="text-align:right;padding-right:60px;position:absolute;top:58px;right:110px"><span class="sc">10⁻² m</span><h2>Target 1.8 TB/s</h2></header>
+  <div class="body"><canvas id="cvLines" data-w="1400" data-h="770"></canvas></div>
+  <aside class="notes"><p>Dentro il chip il segnale è un semplice 0/1 a 2.4 GHz: per arrivare a 1.8 TB/s servono circa 6000 linee. Su pochi millimetri di silicio l'occhio è pulitissimo.</p><p>[step] Fuori dal chip non possiamo permetterci migliaia di piste sul PCB. Il segnale parte dalla RAM a 1.75 GHz (8200 linee), viene serializzato a 7 GHz: 4 volte più veloce, 2100 linee.</p><p>[step] Con DDR usiamo sia il fronte di salita che quello di discesa del clock: il doppio dei bit, 1050 linee.</p><p>[step] Con PAM3 usiamo 3 livelli di tensione per simbolo invece di 2: circa 1.5 volte l'informazione, ~700 linee. Bastano ~700 linee; una 5090 reale ne ha 704. Ma guardate gli occhi a destra: dentro il chip è spalancato, fuori, dopo pochi cm di PCB e con 3 livelli, è piccolissimo. Il PHY deve leggere, deserializzare e ridistribuire tutto sulle 6000 linee interne.</p></aside>
+</section>
+
+<section class="slide" data-id="pam" data-scale="-2" data-steps="1">
+  <header><span class="sc">10⁻² m</span><h2>Non bit: simboli</h2></header>
+  <div class="body"><canvas id="cvPam" data-w="1340" data-h="600"></canvas></div>
+  <aside class="notes"><p>Sono le interfacce fisiche che permettono ad un processore di interfacciarsi con un chip di RAM, quelli moderni sono in grado di trasferire un simbolo nel tempo in cui la luce impega a percorrere 1cm. Non ho detto un bit ma un simbolo, perche con le GDDR7 non strasferiamo semplicemente +1V o 0V, 3 diversi livelli di tensione, per farci stare il 50% di info in piu. Non è una tecnica nuova, GDDR6x usava 4 livelli, la 4g ne usa fino a 64? e starlink e 5g ne usano fino a 256 contando anche la modulazione di fase (?)</p><p>Sono tutti modi diversi di trasferire dati, nel modo piu veloce possibile data una certa integrità di segnale.</p></aside>
+</section>
+
+<section class="slide" data-id="mem2" data-mm data-scale="-3" data-steps="1">
+  <header><span class="sc">10⁻³ m</span><h2 style="font-size:32px">Problema: i calcoli di matmul scalano con N³ e accedere alla memoria per ogni valore sarebbe assurdo. Per questo ci servono livelli di cache</h2></header>
+  <div class="body" style="transform:scale(.94);transform-origin:center"><canvas id="cvMem2" data-w="1480" data-h="660"></canvas></div>
+  <aside class="notes"><p>Torniamo indietro: usciamo dalla lente del PHY e siamo di nuovo sulla gerarchia di memoria.</p><p>[step] Lente più grande, su DRAM e L2. Avanti = zoom dentro: vediamo come i dati di una matmul viaggiano davvero dalla DRAM agli SM, prima nel caso decode.</p></aside>
+</section>
+
+<section class="slide full" data-id="dec" data-noruler data-nomm>
+  <div class="demo"><div class="ph" style="position:absolute;inset:0;align-items:center;justify-content:center"><div class="lab" style="text-align:center">caricamento demo… (serve la build: npm run build:deck in nvidia-magic-1)<b>decode · DRAM → SM</b></div></div><iframe data-auto data-play data-preload data-src="nvidia-magic-1/dist/HBMtoSM-decode/index.html?t=0" title="Decode: dalla DRAM agli SM" style="display:none"></iframe></div>
+  <aside class="notes"><p>nvidia-magic-1 · decode, Memory → SMs. Parte da sola alla fine dello zoom. Spazio = pausa, ← → = scorre la timeline (se hai cliccato dentro la demo). PagGiù / ↓ = slide successiva anche con il focus nella demo.</p><p>Una sola riga di input contro tutta la matrice dei pesi: ogni peso letto dalla DRAM viene usato una volta sola. ~0.5 FLOP/byte: memory bound.</p></aside>
+</section>
+
+
+<section class="slide" data-id="roof" data-scale="-3" data-steps="3" data-mm>
+  <header><span class="sc">FLOP/B</span><h2>Intensità aritmetica</h2></header>
+  <div class="body">
+    <canvas id="cvRoof" data-w="880" data-h="620" class="rise"></canvas>
+    <div class="side">
+      <div class="card rise">intensità aritmetica<div class="formula amber" style="margin-top:4px">= FLOP / byte letti</div></div>
+      <div class="card frag" data-step="1">prodotto scalare e GEMV (LLM a batch 1): <b class="red">memory bound</b></div>
+      <div class="card frag" data-step="3">GEMM grande: <b class="clay">compute bound</b><div class="mu small" style="margin-top:4px">dalla DRAM servono ~200 FLOP per byte: il riuso 100+ di prima</div></div>
+    </div>
+  </div>
+  <aside class="notes"><p>In particolare e interessante capire come diverse forme di matrici impattano il modo di mapparsi all hardware delle gpu. Quindi suddividiamo i livelli di memoria in 2, da HBM a Streaming ultiprocoessor e da shared memory ai tensor cores. vediamo 2 casi, con entrambe le matrici grandi oppure una piccola e una grande. Leffetto che ha questo cambiamento e di modificare lintensita aritmetica delle operaizoni, cambiando il livello di utilizzo</p><p>Quando una delle due matrici e piccola, l intensita aritmetica totale e tale che risulta come fattore limitante lo spostamento dei dati, non il calcolo, quindi abbiamo un leggero vantaggio a distribuire i pesi, a riusare quello che possiamo, ma i calcoli sono talmente pochi che anche coprendo pochi SMs si puo ottenere un buon risultato</p><p>Con due matrici grandi, lintensita aritmetica e elevata, e per mantenere buone performance, dobbiamo distribuire le informazoni in modo gerarchico tra i livelli di cache in modo che si riescano a distribuire i calcoli e tenere gli SM sempre alimentati</p></aside>
+</section>
+
+<section class="slide" data-id="reuse" data-steps="2" data-mm data-scale="-3">
+  <header><span class="sc">riuso</span><h2>Ogni numero letto, usato più volte</h2></header>
+  <div class="body">
+    <canvas id="cvReuse" data-w="860" data-h="620" class="rise"></canvas>
+    <div class="side">
+      <div class="card rise">A 2×3 · B 3×2 → <b class="clay">12 numeri</b> letti dalla memoria, <b class="clay">24 utilizzi</b><div class="mu small" style="margin-top:4px">ogni valore entra in 2 moltiplicazioni</div></div>
+      <div class="card frag" data-step="1">A <span class="mono">n×k</span> · B <span class="mono">k×m</span>: ogni peso di B viene riusato <b class="amber">n volte</b>, una per ogni riga di A</div>
+      <div class="card frag" data-step="2"><b class="red">decode</b>: n = 1 → ogni peso usato <b class="red">una volta sola</b><div class="mu small" style="margin-top:4px">memory bound</div></div>
+      <div class="card frag" data-step="2"><b class="clay">prefill</b>: n = migliaia di token → ogni peso riusato <b class="clay">migliaia di volte</b><div class="mu small" style="margin-top:4px">compute bound</div></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Matrice 2×3 per 3×2. Guardate i contatori: ogni numero viene letto una volta dalla memoria ma entra in due moltiplicazioni. La riga di A serve a entrambe le colonne di B, la colonna di B serve a entrambe le righe di A.</p><p>[step] In generale: se A ha n righe, ogni elemento di B viene riusato n volte.</p><p>[step] Nel decode n = 1: ogni peso viene letto per una sola moltiplicazione, e il collo di bottiglia è la memoria. Nel prefill n sono migliaia di token, e lo stesso peso, letto una volta, alimenta migliaia di moltiplicazioni. Vediamolo.</p></aside>
+</section>
+
+<section class="slide full" data-id="pre" data-noruler data-nomm>
+  <div class="demo"><div class="ph" style="position:absolute;inset:0;align-items:center;justify-content:center"><div class="lab" style="text-align:center">caricamento demo… (serve la build: npm run build:deck in nvidia-magic-1)<b>prefill · DRAM → SM</b></div></div><iframe data-auto data-play data-src="nvidia-magic-1/dist/HBMtoSM/index.html?t=0" title="Prefill: dalla DRAM agli SM" style="display:none"></iframe></div>
+  <aside class="notes"><p>nvidia-magic-1 · prefill, Memory → SMs. A e B grandi: i tile passano da HBM a L2 e vengono riusati da tutti gli SM.</p></aside>
+</section>
+
+<section class="slide full" data-id="cmp" data-noruler data-nomm>
+  <div class="demo"><div class="ph" style="position:absolute;inset:0;align-items:center;justify-content:center"><div class="lab" style="text-align:center">caricamento demo… (serve la build: npm run build:deck in nvidia-magic-1)<b>prefill vs decode</b></div></div><iframe data-auto data-play data-src="nvidia-magic-1/dist/HBMtoSM-compare/index.html?t=0" title="Prefill contro decode" style="display:none"></iframe></div>
+  <aside class="notes"><p>nvidia-magic-1 · prefill vs decode sullo stesso clock: il decode finisce prima, ma le sue unità di calcolo lavorano pochissimo.</p></aside>
+</section>
+<section class="slide" data-id="mem3" data-mm data-scale="-3" data-steps="1">
+  <header><span class="sc">10⁻³ m</span><h2 style="font-size:32px">Problema: i calcoli di matmul scalano con N³ e accedere alla memoria per ogni valore sarebbe assurdo. Per questo ci servono livelli di cache</h2></header>
+  <div class="body" style="transform:scale(.94);transform-origin:center"><canvas id="cvMem3" data-w="1480" data-h="660"></canvas></div>
+  <aside class="notes"><p>Usciamo dalla demo: siamo di nuovo sulla gerarchia di memoria, con la lente su DRAM e L2. Quella parte l'abbiamo vista.</p><p>[step] La lente si sposta: da dopo la L2 fino ai tensor core. L1 / shared, registri, tensor core, tutto dentro un singolo SM. Avanti = zoom dentro: il prefill visto da dentro un SM.</p></aside>
+</section>
+
+<section class="slide full" data-id="smr" data-noruler data-nomm>
+  <div class="demo"><div class="ph" style="position:absolute;inset:0;align-items:center;justify-content:center"><div class="lab" style="text-align:center">caricamento demo… (serve la build: npm run build:deck in nvidia-magic-1)<b>prefill · SM → risultati</b></div></div><iframe data-auto data-play data-preload data-src="nvidia-magic-1/dist/SMtoResults/index.html?t=0" title="Prefill: dentro un SM" style="display:none"></iframe></div>
+  <aside class="notes"><p>nvidia-magic-1 · prefill, SM → risultati. Parte da sola alla fine dello zoom. Dentro un SM dodici warp si alternano: mentre uno aspetta la shared memory, un altro tiene occupato il tensor core.</p></aside>
+</section>
+<section class="slide" data-id="thesis" data-scale="-2" data-nomm>
+  <div class="body" style="justify-content:flex-start;padding-left:200px">
+    <div class="statement rise"><span class="low" style="margin:0 0 14px">alla fine dell'hardware:</span>Il compute è <em>economico</em>.<br>La banda è <em>costosa</em>.<span class="low">nella RAM, nella scheda, nel PHY.</span></div>
+  </div>
+  <aside class="notes"><p>Detto questo abbiamo visto le origini di costo della velocità di inference negli acceleratori moderni.</p><p>Il compute è relativamente economico soprattutto a bassa precisione, mentre il bandwidth è estremamente costoso sia nella ram, che nella complessità della board, che nella complessità del PHY nel silicio che fa signal processing e deserializzazione.</p></aside>
+</section>
+<!-- ============ DIVIDER 4 ============ -->
+<section class="slide divider" data-id="d4" data-scale="0">
+  <div class="num rise">PLATE 04</div>
+  <h1 class="rise">The software that turns MatMuls into intelligence</h1>
+  <div class="sub rise">nn.Linear, transformer, e come si mappa sul silicio</div>
+  <div class="rule"></div>
+  <aside class="notes"></aside>
+</section>
+
+<section class="slide" data-id="lin" data-steps="2" data-mm data-scale="0">
+  <header><span class="sc">nn.Linear</span><h2>Una matmul più un bias</h2></header>
+  <div class="body" style="align-items:flex-start;padding-top:10px">
+<pre class="code rise" style="width:760px"><span class="k">import</span> torch, torch.nn <span class="k">as</span> nn
+
+<span class="frag" data-step="0">layer = nn.<span class="f">Linear</span>(<span class="n">784</span>, <span class="n">10</span>)   <span class="c"># y = x @ W.T + b</span></span>
+<span class="c"># ...</span>
+<span class="frag" data-step="1">pred = layer(x)                 <span class="c"># forward pass</span>
+loss = loss_fn(pred, y)
+loss.<span class="f">backward</span>()                 <span class="c"># backward pass</span>
+opt.<span class="f">step</span>()                       <span class="c"># aggiorna i pesi</span></span></pre>
+    <div class="side" style="width:520px">
+      <canvas id="cvLoss" data-w="520" data-h="280" class="rise"></canvas>
+      <div class="card frag" data-step="1"><b>inference</b> = solo forward<br><b>training</b> = forward + backward, ripetuti</div>
+      <div class="frag clay" data-step="2" style="font-size:24px">nn.Linear astrae tutto: è il mattoncino delle reti neurali.</div>
+    </div>
+  </div>
+  <aside class="notes"><p>Qualsiasi rete neurale usa layer lineari. Composti da una semplice matmul + bias.</p><p>Questa e una classe di pytorch, e alla base di tutte le reti neurali, vediamo in breve perche, alleniamo una piccola rete neurale.</p><p>Nella prima parte ci sono inizializzazioni poi facciamo una forward pass, quindi applichiamo all input i pesi del modello per ottenere un output, e poi facciamo una backward pass, quindi prendiamo le derivate di tutti i pesi e le usiamo per aggiornare i pesi stessi.</p><p>Solo forward pass e detta inference, quando chiediamo qualcosa ad un modello facciamo inference, il training e una serie di fwd bwd pass. e una backward pass in genere costa molto piu di una fwd, perche durante lallenamento usiamo una precisione maggiore.</p><p>Fin qui molto semplice concettualmente. Cio che fa nn.Linear() e astrarre tutto, e il blocco di base per creare reti neurali.</p></aside>
+</section>
+
+<section class="slide" data-id="arch" data-steps="2" data-mm data-scale="0">
+  <header><span class="sc">nn.Linear</span><h2>Le stesse matmul, collegate in modi diversi</h2></header>
+  <div class="body"><canvas id="cvArch" data-w="1340" data-h="560"></canvas></div>
+  <aside class="notes"><p>Piu layer in serie… sono un MLP, LINEAR che aggiornano uno stato interno, hai una RNN, due layer in parallelo e prodotto scalare tra loro, si ottiene una matrice di similarita, un altro paio di operazioni e hai il meccanismo dell’Attenzione</p></aside>
+</section>
+
+<section class="slide" data-id="recipe" data-steps="3" data-scale="0">
+  <header><span class="sc">opt</span><h2>Non costruiamo cosa imparare. Lasciamo che l'ottimizzatore lo trovi.</h2></header>
+  <div class="body" style="gap:30px">
+    <div class="card frag" data-step="1" style="width:400px;height:300px;display:flex;flex-direction:column;gap:14px"><div class="tag">1</div><div class="serif" style="font-size:36px">Espressività</div><div class="mu">per capire il problema</div></div>
+    <div class="card frag" data-step="2" style="width:400px;height:300px;display:flex;flex-direction:column;gap:14px"><div class="tag">2</div><div class="serif" style="font-size:36px">Scalabilità</div><div class="mu">in contesto e in dimensioni</div></div>
+    <div class="card frag" data-step="3" style="width:400px;height:300px;display:flex;flex-direction:column;gap:14px;border-color:var(--clay)"><div class="tag">3</div><div class="serif clay" style="font-size:36px">Si mappa sull'hardware</div><div class="mu">quello che abbiamo appena visto</div></div>
+  </div>
+  <aside class="notes"><p>Prendiamoci un secondo per contemplare quanto sia magico un ottimizzatore, che senza una struttura esplicita si inventa una combianzione di numeri che fanno risulttare un errore basso.</p><p>In particolare lo stato di una RNN intuitivamente puo sembrare difficile da ispezionare e interpretare, ma facendo vari test si possono trovare neuroni che rispondono specificatamente a certi input. Quindi per tutte le architetture mostrate vale la seguente logica… noi non costuiamo un architettura con lintento di far imparare una determinata cosa, ma noi costuiamo qualcosa di abbastanza generico e abbastanza espressivo da permettere all ottimizzatore di imparare cio che serve. Un modello perfetto deve avere</p><p>Espressività, per capire il tuo problema, scalabilita in modo da avere contesto E dimenisioni, e deve mapparsi bene all hardware che abbiamo</p></aside>
+</section>
+
+<section class="slide" data-id="tf" data-steps="1" data-mm data-scale="0">
+  <header><span class="sc">transformer</span><h2>Attenzione e MLP, ripetuti N volte</h2></header>
+  <div class="body" style="gap:70px">
+    <div class="rise" style="display:flex;flex-direction:column;gap:10px;width:440px">
+      <div class="blk">Embedding <span class="mu small">testo → numeri</span></div>
+      <div style="border:2px dashed var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:9px;position:relative" class="frag on" data-step="0" id="tfl">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><div class="blk mm">x·Wq</div><div class="blk mm">x·Wk</div><div class="blk mm">x·Wv</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div class="blk mm">Q·Kᵀ</div><div class="blk">softmax</div><div class="blk mm">·V</div></div>
+        <div class="blk mm">·Wo</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div class="blk mm">up</div><div class="blk">attivazione</div><div class="blk mm">down</div></div>
+        <div style="position:absolute;right:-64px;top:50%;font:700 30px var(--mono);color:var(--mu)">×N</div>
+      </div>
+      <div class="blk">Unembedding <span class="mu small">numeri → testo</span></div>
+    </div>
+    <div class="side">
+      <div class="rise">Due matrici ai bordi per passare dal mondo del testo a quello dei numeri. In mezzo, blocchi identici.</div>
+      <div class="frag clay" data-step="1" style="font-size:26px">Ogni blocco arancione è una matmul.</div>
+    </div>
+  </div>
+  <aside class="notes"><p>Larchitettura che rispetta molto bene tutti questi requisiti e il trasnformer. Composto da un mlp seguito da un attenzione per N volte. All inizio e alla fine del transofmer ci sono due matrici che ci aiutano a spostarci dal mondo del testo al mondo dei numeri che usano i modelli ai internamente.</p></aside>
+</section>
+
+<section class="slide" data-id="train" data-steps="3" data-scale="0">
+  <header><span class="sc">training</span><h2>Come si allena un LLM</h2></header>
+  <div class="body" style="align-items:stretch;gap:24px;padding:10px 0">
+    <div class="frag" data-step="1" style="flex:1;display:flex;flex-direction:column;gap:12px">
+      <div class="serif" style="font-size:32px">Pretraining</div>
+      <div class="card"><div class="tag">dati</div>internet grezzo: migliaia di miliardi di parole, bassa qualità, tanta quantità</div>
+      <div class="card"><div class="tag">algoritmo</div>prevedere il token successivo</div>
+      <div class="card" style="border-color:var(--clay)"><div class="tag">risultato</div><b class="clay">base model</b>: completa documenti</div>
+      <div class="mu small">migliaia di GPU, mesi</div>
+    </div>
+    <div class="frag" data-step="2" style="flex:1;display:flex;flex-direction:column;gap:12px">
+      <div class="serif" style="font-size:32px">Supervised finetuning</div>
+      <div class="card"><div class="tag">dati</div>decine di migliaia di conversazioni scritte da persone, alta qualità</div>
+      <div class="card"><div class="tag">algoritmo</div>prevedere il token successivo</div>
+      <div class="card" style="border-color:var(--clay)"><div class="tag">risultato</div><b class="clay">assistente</b></div>
+      <div class="mu small">poche GPU, giorni</div>
+    </div>
+    <div class="frag" data-step="3" style="flex:1;display:flex;flex-direction:column;gap:12px">
+      <div class="serif" style="font-size:32px">Reinforcement learning</div>
+      <div class="card"><div class="tag">dati</div>prompt, e un punteggio per ogni risposta</div>
+      <div class="card"><div class="tag">algoritmo</div>generare token che massimizzano il punteggio</div>
+      <div class="card" style="border-color:var(--clay)"><div class="tag">risultato</div><b class="clay">modello che ragiona</b></div>
+      <div class="mu small">problemi verificabili: matematica, codice</div>
+    </div>
+  </div>
+  <div class="tag rise" style="text-align:right">schema adattato da A. Karpathy, State of GPT (2023)</div>
+  <aside class="notes"><p>Prima un attimo di nomi. LLM vuol dire Large Language Model, modello di linguaggio. GPT è il nome della famiglia di OpenAI e sta per Generative Pre-trained Transformer. Il nome dice già tutto: genera testo, è stato pre-allenato, ed è un transformer.</p><p>Il pretraining è la parte enorme. Si prende testo da internet, migliaia di miliardi di parole, di qualità bassa ma in quantità enorme. Si allena il modello a fare una sola cosa: prevedere il token successivo. Servono migliaia di GPU per mesi.</p><p>Quello che esce è un base model. Non è un assistente, è un completatore di documenti: se gli scrivete una domanda, magari vi risponde con altre dieci domande, perché su internet le domande stanno spesso in lista.</p><p>Poi il supervised finetuning. Stesso algoritmo, prevedere il token successivo, ma su dati diversi: decine di migliaia di conversazioni scritte da persone, con la risposta ideale. Poche ma di alta qualità. Bastano pochi giorni su poche GPU, e il completatore di documenti diventa un assistente.</p><p>Infine il reinforcement learning. Qui non gli diamo più la risposta giusta: gli diamo un prompt, il modello genera, e un punteggio gli dice quanto è andata bene. Il modello impara a generare i token che massimizzano quel punteggio. Su problemi verificabili, come matematica e codice, il punteggio è semplicemente se la risposta è giusta: è da qui che vengono i modelli che ragionano.</p><p>Per il silicio, in tutte e tre le fasi il lavoro è lo stesso: forward pass, backward pass, matmul. Cambiano i dati, non le operazioni.</p></aside>
+</section>
+
+<section class="slide" data-id="next" data-steps="1" data-scale="0">
+  <header><span class="sc">f(x)</span><h2>Una funzione che sposta la sequenza di un passo</h2></header>
+  <div class="body"><canvas id="cvNext" data-w="1340" data-h="520"></canvas></div>
+  <aside class="notes"><p>Funzione f Che trasforma una serie in successivo di ogni elemento.</p><p>Ovviamente i tokenfuturi devono essere nascosti</p></aside>
+</section>
+
+<section class="slide" data-id="detail" data-scale="0" data-mm>
+  <header><span class="sc">transformer</span><h2>Dove stanno i pesi, dove stanno i calcoli</h2></header>
+  <div class="body"><div class="ph rise" style="width:1300px;height:620px"><div class="lab">animazione in corso<b>Particolari del transformer</b></div></div></div>
+  <aside class="notes"><p>Detto questo, visualizziamo un attimo il transformer di per se… e vediamo come sono distribuiti i pesi. E i calcoli.</p><p>Iniziamo a definire dei particolari.</p></aside>
+</section>
+
+<section class="slide" data-id="pd" data-steps="1" data-mm data-scale="-3">
+  <header><span class="sc">10⁻³ m</span><h2>Prefill e decode: due forme diverse</h2></header>
+  <div class="body"><canvas id="cvPD" data-w="1340" data-h="600"></canvas>
+    <div class="rise" style="position:absolute;left:0;bottom:0;width:50%;text-align:center;font:600 24px var(--mono)" ><span class="clay">~43 FLOP/byte</span> <span class="mu">· compute-bound</span></div>
+    <div class="frag" data-step="1" style="position:absolute;right:0;bottom:0;width:50%;text-align:center;font:600 24px var(--mono)"><span class="red">~0.5 FLOP/byte</span> <span class="mu">· memory-bound</span></div></div>
+  <aside class="notes"><p>Torniamo alla domanda che avevamo lasciato alla fine dell&#x27;hardware: una matrice piccola o due matrici grandi. Nel transformer sono le due fasi dell&#x27;inference, prefill e decode.</p><p>Prefill: il modello legge tutto il prompt in una volta. Migliaia di token entrano insieme, quindi moltiplichiamo una matrice grande di attivazioni per una matrice grande di pesi. È una GEMM.</p><p>Ogni SM prende un pannello di righe di A e un pannello di colonne di B, e calcola un pezzo di C. Ogni dato letto dalla memoria viene riusato tantissime volte: in questa demo circa 43 FLOP per byte. Siamo compute-bound.</p><p>Dentro un SM dodici warp si alternano. Mentre uno aspetta la shared memory, un altro tiene occupato il tensor core. È il latency hiding di cui parlavamo, visto ciclo per ciclo.</p><p>Decode: il modello genera un token alla volta. Ogni nuovo token è una riga sola, quindi moltiplichiamo un vettore per tutta la matrice dei pesi. È una GEMV.</p><p>Per produrre un solo token dobbiamo leggere tutti i pesi, e ognuno lo usiamo una volta sola: mezzo FLOP per byte. Bastano 8 SM su 64, gli altri restano fermi, e anche quelli attivi passano quasi tutto il tempo ad aspettare la memoria.</p><p>Con una riga sola non c&#x27;è una tile da dare al tensor core: le FMA le fanno le normali unità FP32, e anche loro sono ferme la maggior parte del tempo.</p></aside>
+</section>
+
+<section class="slide" data-id="demo" data-mm data-scale="-3" data-noruler>
+  <header><span class="sc">demo</span><h2>nvidia-magic-1</h2></header>
+  <div class="body"><div class="demo"><div class="ph" style="position:absolute;inset:0;align-items:center;justify-content:center"><div class="lab" style="text-align:center">premi D per caricare la demo<b>Memory → SMs · Inside one SM · Prefill vs decode · Across eight GPUs</b></div></div><iframe data-src="nvidia-magic-1/dist/index.html" title="nvidia-magic-1" style="display:none"></iframe></div></div>
+  <aside class="notes"><p>Demo dal repo nvidia-magic-1: premi D per caricarla (e di nuovo D per toglierla). Usa la build in nvidia-magic-1/dist: dopo ogni modifica alle demo, npm run build:deck dentro nvidia-magic-1.</p><p>Ordine: prefill Memory → SMs, prefill dentro un SM, decode Memory → SMs, decode dentro un SM, prefill vs decode sullo stesso clock.</p></aside>
+</section>
+
+<section class="slide" data-id="batch" data-steps="1" data-mm data-scale="-3">
+  <header><span class="sc">batch</span><h2>Perché i provider fanno batching</h2></header>
+  <div class="body"><canvas id="cvBatch" data-w="1340" data-h="560"></canvas></div>
+  <aside class="notes"><p>Il decode finisce prima, ma fa 256 volte meno conti: per ogni FLOP è molto più lento. Ecco perché la velocità con cui un modello vi scrive la risposta dipende dalla banda di memoria, non dai TFLOPS.</p><p>Ed ecco perché i provider fanno batching. Se servo 64 utenti insieme, la GEMV torna a essere una GEMM, e ogni peso letto una volta serve 64 volte.</p></aside>
+</section>
+
+<section class="slide" data-id="kv" data-steps="1" data-scale="-3">
+  <header><span class="sc">trucchi</span><h2>KV cache</h2></header>
+  <div class="body"><canvas id="cvKV" data-w="1340" data-h="460"></canvas></div>
+  <aside class="notes"><p>Il transformer di base ha due problemi: la memoria che cresce col contesto e l&#x27;attenzione che costa N². Quasi tutta la ricerca degli ultimi anni è un modo di aggirarli.</p><p>KV cache. Nel decode ogni nuovo token deve guardare tutti i token precedenti. Ricalcolare chiavi e valori di tutto il contesto a ogni token sarebbe uno spreco, quindi li salviamo in memoria: la KV cache. Risparmiamo calcoli, ma la cache cresce a ogni token e va riletta tutta a ogni token generato. Siamo di nuovo limitati dalla banda.</p></aside>
+</section>
+
+<section class="slide" data-id="flash" data-steps="1" data-mm data-scale="-3">
+  <header><span class="sc">trucchi</span><div style="display:grid"><h2 class="frag" data-only="0" style="grid-area:1/1">L'attenzione costa N²</h2><h2 class="frag" data-only="1" style="grid-area:1/1">FlashAttention</h2></div></header>
+  <div class="body"><canvas id="cvFlash" data-w="1340" data-h="560"></canvas></div>
+  <aside class="notes"><p>L&#x27;attenzione costa N². Ogni token si confronta con tutti gli altri: con N token sono N² prodotti scalari. Nella versione ingenua costa N² anche in memoria, perché la matrice N×N delle similarità va scritta da qualche parte. A un milione di token sono 10^12 elementi.</p><p>FlashAttention. Non cambia il risultato, cambia dove lo calcoliamo. Spezza Q, K e V in tile che stanno nella shared memory, calcola softmax e somme pezzo per pezzo, e non scrive mai la matrice N×N in HBM. I conti restano N², la memoria diventa lineare. È lo stesso tiling che abbiamo visto per le matmul, applicato all&#x27;attenzione.</p></aside>
+</section>
+
+<section class="slide" data-id="gqa" data-steps="2" data-scale="-3">
+  <header><span class="sc">trucchi</span><h2>Una KV cache più piccola</h2></header>
+  <div class="body"><canvas id="cvGQA" data-w="1340" data-h="560"></canvas></div>
+  <aside class="notes"><p>GQA e MLA: una KV cache più piccola. Con GQA più teste di query condividono le stesse chiavi e valori: Llama 2 70B ha 64 teste di query e 8 di KV, quindi una cache 8 volte più piccola. MLA, introdotta da DeepSeek, va oltre: comprime chiavi e valori di ogni token in un piccolo vettore latente e li ricostruisce al volo. Si scambia banda con calcolo, che come abbiamo visto è il lato economico.</p></aside>
+</section>
+
+<section class="slide" data-id="sparse" data-steps="2" data-scale="-3">
+  <header><span class="sc">trucchi</span><h2>Guardare solo quello che serve</h2></header>
+  <div class="body"><canvas id="cvSparse" data-w="1340" data-h="520"></canvas></div>
+  <aside class="notes"><p>DSA: guardare solo i token che servono. Con DeepSeek Sparse Attention un indicizzatore leggerissimo, il lightning indexer, dà un punteggio a tutti i token precedenti. L&#x27;attenzione vera si fa solo sui 2048 migliori. L&#x27;indicizzatore resta quadratico ma costa pochissimo, e l&#x27;attenzione passa da N² a N per k.</p><p>CSA e HCA: comprimere il contesto. DeepSeek V4 alterna due attenzioni. CSA comprime chiavi e valori 4 volte lungo la sequenza e poi sceglie i blocchi migliori, come DSA. HCA li comprime 128 volte e poi li guarda tutti, tanto sono pochi. Entrambe tengono i token più recenti senza compressione. A un milione di token V4-Pro usa circa il 10% della KV cache di V3.2.</p></aside>
+</section>
+
+<section class="slide" data-id="delta" data-steps="1" data-scale="-3">
+  <header><span class="sc">trucchi</span><h2>DeltaNet: una memoria di dimensione fissa</h2></header>
+  <div class="body"><canvas id="cvDelta" data-w="1340" data-h="560"></canvas></div>
+  <aside class="notes"><p>DeltaNet: una memoria di dimensione fissa. L&#x27;altra strada è togliere la KV cache. Gated DeltaNet è un&#x27;attenzione lineare: invece di ricordare tutti i token, aggiorna uno stato di dimensione fissa, con due gate che decidono quanto dimenticare e quanto scrivere. È di nuovo l&#x27;idea della RNN, layer lineari che aggiornano uno stato interno. Da sola perde precisione nel richiamo esatto, quindi si mescola: Qwen3-Next e Qwen3.5 hanno 3 layer DeltaNet per ogni layer di attenzione completa, e Kimi Linear fa lo stesso con una sua variante.</p></aside>
+</section>
+
+<section class="slide" data-id="moe" data-steps="1" data-scale="-3">
+  <header><span class="sc">trucchi</span><h2>Dense vs Mixture of Experts</h2></header>
+  <div class="body"><canvas id="cvMoE" data-w="1340" data-h="560"></canvas></div>
+  <aside class="notes"><p>Dense vs MoE. Nel transformer la maggior parte dei pesi sta negli MLP. Un modello dense usa tutti i pesi per ogni token. Un Mixture of Experts divide l&#x27;MLP in tanti esperti, e un router sceglie i pochi da usare per ogni token. DeepSeek V4-Pro ha 1600 miliardi di parametri ma ne usa 49 miliardi per token. Il calcolo scala con i parametri attivi, la memoria con quelli totali: servono tante GPU per tenerli, e i token vanno smistati tra le GPU. Ci arriviamo tra un attimo.</p></aside>
+</section>
+
+<section class="slide" data-id="loop" data-steps="1" data-scale="-3">
+  <header><span class="sc">trucchi</span><h2>Più passaggi sullo stesso token</h2></header>
+  <div class="body"><canvas id="cvLoop" data-w="1340" data-h="520"></canvas></div>
+  <aside class="notes"><p>Più passaggi sullo stesso token. Finora ogni token attraversa i layer una volta sola. Alcuni modelli recenti ripassano più volte negli stessi layer prima di emettere il token: ragionano nello spazio latente invece che scrivendo. Ouro, un looped language model da 1.4 e 2.6 miliardi di parametri, raggiunge modelli fino a 12 miliardi. Tiny Recursive Model ragiona in modo ricorsivo con una rete da 7 milioni di parametri, su puzzle come ARC-AGI e Sudoku.</p><p>Per l&#x27;hardware è una bella notizia: più calcolo per ogni byte di pesi letto, cioè più intensità aritmetica. Proprio quello che al decode manca.</p></aside>
+</section>
+
+<section class="slide" data-id="ring" data-steps="1" data-mm data-scale="0">
+  <header><span class="sc">10⁰ m</span><h2>Più GPU: sommare i pezzi</h2></header>
+  <div class="body">
+    <canvas id="cvRing" data-w="660" data-h="600" class="rise"></canvas>
+    <div class="side" style="width:620px">
+      <div class="rise">La GEMM è divisa in 8 lungo K: ogni GPU ottiene un C parziale. Il C vero è la somma: un <b class="clay">all-reduce</b>.</div>
+      <table class="rise mono" style="border-collapse:collapse;font-size:19px;width:100%">
+        <tr class="mu"><td style="padding:8px 0"></td><td>prefill · 32 MiB</td><td>decode · 16 KiB</td></tr>
+        <tr style="border-top:1px solid var(--line)"><td style="padding:10px 0" class="clay">ring</td><td><b>~2 ms</b></td><td>~43 µs</td></tr>
+        <tr style="border-top:1px solid var(--line)"><td style="padding:10px 0" class="blue">tree</td><td>~7 ms</td><td><b>~22 µs</b></td></tr>
+      </table>
+      <div class="frag" data-step="1">Prefill: conta la <b class="clay">banda</b>. Decode: conta la <b class="blue">latenza</b>.</div>
+      <div class="mu small rise">8 GPU su PCIe 4.0, 28 GB/s, 3 µs per salto</div>
+    </div>
+  </div>
+  <aside class="notes"><p>Ultimo gradino: un modello così non sta su una GPU sola. Lo dividiamo su più GPU, e ognuna tiene un pezzo dei pesi.</p><p>Qui la stessa GEMM è divisa in 8 lungo K: ogni GPU ha 1024 colonne di A e le righe corrispondenti di B. Tutte e 8 calcolano in parallelo, ma ognuna ottiene solo un C parziale. Il C vero è la somma degli 8, quindi dobbiamo sommarli tra le GPU: è un all-reduce.</p><p>In prefill ogni GPU ha un C parziale da 2048×8192 in BF16, 32 MiB. Con un ring all-reduce lo dividiamo in 8 fette, e a ogni passo ogni GPU passa una fetta al vicino, che ci somma la sua: 7 passi per ridurre, 7 per ridistribuire. Ogni GPU manda solo 2 × 7/8 dei dati, il minimo possibile. Su PCIe 4.0 il ring ci mette circa 2 ms, un albero circa 7: vince il ring, perché qui conta la banda.</p><p>In decode il parziale è una riga sola, 16 KiB. Adesso i 14 passi del ring pagano 14 volte la latenza del link, 3 microsecondi ciascuna, per spostare pochi KiB. Un albero fa solo 6 passaggi: circa 22 µs contro 43. Stesso problema, stesso hardware, algoritmo opposto: il prefill è limitato dalla banda, il decode dalla latenza.</p><p>E PCIe è il caso economico. Nei server veri le GPU sono collegate con NVLink, fino a 900 GB/s per GPU su H100. Fuori dal server si passa alla rete, e lì tornano i PHY, gli eye diagram e le modulazioni che abbiamo visto: a ogni scala lo stesso problema, spostare bit il più velocemente possibile data una certa integrità del segnale.</p></aside>
+</section>
+
+<section class="slide" data-id="end" data-nomm data-scale="5">
+  <div class="tgrid">
+    <div class="ph rise"><div class="lab">foto<b>Litografia EUV · 13.5 nm</b></div></div>
+    <div class="tcenter" style="justify-content:center;gap:30px">
+      <h1 class="t rise">torch<span class="p">.</span>matmul<span class="p">()</span></h1>
+      <div class="statement rise" style="font-size:38px;text-align:center">Dai nanometri all'orbita,<br>la stessa operazione.</div>
+      <div class="tag rise">chiusura da scrivere · grazie</div>
+    </div>
+    <div class="ph rise"><div class="lab">foto<b>Starlink · 550 km</b></div></div>
+  </div>
+  <aside class="notes"><p>[DA SCRIVERE] Chiusura: riprendere Starlink e il parallelismo con la cybersecurity dell'apertura.</p></aside>
+</section>
+
+<div id="lens" aria-hidden="true"><div class="dim"></div><canvas></canvas><div class="ring"></div><div class="handle"></div></div>
+<div id="ruler"><div class="line"></div><div id="mark"></div><div id="mark2"></div></div>
+<div id="count"></div>
+<div id="bar"></div>
+<div class="hint">→ / spazio avanti · ← indietro · N note · F schermo intero</div>
+</div>
+<div id="notes"></div>
+<div id="nav"><button id="nPrev" aria-label="Indietro">◀</button><button id="nNext" aria-label="Avanti">▶</button></div>
+<script>
+// ===================== UTIL =====================
+const DPR=2;
+const COL={bg:'#0a1528',panel:'#0f1f38',fg:'#eef4ff',mu:'#8aa3c4',mu2:'#4f6688',dim:'#16294a',line:'#2a4266',
+  a1:'#ff7a45',a2:'#ff5454',a3:'#a6d0ff',a4:'#ffb238',a5:'#c7b5ff',a6:'#8fe3a0'};
+const MONO='"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace';
+const SANS='Archivo,system-ui,-apple-system,"Segoe UI",sans-serif';
+const SERIF='"Archivo" ';
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>{t=clamp(t);return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2};
+const eout=t=>{t=clamp(t);return 1-Math.pow(1-t,3)};
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(i){let x=Math.imul((i|0)^0x9e3779b9,0x85ebca6b);x^=x>>>13;x=Math.imul(x,0xc2b2ae35);x^=x>>>16;return(x>>>0)/4294967296}
+function getCV(el,id){const c=el.querySelector('#'+id);if(!c._ok){const w=+c.dataset.w,h=+c.dataset.h;c.width=w*DPR;c.height=h*DPR;c.style.width=w+'px';c.style.height=h+'px';c._ok=1;c._w=w;c._h=h}
+  const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);x.clearRect(0,0,c._w,c._h);return[x,c._w,c._h]}
+function txt(x,s,px,py,o={}){let{size=18,color=COL.fg,align='left',base='alphabetic',weight=500,font=SANS,alpha=1,style=''}=o;if(font===SERIF){font=SANS;weight=800;style=''}x.globalAlpha=alpha;x.fillStyle=color;x.font=`${style} ${weight} ${size}px ${font}`;x.textAlign=align;x.textBaseline=base;x.fillText(s,px,py);x.globalAlpha=1}
+function rr(x,X,Y,W,H,r){r=Math.min(r,1.5,W/2,H/2);x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
+function box(x,X,Y,W,H,{r=8,fill=null,stroke=null,lw=1.5,alpha=1}={}){x.globalAlpha=alpha;rr(x,X,Y,W,H,r);if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw;x.stroke()}x.globalAlpha=1}
+function line(x,x0,y0,x1,y1,col,lw=1,alpha=1){x.globalAlpha=alpha;x.strokeStyle=col;x.lineWidth=lw;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();x.globalAlpha=1}
+function arrow(x,x0,y0,x1,y1,col,alpha=1,lw=2,hs=11){x.globalAlpha=alpha;x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();const an=Math.atan2(y1-y0,x1-x0);x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-hs*Math.cos(an-.4),y1-hs*Math.sin(an-.4));x.lineTo(x1-hs*Math.cos(an+.4),y1-hs*Math.sin(an+.4));x.closePath();x.fill();x.globalAlpha=1}
+function dot(x,X,Y,r,col,alpha=1){x.globalAlpha=alpha;x.fillStyle=col;x.beginPath();x.arc(X,Y,r,0,Math.PI*2);x.fill();x.globalAlpha=1}
+function ring(x,X,Y,r,col,lw=2,alpha=1){x.globalAlpha=alpha;x.strokeStyle=col;x.lineWidth=lw;x.beginPath();x.arc(X,Y,r,0,Math.PI*2);x.stroke();x.globalAlpha=1}
+// no gradients: a "glow" is a thin halo ring with a blurred stroke
+function glow(x,X,Y,r,col,a=1){if(a<=0.01)return;x.save();x.globalAlpha=Math.min(1,a);x.strokeStyle=col;x.lineWidth=1.2;x.shadowColor=col;x.shadowBlur=14;x.beginPath();x.arc(X,Y,r*.55,0,Math.PI*2);x.stroke();x.restore()}
+function hex2rgb(h){const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]}
+function mix(c1,c2,t){const a=hex2rgb(c1),b=hex2rgb(c2);return`rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],clamp(t)))).join(',')})`}
+function rgba(h,a){const[r,g,b]=hex2rgb(h);return`rgba(${r},${g},${b},${a})`}
+function divc(v){const t=clamp(v,-1,1);return t>=0?mix('#12223d',COL.a1,t):mix('#12223d',COL.a3,-t)}
+function gauss(r){return Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(2*Math.PI*r())}
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup=n=>String(n).split('').map(c=>SUP[c]).join('');
+// grid of numbered cells, used by several matmul slides
+function cellGrid(x,X,Y,rows,cols,cs,fn){for(let i=0;i<rows;i++)for(let j=0;j<cols;j++)fn(i,j,X+j*cs,Y+i*cs)}
+const C={};
+
+// blueprint grid, drawn once with lines (no CSS gradients)
+function drawGrid(){const c=document.getElementById('gridbg');if(!c)return;c.width=1600*DPR;c.height=900*DPR;const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);
+  for(let i=0;i<=1600;i+=40){x.strokeStyle=i%200===0?'rgba(166,208,255,.085)':'rgba(166,208,255,.035)';x.lineWidth=1;x.beginPath();x.moveTo(i+.5,0);x.lineTo(i+.5,900);x.stroke()}
+  for(let j=0;j<=900;j+=40){x.strokeStyle=j%200===0?'rgba(166,208,255,.085)':'rgba(166,208,255,.035)';x.beginPath();x.moveTo(0,j+.5);x.lineTo(1600,j+.5);x.stroke()}}
+// ===================== 9. NMOS =====================
+const NM={A:0,B:0,auto:true,manual:null,vgS:0,sA:0,sB:0,l0:0,l1:0,l2:0,l3:0,xAnd:380,notIn:0,rowY:0,hits:[]};
+const HOLES=(()=>{const r=rng(3),o=[];while(o.length<46){const px=50+r()*660,py=300+r()*265;if((px<190||px>570||py>360)&&!(py<360&&(px<200||px>560)))o.push([px,py]);else if(py>360)o.push([px,py])}return o})();
+C.nmos={init(el){const tog=k=>{NM.auto=false;NM[k]^=1};NM.tog=tog;
+  NM.flipG=()=>{NM.manual=NM.manual===null?(NM.vgS>.5?0:1):NM.manual?0:1};
+  el.querySelector('#bA').onclick=e=>{e.currentTarget.blur();tog('A')};
+  el.querySelector('#bB').onclick=e=>{e.currentTarget.blur();tog('B')};
+  el.querySelector('#bT').onclick=e=>{e.currentTarget.blur();NM.auto=!NM.auto};
+  el.querySelector('#cvNmos1').addEventListener('click',NM.flipG);
+  const c2=el.querySelector('#cvNmos2');
+  const at=e=>{const r=c2.getBoundingClientRect(),px=(e.clientX-r.left)*c2._w/r.width,py=(e.clientY-r.top)*c2._h/r.height;return NM.hits.find(h=>px>=h[0]&&px<=h[2]&&py>=h[1]&&py<=h[3])};
+  c2.addEventListener('click',e=>{const h=at(e);if(h)h[4]()});
+  c2.addEventListener('mousemove',e=>{c2.style.cursor=at(e)?'pointer':'default'})},
+ frame(S){
+  // dallo step 1 in poi (AND/NOT) il transistor a sinistra resta fermo: niente auto-toggle né movimento
+  if(S.step>=1){if(!NM.fz)NM.fz={t:S.t,vg:NM.manual??Math.round(NM.vgS)}}else NM.fz=null;
+  const vg=NM.fz?(NM.manual??NM.fz.vg):(NM.manual??Math.floor(S.t/2.6)%2);NM.vgS=lerp(NM.vgS,vg,.08);const v=NM.vgS,t=NM.fz?NM.fz.t:S.t;
+  {const[x,w,h]=getCV(S.el,'cvNmos1');
+   x.fillStyle='#1f1d3d';x.fillRect(40,260,680,320);txt(x,'substrato p',700,565,{size:16,color:'#c7b5ff',align:'right'});
+   for(const[hx,hy]of HOLES){const under=hx>190&&hx<570;const yy=hy+(under?v*Math.max(0,90-(hy-300))*.6:0);txt(x,'+',hx,yy,{size:14,color:'#c7b5ff',align:'center',base:'middle',alpha:.75})}
+   x.fillStyle='#1c3a6e';rr(x,70,260,150,100,10);x.fill();rr(x,540,260,150,100,10);x.fill();
+   txt(x,'n⁺',145,330,{size:22,align:'center',color:COL.a3,weight:700});txt(x,'n⁺',615,330,{size:22,align:'center',color:COL.a3,weight:700});
+   for(let i=0;i<10;i++){dot(x,85+((i*37)%130),280+((i*53)%70)+Math.sin(t*3+i)*2,3,'#9fbaff',.8);dot(x,555+((i*41)%130),280+((i*29)%70)+Math.cos(t*3+i)*2,3,'#9fbaff',.8)}
+   x.fillStyle='#b9bcc8';x.fillRect(200,244,360,16);txt(x,'ossido',380,256,{size:12,color:'#333',align:'center'});
+   x.fillStyle=mix('#4a5062',COL.a4,v*.6);x.fillRect(200,170,360,74);txt(x,'GATE',380,214,{size:22,weight:700,align:'center',color:v>.5?'#111':COL.fg});
+   x.fillStyle='#7a808f';x.fillRect(110,180,70,80);x.fillRect(580,180,70,80);
+   txt(x,'SOURCE',145,165,{size:16,align:'center',weight:600});txt(x,'DRAIN',615,165,{size:16,align:'center',weight:600});
+   line(x,380,170,380,110,COL.mu,2);txt(x,`V_G = ${vg?'1':'0'} V`,380,96,{size:24,font:MONO,align:'center',color:vg?COL.a4:COL.mu,weight:700});
+   x.globalAlpha=v;x.fillStyle='rgba(122,162,255,.55)';x.fillRect(200,262,360,16);x.globalAlpha=1;
+   for(let i=0;i<16;i++){const f=(hash(i)+t*.45)%1;dot(x,220+f*320,270+Math.sin(i*3+t*4)*3,3.5,'#cfe0ff',v)}
+   if(v>.4)arrow(x,250,385,510,385,COL.a3,v,2);
+   txt(x,v>.5?'canale formato → conduce':'nessun canale → isolato',380,420,{size:20,align:'center',color:v>.5?COL.a1:COL.mu});
+   txt(x,'click per cambiare V_G',380,615,{size:13,align:'center',color:'#4b5266'});
+  }
+  {const[x,w,h]=getCV(S.el,'cvNmos2');const st=S.step;NM.hits=[];
+   // AND: in automatico scorre la tabella di verità 00 → 01 → 10 → 11
+   if(st>=1&&NM.auto){const i=Math.floor(S.ts/1.8)%4;NM.A=i>>1;NM.B=i&1}
+   const bA=S.el.querySelector('#bA'),bB=S.el.querySelector('#bB'),bT=S.el.querySelector('#bT');
+   bA.textContent='A = '+NM.A;bA.classList.toggle('on',!!NM.A);bB.textContent='B = '+NM.B;bB.classList.toggle('on',!!NM.B);
+   bT.textContent=NM.auto?'↻ auto':'⏸ manuale';bT.classList.toggle('on',NM.auto);
+   // levette animate; il LED si accende solo a contatto chiuso
+   NM.sA=lerp(NM.sA,NM.A,.14);NM.sB=lerp(NM.sB,NM.B,.14);
+   const cl=s=>s>.92;
+   NM.l0=lerp(NM.l0,cl(v)?1:0,.15);NM.l1=lerp(NM.l1,cl(NM.sA)&&cl(NM.sB)?1:0,.15);
+   NM.l2=lerp(NM.l2,cl(NM.sA)?0:1,.15);NM.l3=lerp(NM.l3,cl(NM.sA)?1:0,.15);
+   const vdd=(X,Y)=>{line(x,X-22,Y,X+22,Y,COL.fg,3);txt(x,'VDD',X,Y-10,{size:15,align:'center',color:COL.mu})};
+   const gnd=(X,Y)=>{line(x,X-22,Y,X+22,Y,COL.fg,3);line(x,X-14,Y+7,X+14,Y+7,COL.fg,2);line(x,X-6,Y+14,X+6,Y+14,COL.fg,2)};
+   const led=(X,Y,b)=>{if(b>.02){x.save();x.globalAlpha=b*.9;x.shadowColor=COL.a4;x.shadowBlur=36;x.fillStyle=rgba(COL.a4,.22);x.beginPath();x.arc(X,Y,30+2*Math.sin(t*5),0,7);x.fill();x.restore();glow(x,X,Y,78+5*Math.sin(t*5),COL.a4,b)}
+     x.beginPath();x.moveTo(X-16,Y-12);x.lineTo(X+16,Y-12);x.lineTo(X,Y+12);x.closePath();x.fillStyle=mix('#1c2233',COL.a4,b);x.fill();x.strokeStyle=COL.fg;x.lineWidth=2;x.stroke();
+     line(x,X-16,Y+12,X+16,Y+12,COL.fg,2.5);
+     for(const d of[0,1]){const ox=X+20,oy=Y-8+d*12;arrow(x,ox,oy,ox+14,oy-9,b>.1?COL.a4:COL.mu2,.4+.6*b,1.5,6)}
+     txt(x,'LED',X-24,Y+5,{size:12,font:MONO,color:COL.mu,align:'right'})};
+   const sw=(X,Y,s,lab,fn)=>{x.fillStyle=COL.bg;x.fillRect(X-6,Y-21,12,42);
+     const th=(1-s)*.62,ex=X+48*Math.sin(th),ey=Y+24-48*Math.cos(th);
+     line(x,X,Y+24,ex,ey,mix(COL.mu,COL.a1,s),4);dot(x,X,Y-24,4.5,COL.fg);dot(x,X,Y+24,4.5,COL.fg);
+     rr(x,X-74,Y-17,40,34,6);x.fillStyle=mix('#1c2233',COL.a4,s);x.fill();x.strokeStyle=rgba(COL.a3,.45);x.lineWidth=1;x.stroke();
+     txt(x,lab,X-54,Y+1,{size:16,font:MONO,align:'center',base:'middle',color:s>.5?'#111':COL.fg,weight:700});line(x,X-34,Y,X-12,Y,COL.fg,2);
+     txt(x,'NMOS',X+22,Y+44,{size:12,color:'#4b5266'});if(fn)NM.hits.push([X-80,Y-34,X+44,Y+34,fn])};
+   // elettroni che scorrono lungo una spezzata a velocità costante
+   const flow=(pts,a)=>{if(a<.03)return;const L=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(d);tot+=d}
+     const n=Math.round(tot/30);for(let k=0;k<n;k++){let s=(k*tot/n+t*110)%tot,i=0;while(i<L.length-1&&s>L[i]){s-=L[i];i++}const f=s/L[i];
+       dot(x,lerp(pts[i][0],pts[i+1][0],f),lerp(pts[i][1],pts[i+1][1],f),3.2,COL.a4,.9*a)}};
+   if(st===0){const X=w/2;line(x,X,90,X,540,COL.fg,2);vdd(X,90);gnd(X,540);led(X,190,NM.l0);sw(X,370,v,'G',NM.flipG);flow([[X,90],[X,540]],NM.l0);
+     txt(x,'astrazione: interruttore',X,40,{size:22,align:'center',weight:600})}
+   else{NM.xAnd=lerp(NM.xAnd,st>=2?250:380,.08);NM.notIn=lerp(NM.notIn,st>=2?1:0,.08);const X=NM.xAnd,out=NM.A&NM.B;
+     // tabella di verità con la riga corrente evidenziata
+     const tx=16,ty=170,rh=40,row=NM.A*2+NM.B;NM.rowY=lerp(NM.rowY,row,.2);
+     txt(x,'TABELLA DI VERITÀ',tx-4,ty-34,{size:12,font:MONO,color:COL.mu});
+     [['A',tx+14],['B',tx+54],['OUT',tx+108]].forEach(([s,cx])=>txt(x,s,cx,ty,{size:15,font:MONO,align:'center',color:COL.mu,weight:700}));
+     line(x,tx-6,ty+12,tx+144,ty+12,COL.line,1.5);
+     box(x,tx-6,ty+20+NM.rowY*rh,150,rh-6,{r:6,fill:rgba(COL.a4,.16),stroke:COL.a4,lw:1.5});
+     for(let i=0;i<4;i++){const a=i>>1,b=i&1,o=a&b,yy=ty+37+i*rh,hl=i===row;
+       txt(x,a,tx+14,yy,{size:18,font:MONO,align:'center',base:'middle',color:hl?COL.fg:COL.mu});txt(x,b,tx+54,yy,{size:18,font:MONO,align:'center',base:'middle',color:hl?COL.fg:COL.mu});
+       txt(x,o,tx+108,yy,{size:18,font:MONO,align:'center',base:'middle',weight:700,color:o?COL.a1:COL.mu2});
+       NM.hits.push([tx-6,yy-17,tx+144,yy+17,()=>{NM.auto=false;NM.A=a;NM.B=b}])}
+     txt(x,NM.auto?'↻ in automatico':'click per scegliere',tx+69,ty+37+4*rh,{size:12,align:'center',color:'#4b5266'});
+     txt(x,'AND (serie)',X,70,{size:22,align:'center',weight:650});
+     line(x,X,110,X,560,COL.fg,2);vdd(X,110);gnd(X,560);led(X,190,NM.l1);sw(X,310,NM.sA,'A',()=>NM.tog('A'));sw(X,450,NM.sB,'B',()=>NM.tog('B'));flow([[X,110],[X,560]],NM.l1);
+     txt(x,`OUT = A · B = ${out}`,X,600,{size:18,font:MONO,align:'center',color:COL.a1});
+     if(NM.notIn>.01){const X2=420+(1-NM.notIn)*260,XL=X2+120,ny=270;
+       txt(x,'NOT',X2+60,70,{size:22,align:'center',weight:650});
+       line(x,X2,110,X2,560,COL.fg,2);vdd(X2,110);gnd(X2,560);
+       x.fillStyle=COL.bg;x.fillRect(X2-14,140,28,90);x.strokeStyle=COL.fg;x.lineWidth=2;x.beginPath();x.moveTo(X2,140);for(let i=0;i<6;i++)x.lineTo(X2+(i%2?-12:12),150+i*13);x.lineTo(X2,230);x.stroke();
+       txt(x,'R',X2+20,190,{size:15,color:COL.mu});
+       line(x,X2,ny,XL,ny,COL.fg,2);line(x,XL,ny,XL,560,COL.fg,2);gnd(XL,560);dot(x,X2,ny,5,COL.fg);txt(x,'OUT',X2+12,ny-10,{size:13,font:MONO,color:COL.a1});
+       led(XL,380,NM.l2);sw(X2,420,NM.sA,'A',()=>NM.tog('A'));
+       flow([[X2,110],[X2,ny],[XL,ny],[XL,560]],NM.l2);flow([[X2,110],[X2,560]],NM.l3);
+       txt(x,`OUT = ¬A = ${1-NM.A}`,X2+60,600,{size:18,font:MONO,align:'center',color:COL.a1})}}
+  }
+}};
+
+// ===================== 14. MEMORY =====================
+const MEMB=[{n:'GDDR7',s:'32 GB',l:'~600 cicli',h:420,c:COL.a2},{n:'L2',s:'96 MB',l:'~250 cicli',h:320,c:COL.a4},{n:'L1 / Shared',s:'128 KB × 170 SM',l:'~30 cicli',h:240,c:COL.a3},{n:'Registri',s:'256 KB × 170 SM',l:'~1 ciclo',h:170,c:COL.a5},{n:'Tensor core',s:'680 (4 per SM)',l:'',h:120,c:COL.a1}];
+function memFrame(S,id){const[x,w,h]=getCV(S.el,id);const cy=300,bw=150,vis=i=>i===0||i===4||S.step>=i,BX=[10,610,850,1075,1290],bx=i=>BX[i],EDGE=430,t=S.t;
+  // chip boundary: everything right of EDGE is on the GPU die
+  x.setLineDash([6,8]);box(x,EDGE,40,w-EDGE-6,h-110,{stroke:rgba(COL.a3,.45),lw:1.5});x.setLineDash([]);
+  txt(x,'FUORI DAL CHIP · PCB',20,30,{size:13,font:MONO,color:COL.mu});txt(x,'DENTRO AL CHIP · DIE',EDGE+12,30,{size:13,font:MONO,color:COL.a3});
+  const V=[0,1,2,3,4].filter(vis);
+  // pacchetti di dati: rettangolini che scorrono in una banda orizzontale tra due blocchi
+  const PKV=36;// velocità costante in px/s per tutti i pacchetti, indipendente dalla distanza
+  const pkts=(xs,xe,n,band,sd)=>{const sp=PKV/Math.max(1,xe-xs);x.fillStyle=COL.a1;x.globalAlpha=.85;for(let k=0;k<n;k++){const f=(hash(k*13+sd)+t*sp)%1,y=cy+(hash(k*7+sd*3)-.5)*band;x.fillRect(lerp(xs,xe,f)-4,y-2,8,4)}x.globalAlpha=1};
+  for(let q=0;q<V.length-1;q++){const a=V[q],b=V[q+1],xs=bx(a)+bw,xe=bx(b),band=Math.min(MEMB[a].h,MEMB[b].h)*.55;
+    const direct=a===0&&b===4;
+    if(direct){x.setLineDash([8,8]);line(x,xs,cy,xe,cy,COL.a2,2,.6);x.setLineDash([]);txt(x,'troppo lontano, troppo lento, troppo poco spazio',(xs+xe)/2+120,cy-40,{size:22,align:'center',color:COL.a2});continue}
+    if(a===0){// SER/DES: few fast PAM3 lanes off-chip, a PHY on the die edge, many slow lanes inside
+      const P0=EDGE-6,P1=EDGE+70,S0=xs+44,S1=S0+60,lanes=[-45,0,45];
+      // inside the GDDR7 package: many slow lanes into the serializer
+      pkts(xs,S0,10,220*.55,21);
+      box(x,S0,cy-110,S1-S0,220,{fill:COL.panel,stroke:COL.a4,lw:2});txt(x,'PHY',(S0+S1)/2,cy-12,{size:18,font:MONO,weight:700,align:'center',color:COL.a4});txt(x,'SER',(S0+S1)/2,cy+14,{size:14,font:MONO,align:'center',color:COL.a4});
+      lanes.forEach((dy,k)=>{line(x,S1,cy+dy,P0,cy+dy,COL.a1,1.5,.5);
+        for(let j=0;j<7;j++){const f=(t*1.7+j/7+k*.13)%1,lv=[-1,0,1][Math.floor(hash(j*31+k*7+Math.floor(t*1.7+j/7+k*.13))*3)];x.save();x.shadowColor=COL.a1;x.shadowBlur=8;dot(x,lerp(S1,P0,f),cy+dy-lv*9,3.6,COL.a1);x.restore()}});
+      box(x,P0,cy-110,P1-P0,220,{fill:COL.panel,stroke:COL.a4,lw:2});txt(x,'PHY',(P0+P1)/2,cy-12,{size:20,font:MONO,weight:700,align:'center',color:COL.a4});txt(x,'DES',(P0+P1)/2,cy+14,{size:14,font:MONO,align:'center',color:COL.a4});
+      pkts(P1,xe,20,220*.55,22);
+      txt(x,'poche linee, velocissime',(S1+P0)/2,cy-150,{size:17,align:'center',color:COL.a1,weight:700});txt(x,'28 Gbps per pin · PAM3',(S1+P0)/2,cy-128,{size:13,font:MONO,align:'center',color:COL.mu});
+      txt(x,'tante linee, lente',(P1+xe)/2,cy+190,{size:17,align:'center',color:COL.a3,weight:700});txt(x,'2.4 GHz',(P1+xe)/2,cy+212,{size:13,font:MONO,align:'center',color:COL.mu});
+      txt(x,'1.8 TB/s',(S1+P0)/2,cy+150,{size:17,font:MONO,align:'center',color:COL.a4});continue}
+    pkts(xs,xe,[0,10,20,36,64][b],band,b)}
+  // blocco singolo; per-SM (L1, Registri, Tensor core) = pila di 3 copie sfalsate → "ce ne sono tante"
+  const blk=(B,X,Y,al,ghost)=>{rr(x,X,Y,bw,B.h,14);x.globalAlpha=al;x.fillStyle=mix('#0c1a30',B.c,ghost?.06:.12);x.fill();
+    x.globalAlpha=al*(ghost?.45:1);x.strokeStyle=B.c;x.lineWidth=2;x.stroke();x.globalAlpha=1;if(ghost)return;
+    txt(x,B.n,X+bw/2,Y+36,{size:22,weight:700,align:'center',color:B.c,alpha:al});txt(x,B.s,X+bw/2,Y+62,{size:14,align:'center',alpha:al});
+    if(B.l)txt(x,B.l,X+bw/2,Y+B.h-16,{size:15,font:MONO,align:'center',color:COL.mu,alpha:al})};
+  const SD=14;
+  for(const i of V){const B=MEMB[i],X=bx(i),Y=cy-B.h/2,al=S.step===i&&i>0&&i<4?ease(S.ts/.5):1,nS=i>=2?3:1;
+    for(let k=nS-1;k>=0;k--)blk(B,X+k*SD,Y-k*SD,al,k>0)}
+  if(S.step>=4){const X=bx(2)+10,Y=cy-30,ph=Math.floor(t*.8)%2;
+    [0,1].forEach(q=>{const load=q===ph;rr(x,X+q*66,Y,62,60,8);x.fillStyle=load?rgba(COL.a3,.3):rgba(COL.a2,.3);x.fill();x.strokeStyle=load?COL.a3:COL.a2;x.lineWidth=2;x.stroke();
+      txt(x,load?'carico':'calcolo',X+q*66+31,Y+35,{size:13,align:'center',color:load?COL.a3:COL.a2,weight:700})});
+    txt(x,'latency hiding: carico il prossimo blocco mentre calcolo quello attuale (double buffering)',w/2,h-14,{size:21,align:'center',color:COL.a3})}
+  else if(S.step>=1)txt(x,'ogni livello: più vicino, più veloce, più piccolo → ogni dato letto da DRAM viene riusato tantissime volte',w/2,h-14,{size:20,align:'center',color:COL.mu});
+}
+// mem: step 5 only adds the PHY lens (drawn by the lens engine); mem2 is the same picture, fully built
+C.mem={frame:S=>memFrame({...S,step:Math.min(S.step,4)},'cvMem')};
+C.mem2={frame:S=>memFrame({...S,step:4,ts:9},'cvMem2')};
+C.mem3={frame:S=>memFrame({...S,step:4,ts:9},'cvMem3')};
+
+// ===================== EYE helpers (used by the lines slide) =====================
+const SPU=24;
+function lev(u,P){const L=P.levels;return L[Math.floor(hash(u*7919+P.seed)*L.length)]}
+function simWave(i0,nUI,P,nf){const out=[];let y=lev(i0-8,P);for(let u=i0-8;u<i0+nUI;u++){const L=lev(u,P),Lp=lev(u-1,P),xin=P.pre?(L+P.pre*(L-Lp))/(1+P.pre):L;
+  for(let s=0;s<SPU;s++){y+=(xin-y)*P.alpha;if(u>=i0)out.push(y*P.amp+nf(u*SPU+s))}}return out}
+function mkEye(w,h){const c=document.createElement('canvas');c.width=w*DPR;c.height=h*DPR;const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);return{c,x,w,h,key:''}}
+function eyeAcc(E,P,key,n=10){const{x,w,h}=E;if(E.key!==key){x.clearRect(0,0,w,h);E.key=key}
+  x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.035)';x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over';
+  x.strokeStyle=P.col||COL.a1;x.globalAlpha=.14;x.lineWidth=1.3;
+  for(let k=0;k<n;k++){const b=Math.floor(Math.random()*1e7),s=simWave(b,3,P,()=>(Math.random()-.5)*2*P.noise);x.beginPath();
+    for(let j=SPU/2;j<=SPU*2.5;j++){const v=s[Math.min(j,s.length-1)],px=(j-SPU/2)/(2*SPU)*w,py=h/2-v*h*.4;j===SPU/2?x.moveTo(px,py):x.lineTo(px,py)}x.stroke()}x.globalAlpha=1}
+function eyeDraw(x,E,X,Y,lab){rr(x,X-10,Y-10,E.w+20,E.h+20,12);x.fillStyle='#080a10';x.fill();x.strokeStyle='#20263a';x.lineWidth=1;x.stroke();
+  for(let i=1;i<4;i++)line(x,X+E.w*i/4,Y,X+E.w*i/4,Y+E.h,'rgba(255,255,255,.05)');line(x,X,Y+E.h/2,X+E.w,Y+E.h/2,'rgba(255,255,255,.05)');
+  x.drawImage(E.c,X,Y,E.w,E.h);if(lab)txt(x,lab,X,Y-20,{size:16,color:COL.mu})}
+// ===================== 2. MATMUL =====================
+// dot product = similarity
+C.dot={frame(S){const[x,w,h]=getCV(S.el,'cvDot');const ox=w/2,oy=400,th=(Math.PI/2)*(1+Math.sin(S.t*.6))*.999+.0005,la=280,lb=230;
+  for(let i=0;i<14;i++){line(x,0,i*40,w,i*40,'rgba(241,237,228,.035)');line(x,i*50,0,i*50,h,'rgba(241,237,228,.035)')}
+  const ax=ox+la,ay=oy,bx=ox+Math.cos(th)*lb,by=oy-Math.sin(th)*lb,pr=Math.cos(th)*lb;
+  line(x,ox,oy,ox+pr,oy,COL.a4,6,.5);line(x,bx,by,ox+pr,oy,COL.mu,1.2,.6);
+  arrow(x,ox,oy,ax,ay,COL.a3,1,3,14);arrow(x,ox,oy,bx,by,COL.a1,1,3,14);txt(x,'a',ax+10,ay+6,{size:24,color:COL.a3,font:MONO,weight:700});txt(x,'b',bx+8,by-8,{size:24,color:COL.a1,font:MONO,weight:700});
+  x.strokeStyle=COL.a4;x.lineWidth=1.5;x.beginPath();x.arc(ox,oy,46,-th,0);x.stroke();txt(x,'θ',ox+56,oy-14,{size:20,color:COL.a4,font:SERIF,style:'italic'});
+  txt(x,'proiezione |b| cos θ',ox+Math.max(pr,0)+10,oy+28,{size:15,color:COL.a4});
+  const c=Math.cos(th),bw=440,bx0=w/2-bw/2,by0=510;box(x,bx0,by0,bw/3-4,6,{fill:COL.a2});box(x,bx0+bw/3,by0,bw/3-4,6,{fill:COL.mu2});box(x,bx0+2*bw/3,by0,bw/3,6,{fill:COL.a1});dot(x,bx0+(c+1)/2*bw,by0+4,9,COL.fg);
+  txt(x,'−1 opposti',bx0,by0-12,{size:14,color:COL.a2});txt(x,'0',bx0+bw/2,by0-12,{size:14,color:COL.mu,align:'center'});txt(x,'+1 simili',bx0+bw,by0-12,{size:14,color:COL.a1,align:'right'});
+  txt(x,`θ = ${(th*180/Math.PI).toFixed(0)}°   cos θ = ${c.toFixed(2)}`,bx0,by0+44,{size:20,font:MONO,color:COL.fg})}};
+
+// 5x5 matmul, one cell, three rows, all of C
+const MA=(()=>{const r=rng(21),f=()=>Math.floor(r()*6)-2;return{A:[...Array(5)].map(()=>[...Array(5)].map(f)),B:[...Array(5)].map(()=>[...Array(5)].map(f))}})();
+MA.C=MA.A.map(row=>[0,1,2,3,4].map(j=>row.reduce((s,a,k)=>s+a*MA.B[k][j],0)));
+C.mm5={frame(S){const[x,w,h]=getCV(S.el,'cvMM');const cs=60,AX=40,BX=480,CX=920,Y=50,rc=[COL.a1,COL.a4,COL.a3];
+  txt(x,'A',AX+2.5*cs,Y-14,{size:22,align:'center',weight:600});txt(x,'B',BX+2.5*cs,Y-14,{size:22,align:'center',weight:600});txt(x,'C',CX+2.5*cs,Y-14,{size:22,align:'center',weight:600});
+  txt(x,'×',AX+5*cs+40,Y+2.5*cs,{size:40,align:'center',base:'middle',color:COL.mu});txt(x,'=',BX+5*cs+40,Y+2.5*cs,{size:40,align:'center',base:'middle',color:COL.mu});
+  const rows=S.step===0?[0]:S.step===1?[0,1,2]:[0,1,2,3,4];
+  const kk=S.step<2?Math.floor((S.ts*1.6)%7):0;const k=Math.min(kk,4);
+  const colAll=S.step>=2?Math.min(4,Math.floor(S.ts*1.2)):0;const doneCols=S.step>=2?Math.min(5,Math.floor(S.ts*1.2)+1):0;
+  cellGrid(x,AX,Y,5,5,cs,(i,j,px,py)=>{const on=rows.includes(i),hot=on&&j===k&&S.step<2;const c=on?rc[Math.min(i,2)]:COL.line;
+    box(x,px+3,py+3,cs-6,cs-6,{r:8,fill:hot?c:COL.panel,stroke:on?c:COL.line,lw:on?1.6:1,alpha:on||S.step>=2?1:.45});txt(x,MA.A[i][j],px+cs/2,py+cs/2+1,{size:20,font:MONO,align:'center',base:'middle',color:hot?COL.bg:COL.fg,alpha:on?1:.4})});
+  cellGrid(x,BX,Y,5,5,cs,(i,j,px,py)=>{const on=S.step<2?j===0:j===colAll,hot=on&&i===k&&S.step<2;
+    box(x,px+3,py+3,cs-6,cs-6,{r:8,fill:hot?COL.fg:COL.panel,stroke:on?COL.fg:COL.line,lw:on?1.6:1});txt(x,MA.B[i][j],px+cs/2,py+cs/2+1,{size:20,font:MONO,align:'center',base:'middle',color:hot?COL.bg:COL.fg,alpha:on?1:.4})});
+  cellGrid(x,CX,Y,5,5,cs,(i,j,px,py)=>{const show=S.step<2?(rows.includes(i)&&j===0&&kk>=5):(j<doneCols);const c=rc[Math.min(i,2)];
+    box(x,px+3,py+3,cs-6,cs-6,{r:8,fill:COL.panel,stroke:show?(S.step<2?c:COL.a1):COL.line,lw:show?1.6:1});if(show)txt(x,MA.C[i][j],px+cs/2,py+cs/2+1,{size:20,font:MONO,align:'center',base:'middle',color:S.step<2?c:COL.fg})});
+  if(S.step<2)rows.forEach((i,n)=>{const terms=MA.A[i].map((a,q)=>q<=k?`${a<0?'('+a+')':a}·${MA.B[q][0]<0?'('+MA.B[q][0]+')':MA.B[q][0]}`:null).filter(Boolean);
+    txt(x,`C[${i}][0] = ${terms.join(' + ')}${kk>=5?' = '+MA.C[i][0]:''}`,AX,Y+5*cs+50+n*32,{size:20,font:MONO,color:rc[i]})});
+  const muls=S.step===0?5:S.step===1?15:125,adds=S.step===0?4:S.step===1?12:100;txt(x,`moltiplicazioni: ${muls}   somme: ${adds}`,w-20,Y+5*cs+50,{size:18,font:MONO,align:'right',color:COL.mu})}};
+
+// ===================== 3. SILICON =====================
+// silicon lattice, then phosphorus (n) and boron (p)
+C.dope={frame(S){const[x,w,h]=getCV(S.el,'cvDope');const cols=7,rows=5,dx=128,dy=110,X0=(w-(cols-1)*dx)/2,Y0=(h-(rows-1)*dy)/2,P=[2,1],B=[4,3];
+  const at=(i,j)=>[X0+i*dx,Y0+j*dy];
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const[a,b]=at(i,j);if(i<cols-1){line(x,a+22,b-4,a+dx-22,b-4,COL.mu2,2);line(x,a+22,b+4,a+dx-22,b+4,COL.mu2,2);for(const s of[-4,4])dot(x,a+dx/2+Math.sin(S.t*2+i+j)*3,b+s,3,COL.a3,.85)}
+    if(j<rows-1){line(x,a-4,b+22,a-4,b+dy-22,COL.mu2,2);line(x,a+4,b+22,a+4,b+dy-22,COL.mu2,2);for(const s of[-4,4])dot(x,a+s,b+dy/2+Math.cos(S.t*2+i+j)*3,3,COL.a3,.85)}}
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const[a,b]=at(i,j);const isP=S.step>=1&&i===P[0]&&j===P[1],isB=S.step>=2&&i===B[0]&&j===B[1];
+    const c=isP?COL.a4:isB?COL.a5:'#1d3356';if(isP||isB)glow(x,a,b,60,rgba(c,.45));dot(x,a,b,22,c);txt(x,isP?'P':isB?'B':'Si',a,b+1,{size:isP||isB?20:15,weight:700,align:'center',base:'middle',color:isP||isB?COL.bg:COL.fg})}
+  if(S.step>=1){const[a,b]=at(...P),tt=S.t*.9;const ex=a+Math.cos(tt)*90+Math.sin(tt*2.3)*40,ey=b+Math.sin(tt*1.3)*70;glow(x,ex,ey,26,rgba(COL.a4,.7));dot(x,ex,ey,6,COL.a4);txt(x,'e⁻ libero',ex+12,ey-10,{size:15,color:COL.a4})}
+  if(S.step>=2){const[a,b]=at(...B),k=Math.floor(S.t*.8)%4,hp=[[a+dx/2,b-4],[a,b+dy/2],[a-dx/2,b+4],[a,b-dy/2]][k];ring(x,hp[0],hp[1],7,COL.a5,2.5);glow(x,hp[0],hp[1],22,rgba(COL.a5,.4));txt(x,'buco',hp[0]+12,hp[1]-10,{size:15,color:COL.a5})}}};
+
+// binary, scientific notation, float formats, NVFP4
+const FMT=[['FP32',1,8,23],['FP16',1,5,10],['BF16',1,8,7],['FP8 E4M3',1,4,3],['FP4 E2M1',1,2,1]];
+C.bits={frame(S){const[x,w,h]=getCV(S.el,'cvBits');const st=S.step;
+  if(st===0){const n=Math.floor(S.ts*1.1)%16,prev=(n+15)%16,cw=130;txt(x,'contare in binario',w/2,70,{size:22,color:COL.mu,align:'center'});
+    for(let b=0;b<4;b++){const bit=(n>>(3-b))&1,ch=((n^prev)>>(3-b))&1,X=w/2-2*cw+b*cw+10,f=ch?1-clamp((S.ts*1.1%1)*2):0;
+      box(x,X,170,cw-20,150,{r:14,fill:mix(COL.panel,COL.a1,bit*.35+f*.4),stroke:bit?COL.a1:COL.line,lw:2});txt(x,bit,X+(cw-20)/2,248,{size:84,font:MONO,align:'center',base:'middle',color:bit?COL.a1:COL.mu});txt(x,`2${sup(3-b)}`,X+(cw-20)/2,350,{size:18,font:MONO,align:'center',color:COL.mu})}
+    txt(x,`= ${n}`,w/2,430,{size:40,font:MONO,align:'center'});if(n&&((n^prev)>1))txt(x,'riporto',w/2,480,{size:20,color:COL.a4,align:'center',alpha:1-clamp(S.ts*1.1%1)})}
+  if(st===1){const L=[['raggio della Terra','6 400 000 m','6.4','6'],['larghezza di un transistor','0.000 000 014 m','1.4','−8']];
+    L.forEach(([a,b,m,e],i)=>{const Y=150+i*200,u=eout(S.ts*1.5-i*.4);txt(x,a,120,Y,{size:22,color:COL.mu,alpha:u});txt(x,b,120,Y+60,{size:40,font:MONO,alpha:u});
+      txt(x,m,820,Y+60,{size:56,font:MONO,color:COL.a4,align:'right',alpha:u});txt(x,' × 10',820,Y+60,{size:56,font:MONO,alpha:u});x.font=`500 56px ${MONO}`;const ww=x.measureText(' × 10').width;txt(x,e,820+ww+4,Y+28,{size:34,font:MONO,color:COL.a1,alpha:u})});
+    txt(x,'mantissa',820,520,{size:20,color:COL.a4,align:'right'});txt(x,'esponente',1000,520,{size:20,color:COL.a1})}
+  if(st===2){const bw=34;FMT.forEach(([n,s,e,m],i)=>{const Y=60+i*96,u=eout(S.ts*1.4-i*.15),tot=s+e+m;txt(x,n,40,Y+30,{size:22,font:MONO,weight:600,alpha:u});
+      let X=230;[[s,COL.a5,'segno'],[e,COL.a1,'esponente'],[m,COL.a4,'mantissa']].forEach(([k,c,l])=>{const W=k*bw*u*(tot>16?.5:1);if(W<1)return;box(x,X,Y,W-3,44,{r:6,fill:rgba(c,.3),stroke:c,lw:1.5});if(W>60)txt(x,`${k}`,X+W/2,Y+23,{size:18,font:MONO,align:'center',base:'middle',color:c});X+=W});
+      txt(x,`${tot} bit`,X+16,Y+30,{size:20,font:MONO,color:COL.mu,alpha:u})});
+    txt(x,'esponente = range',w-40,480,{size:20,color:COL.a1,align:'right'});txt(x,'mantissa = dettaglio',w-40,510,{size:20,color:COL.a4,align:'right'})}
+  // 4 bit + scala per blocco: NVFP4 (hardware Blackwell) e quant GGUF (llama.cpp); griglie FP4 / uniforme / IQ4; Unsloth Dynamic
+  if(st===3){const R=[['NVFP4','E2M1',.5,'blocchi da 16, valori FP4 + scala FP8'],['Q4_0','4',.5,'blocchi da 32, livelli uniformi'],['IQ4_NL','4',.5,'blocchi da 32, livelli da tabella']],q=4,bw=60,BX=230,RX=1030;
+    R.forEach(([n,l,s,d],i)=>{const Y=8+i*48,u=eout(S.ts*1.4-i*.15);if(u<.02)return;txt(x,n,40,Y+25,{size:22,font:MONO,weight:600,alpha:u});
+      box(x,BX,Y,q*bw*u-3,36,{r:6,fill:rgba(COL.a3,.25),stroke:COL.a3,lw:1.5,alpha:u});txt(x,l,BX+q*bw*u/2,Y+19,{size:18,font:MONO,align:'center',base:'middle',color:COL.a3,alpha:u});
+      box(x,BX+q*bw*u,Y,Math.max(1,s*bw*u-3),36,{r:4,fill:rgba(COL.a1,.3),stroke:COL.a1,lw:1.5,alpha:u});
+      txt(x,`${q+s} bit`,BX+(q+s)*bw+16,Y+25,{size:20,font:MONO,color:COL.mu,alpha:u});txt(x,d,660,Y+25,{size:18,color:COL.mu,alpha:u})});
+    box(x,RX+50,22,14,14,{r:3,fill:rgba(COL.a3,.25),stroke:COL.a3});txt(x,'peso a 4 bit',RX+74,35,{size:16,color:COL.a3});
+    box(x,RX+50,52,14,14,{r:3,fill:rgba(COL.a1,.3),stroke:COL.a1});txt(x,'scale (costo per peso)',RX+74,65,{size:16,color:COL.a1});
+    // livelli: FP4 E2M1 / FP6 E2M3 (passo che raddoppia) vs Q4_0 uniformi vs IQ4 (tabella kvalues_iq4nl di llama.cpp)
+    const v=eout(S.ts*1.4-.9),LX=BX,LW=760,mp=t=>LX+(t+1)/2*LW,KV=[-127,-104,-83,-65,-49,-35,-22,-10,1,13,25,38,53,69,89,113],F4=[-6,-4,-3,-2,-1.5,-1,-.5,0,.5,1,1.5,2,3,4,6];
+    // FP6 E2M3 (bias 1): 0..0.875 passo 1/8 (subnormali), poi binade [1,2) [2,4) [4,8) con 8 mantisse ciascuna -> max 7.5
+    const F6p=[...Array(32)].map((_,i)=>{const e=i>>3,m=i&7;return e?2**(e-1)*(1+m/8):m/8}),F6=[...F6p.slice(1).map(t=>-t).reverse(),...F6p];
+    if(v>.02){const Y1=298;x.globalAlpha=v;x.beginPath();for(let k=0;k<=120;k++){const t=-1+k/60,px=mp(t),py=Y1-46*Math.exp(-t*t/(2*.28*.28));k?x.lineTo(px,py):x.moveTo(px,py)}x.lineTo(mp(1),Y1);x.lineTo(mp(-1),Y1);x.closePath();x.fillStyle=rgba(COL.fg,.06);x.fill();x.globalAlpha=1;
+      txt(x,'distribuzione dei pesi',mp(.45),Y1-30,{size:15,color:COL.mu,alpha:v});
+      [[Y1,'FP4',F4.map(k=>k/6),COL.a5,'FP4: passo che raddoppia',2.5],[Y1+36,'FP6',F6.map(k=>k/7.5),COL.a5,'FP6 (E2M3): stessa forma, 4× livelli',1.5],[Y1+72,'Q4_0',[...Array(16)].map((_,i)=>(i-8)/8),COL.mu,'Q4_0: passo costante',2.5],[Y1+108,'IQ4',KV.map(k=>k/127),COL.a4,'IQ4: tabella fatta sui pesi',2.5]].forEach(([Y,n,L,c,r,lw])=>{txt(x,n,40,Y+7,{size:20,font:MONO,weight:600,color:c,alpha:v});line(x,LX,Y,LX+LW,Y,COL.line,1,v);L.forEach(t=>line(x,mp(t),Y-11,mp(t),Y+11,c,lw,v));txt(x,r,RX,Y+6,{size:17,color:c,alpha:v})})}
+    // Unsloth Dynamic: bit scelti tensore per tensore (schema illustrativo)
+    const UD=[8,6,6,4,4,6,4,4,4,6,4,4,4,4,6,4,4,4,4,6,4,4,4,4,6,4,4,4,6,6,6,8],UC={4:COL.a3,6:COL.a4,8:COL.a6},tw=LW/UD.length,YB=512,nOn=Math.floor((S.ts*1.4-1.6)*24);
+    if(nOn>0){txt(x,'UD-Q4_K_XL',40,YB-14,{size:20,font:MONO,weight:600});
+      UD.forEach((b,k)=>{if(k>=nOn)return;const H=b*7;box(x,LX+k*tw+1,YB-H,tw-3,H,{r:3,fill:rgba(UC[b],.35),stroke:UC[b],lw:1.2})});
+      ['Unsloth Dynamic:','bit diversi tensore','per tensore, scelti','con calibrazione'].forEach((s,i)=>txt(x,s,RX,YB-62+i*25,{size:18,color:COL.fg}));
+      [[4,'4 bit'],[6,'6 bit'],[8,'8 bit']].forEach(([b,l],i)=>{const X=LX+i*110;box(x,X,YB+18,14,14,{r:3,fill:rgba(UC[b],.35),stroke:UC[b]});txt(x,l,X+22,YB+31,{size:16,color:UC[b]})});
+      txt(x,'(schema illustrativo)',LX+340,YB+31,{size:16,color:COL.mu});
+      txt(x,'NVFP4 = formato dei tensor core Blackwell · IQ = i-quant di llama.cpp · UD = ricetta di Unsloth sopra i GGUF, non un formato',40,585,{size:17,color:COL.mu})}}}};
+
+// ripple-carry adder
+C.add={frame(S){const[x,w,h]=getCV(S.el,'cvAdd');const A=0b01101101,B=0b00110111,N=8,cw=120,X0=(w-N*cw)/2,tp=(S.ts*1.6)%(N+4),p=Math.floor(tp),f=tp-p;
+  let c=0;const sum=[],car=[];for(let i=0;i<N;i++){const a=(A>>i)&1,b=(B>>i)&1;sum[i]=a^b^c;car[i]=(a&b)|(c&(a^b));c=car[i]}
+  if(S.step===0){const YC=55;
+    for(let i=0;i<N;i++){const X=X0+(N-1-i)*cw,a=(A>>i)&1,b=(B>>i)&1,done=i<p,act=i===p;
+      // riporto in arrivo dalla colonna a destra (gia' "atterrato")
+      if(i>0&&car[i-1]&&i-1<p){const hot=act;if(hot)box(x,X+cw/2-20,YC-30,40,40,{r:8,fill:rgba(COL.a4,.2),stroke:COL.a4,lw:1.5});txt(x,'1',X+cw/2,YC,{size:hot?30:26,font:MONO,align:'center',color:COL.a4,weight:hot?700:500})}
+      txt(x,a,X+cw/2,110,{size:36,font:MONO,align:'center',color:COL.a3});txt(x,b,X+cw/2,160,{size:36,font:MONO,align:'center',color:COL.a5});
+      box(x,X+14,200,cw-28,110,{r:12,fill:act?rgba(COL.a1,.25):COL.panel,stroke:act?COL.a1:COL.line,lw:act?2.5:1.2});txt(x,'XOR',X+cw/2,240,{size:16,font:MONO,align:'center',color:COL.mu});txt(x,'AND',X+cw/2,280,{size:16,font:MONO,align:'center',color:COL.mu});
+      if(done){txt(x,sum[i],X+cw/2,370,{size:40,font:MONO,align:'center',color:COL.a1});if(car[i]&&i<N-1)arrow(x,X+12,255,X-12,255,COL.a4,1,2.5)}
+      // animazione: il riporto vola dalla porta AND verso la colonna a sinistra, in alto
+      if(act&&car[i]&&i<N-1){const t=eout((f-.25)/.65);if(f>.25){const sx=X+cw/2,sy=280,ex=X-cw/2,ey=YC,px=sx+(ex-sx)*t,py=sy+(ey-sy)*t-Math.sin(Math.PI*t)*40;
+        txt(x,'1',px,py,{size:26+8*Math.sin(Math.PI*t),font:MONO,align:'center',color:COL.a4,weight:700,alpha:Math.min(1,(f-.25)*6)})}}}
+    txt(x,'riporto',X0-30,YC,{size:18,color:COL.a4,align:'right'});
+    txt(x,'A',X0-30,110,{size:24,color:COL.a3,align:'right'});txt(x,'B',X0-30,160,{size:24,color:COL.a5,align:'right'});txt(x,'A+B',X0-30,370,{size:24,color:COL.a1,align:'right'});
+    if(p>=N)txt(x,`${A} + ${B} = ${A+B}`,w/2,450,{size:32,font:MONO,align:'center'});txt(x,'il riporto viaggia da destra a sinistra',w/2,525,{size:20,color:COL.a4,align:'center'})}
+  else{const L=[4,8,16,32],u=eout(S.ts*1.2);txt(x,'porte logiche per un sommatore',80,70,{size:22,color:COL.mu});L.forEach((n,i)=>{const Y=110+i*90;txt(x,`${n} bit`,80,Y+32,{size:22,font:MONO});box(x,200,Y,n*30*u,44,{r:6,fill:rgba(COL.a1,.35),stroke:COL.a1})});txt(x,'cresce come N',w-60,480,{size:28,font:SERIF,style:'italic',align:'right',color:COL.a1})}}};
+
+// shift-and-add multiplier, then O(N) vs O(N^2)
+C.mul={frame(S){const[x,w,h]=getCV(S.el,'cvMul');const N=6,A=0b101101,B=0b110011,cs=50;
+  if(S.step===0){const X0=w/2+N*cs/2,Y0=150,rowsDone=Math.min(N,Math.floor(S.ts*1.3));
+    for(let j=0;j<N;j++){txt(x,(A>>(N-1-j))&1,X0-(N-j)*cs+cs/2,70,{size:30,font:MONO,align:'center',color:COL.a3});txt(x,(B>>(N-1-j))&1,X0-(N-j)*cs+cs/2,115,{size:30,font:MONO,align:'center',color:COL.a5})}
+    line(x,X0-2*N*cs,128,X0,128,COL.mu2,1.5);
+    for(let r=0;r<N;r++){const bb=(B>>r)&1;for(let j=0;j<N;j++){const a=(A>>j)&1,X=X0-(j+r+1)*cs,Y=Y0+r*cs,on=r<rowsDone;box(x,X+3,Y+3,cs-6,cs-6,{r:6,fill:on&&(a&bb)?rgba(COL.a1,.35):COL.panel,stroke:on?COL.a1:COL.line,alpha:on?1:.35});if(on)txt(x,a&bb,X+cs/2,Y+cs/2+1,{size:20,font:MONO,align:'center',base:'middle'})}}
+    txt(x,`${N} × ${N} = ${N*N} AND, poi ${N} righe da sommare`,w/2,Y0+N*cs+50,{size:22,align:'center',color:COL.a4});if(rowsDone>=N)txt(x,`${A} × ${B} = ${A*B}`,w/2,Y0+N*cs+95,{size:30,font:MONO,align:'center'})}
+  else{const L=[4,8,16,32],u=eout(S.ts*1.2),sc=1100/1024;txt(x,'area di silicio (relativa)',80,50,{size:22,color:COL.mu});
+    L.forEach((n,i)=>{const Y=90+i*104;txt(x,`${n} bit`,80,Y+44,{size:22,font:MONO});box(x,200,Y,Math.max(4,n*sc*u),36,{r:5,fill:rgba(COL.a3,.45),stroke:COL.a3});box(x,200,Y+44,Math.max(4,n*n*sc*u),36,{r:5,fill:rgba(COL.a1,.45),stroke:COL.a1})});
+    txt(x,'somma  O(N)',1300,90,{size:22,color:COL.a3,align:'right'});txt(x,'moltiplicazione  O(N²)',1300,124,{size:22,color:COL.a1,align:'right'})}}};
+
+// D-latch timing, then the parking lot
+C.latch={frame(S){const[x,w,h]=getCV(S.el,'cvLatch');
+  if(S.step===0){const D=[0,1,1,0,1,0,0,1,1,0,1,1,0,0,1,0],E=[1,1,0,0,0,1,1,0,0,0,1,0,0,1,1,0],n=D.length,X0=160,W=1080,cw=W/n,sh=(S.t*1.5)%n;
+    let q=0;const Q=D.map((d,i)=>q=E[i]?d:q);
+    [['D',D,COL.a3,120],['E',E,COL.a4,260],['Q',Q,COL.a1,400]].forEach(([l,v,c,Y])=>{txt(x,l,X0-40,Y-12,{size:28,font:MONO,weight:700,color:c,align:'right'});x.strokeStyle=c;x.lineWidth=3;x.beginPath();
+      v.forEach((b,i)=>{const yy=Y-b*60;i?x.lineTo(X0+i*cw,yy):x.moveTo(X0,yy);x.lineTo(X0+(i+1)*cw,yy)});x.stroke();if(l==='E')v.forEach((b,i)=>{if(b)x.fillStyle=rgba(COL.a4,.06),x.fillRect(X0+i*cw,60,cw,380)})});
+    line(x,X0+sh*cw,50,X0+sh*cw,430,COL.fg,1.5,.6);txt(x,'E alto: Q segue D · E basso: Q tiene il valore',w/2,500,{size:22,align:'center',color:COL.mu})}
+  else{const L=[['registri','~1 ciclo',1,'~150 KB',150e3,COL.a5],['L1 / shared','~30 cicli',30,'~300 KB',300e3,COL.a3],['L2','~350 cicli',350,'~96 MB',96e6,COL.a4],['DRAM','~880 cicli',880,'~32 GB',32e9,COL.a2]];
+    const P=[{x0:190,x1:680,lo:0,hi:950,t:[[0,'0'],[200,'200'],[400,'400'],[600,'600'],[800,'800']],h:'latenza · cicli'},{x0:770,x1:1320,lo:0,hi:36e9,t:[[0,'0'],[8e9,'8 GB'],[16e9,'16 GB'],[24e9,'24 GB'],[32e9,'32 GB']],h:'capacità · byte'}],
+      px=(p,v)=>p.x0+(p.x1-p.x0)*(v-p.lo)/(p.hi-p.lo),RY=i=>78+i*104,RH=72;
+    P.forEach(p=>{txt(x,p.h,p.x0,24,{size:16,color:COL.mu});p.t.forEach(([v,s])=>{const X=px(p,v);line(x,X,52,X,RY(3)+RH+6,COL.line,1,.7);txt(x,s,X,46,{size:13,font:MONO,color:COL.mu2,align:'center'})})});
+    L.forEach(([n,ls,lv,cs,cv,col],i)=>{const Y=RY(i),u=eout(S.ts*1.4-i*.2);txt(x,n,170,Y+RH/2+8,{size:24,align:'right',color:col,weight:600});
+      [[P[0],lv,ls],[P[1],cv,cs]].forEach(([p,v,s])=>{const W=(px(p,v)-p.x0)*u,tw=s.length*11.5;box(x,p.x0,Y,Math.max(3,W),RH,{r:8,fill:rgba(col,.22),stroke:col,lw:2});
+        const out=p.x0+W+10+tw<p.x1+15;txt(x,s,out?p.x0+W+10:p.x0+W-10,Y+RH/2+7,{size:19,font:MONO,color:COL.fg,alpha:u,align:out?'left':'right'})})});
+    txt(x,'come i parcheggi: quelli vicini sono piccoli',w/2,535,{size:24,font:SERIF,style:'italic',align:'center',color:COL.a1});txt(x,'numeri da verificare',w-20,h-10,{size:13,color:COL.mu2,align:'right'})}}};
+
+// 6000 lines inside, 8200 -> 700 outside: scrolling waveforms on the left, eye diagrams on the right
+// base speed = 0.625 UI/s; every row keeps the same UI width, so faster = scrolls faster
+const LN_UI=13,LN_SP=.625;
+// levels from a shared hash: going from 2 to 3 levels only moves the middle third of the symbols to 0
+function lnLev(u,seed,m){const r=hash(u*7919+seed),a=r<.5?-1:1,b=r<1/3?-1:r<2/3?0:1;return lerp(a,b,m)}
+function lnRow(x,X,Y,W,H,{sp,col,seed,m=0,alpha=.22,noise=.02},t,al=1){const uw=W/LN_UI,o=t*sp,i0=Math.floor(o)-1,n=LN_UI+3;
+  let y=lnLev(i0-8,seed,m);const pts=[];
+  for(let u=i0-8;u<i0+n;u++){const L=lnLev(u,seed,m);for(let s=0;s<SPU;s++){y+=(L-y)*alpha;if(u>=i0)pts.push(y+(hash(u*SPU+s+seed*31)-.5)*2*noise)}}
+  x.save();x.globalAlpha=al;rr(x,X,Y,W,H,10);x.fillStyle='#080a10';x.fill();x.strokeStyle=rgba(col,.35);x.lineWidth=1;x.stroke();x.clip();
+  for(let u=i0;u<i0+n;u++){const px=X+(u-o)*uw;line(x,px,Y,px,Y+H,'rgba(255,255,255,.05)',1,al);
+    const L=lnLev(u,seed,m>.5?1:0),lab=m>.5?(L>0?'+':L<0?'−':'0'):(L>0?'1':'0');txt(x,lab,px+uw/2,Y+17,{size:14,font:MONO,align:'center',color:COL.mu,alpha:al})}
+  x.globalAlpha=al;x.strokeStyle=col;x.lineWidth=2.2;x.shadowColor=col;x.shadowBlur=6;x.beginPath();
+  pts.forEach((v,j)=>{const px=X+(i0+j/SPU-o)*uw,py=Y+H/2+9-v*(H-34)*.5;j?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();x.restore()}
+const EYEI=mkEye(560,200),EYEO=mkEye(560,200);
+const EYE_OUT=[null,{levels:[-1,1],alpha:.12,amp:.8,noise:.1,lab:'NRZ · 7 GHz'},{levels:[-1,1],alpha:.085,amp:.72,noise:.11,lab:'NRZ · DDR'},{levels:[-1,0,1],alpha:.12,amp:.78,noise:.08,lab:'PAM3 · DDR'}];
+C.lines={frame(S){const[x,w,h]=getCV(S.el,'cvLines');const t=S.t,st=S.step,LX=20,LW=640,RH=140,ap=i=>i<st?1:i===st?eout(S.ts*1.6):0;
+  // left: one row inside the chip, then the off-chip chain — same format for every row
+  const R=[[0,'dentro il chip',' · 2.4 GHz','6000 linee',{sp:LN_SP,col:COL.a3,seed:11,alpha:.3,noise:.24}],
+    [1,'fuori dal chip: serializzato a 7 GHz',' · 4×','2100 linee',{sp:LN_SP*4,col:COL.a4,seed:23,noise:.24}],[2,'+ DDR',' · 2×','1050 linee',{sp:LN_SP*8,col:COL.a5,seed:37,noise:.24}],
+    [3,'+ PAM3',' · 1.5× informazioni per simbolo','~700 linee',{sp:LN_SP*8,col:COL.a1,seed:37,noise:.24}]];
+  R.forEach(([i,a,b,n,P],k)=>{const al=i?ap(i):1;if(al<=0)return;const Y=30+k*186;
+    if(i===3)P.m=st>3?1:ease(S.ts*1.2-.5);
+    txt(x,a,LX,Y+16,{size:20,color:P.col,weight:700,alpha:al});x.font=`700 20px ${SANS}`;txt(x,b,LX+x.measureText(a).width,Y+16,{size:18,color:COL.mu,alpha:al});
+    txt(x,n,LX+LW,Y+16,{size:17,font:MONO,color:COL.mu,align:'right',alpha:al});lnRow(x,LX,Y+28,LW,RH,P,t,al)});
+  // split: eye diagrams on the right
+  line(x,705,30,705,h-10,COL.line,1.5);
+  const EX=780,EY=150; // right column starts below the absolute-positioned title
+  eyeAcc(EYEI,{levels:[-1,1],alpha:.3,amp:1,noise:.05,seed:5,col:COL.a3},'in',12);eyeDraw(x,EYEI,EX,EY+50,'');
+  txt(x,'occhio interno',EX-10,EY+22,{size:20,weight:700,color:COL.a3});txt(x,'1 mm di silicio · NRZ',EX+EYEI.w+10,EY+22,{size:15,font:MONO,color:COL.mu,align:'right'});
+  const OY=EY+340;txt(x,'occhio esterno',EX-10,OY-28,{size:20,weight:700,color:st>=1?COL.a1:COL.mu2});
+  if(st<1){x.setLineDash([6,8]);box(x,EX-10,OY-10,EYEO.w+20,EYEO.h+20,{r:12,stroke:COL.line,lw:1.5});x.setLineDash([]);
+    txt(x,'fuori dal chip · PCB → GDDR7',EX+EYEO.w/2,OY+EYEO.h/2,{size:18,align:'center',base:'middle',color:COL.mu2});return}
+  const D=EYE_OUT[Math.min(st,3)],a=eout(st===1?S.ts*1.6:1);
+  eyeAcc(EYEO,{...D,seed:9,col:COL.a1},'o'+Math.min(st,3),14);x.globalAlpha=a;eyeDraw(x,EYEO,EX,OY,'');x.globalAlpha=1;
+  txt(x,'3 cm di PCB · '+D.lab,EX+EYEO.w+10,OY-28,{size:15,font:MONO,color:COL.mu,align:'right',alpha:a});
+  if(st<3)txt(x,st>=2?'più veloce → più interferenza tra simboli':'perdite + rumore: l\'occhio si stringe',EX+EYEO.w/2,OY+EYEO.h+42,{size:18,align:'center',color:COL.mu,alpha:a});
+}};
+
+// ser/des
+C.serdes={frame(S){const[x,w,h]=getCV(S.el,'cvSerdes');const L=8,ly=i=>120+i*44,t=S.t;
+  for(let i=0;i<L;i++){line(x,40,ly(i),300,ly(i),COL.a3,2,.6);for(let k=0;k<3;k++){const px=40+((t*.25+k/3+i*.01)%1)*260;dot(x,px,ly(i),6,hash(i*7+k+Math.floor(t*.25+k/3))>.5?COL.a3:COL.dim)}
+    line(x,w-300,ly(i),w-40,ly(i),COL.a3,2,.6);for(let k=0;k<3;k++){const px=w-300+((t*.25+k/3+i*.01)%1)*260;dot(x,px,ly(i),6,hash(i*5+k+Math.floor(t*.25+k/3))>.5?COL.a3:COL.dim)}}
+  box(x,300,90,140,360,{r:14,fill:COL.panel,stroke:COL.a4,lw:2});txt(x,'SER',370,275,{size:26,font:MONO,weight:700,align:'center',base:'middle',color:COL.a4});
+  box(x,w-440,90,140,360,{r:14,fill:COL.panel,stroke:COL.a4,lw:2});txt(x,'DES',w-370,275,{size:26,font:MONO,weight:700,align:'center',base:'middle',color:COL.a4});
+  const y=275;line(x,440,y,w-440,y,COL.a1,3);for(let k=0;k<28;k++){const px=440+((t*1.6+k/28)%1)*(w-880),lv=[-1,0,1][Math.floor(hash(k+Math.floor(t*1.6+k/28)*31)*3)];dot(x,px,y-lv*16,5,COL.a1)}
+  txt(x,'PAM3 · 3 livelli di tensione',w/2,y-50,{size:20,align:'center',color:COL.a1});txt(x,'lento e largo',170,h-30,{size:20,align:'center',color:COL.mu});txt(x,'veloce e stretto',w/2,h-30,{size:20,align:'center',color:COL.a1});txt(x,'lento e largo',w-170,h-30,{size:20,align:'center',color:COL.mu});
+  txt(x,'il PHY è un DSP: serializza, codifica, recupera il clock, deserializza',w/2,44,{size:22,align:'center'})}};
+
+// modulations
+const MODS=[['NRZ',2,'1 bit/simbolo','GDDR6'],['PAM3',3,'1.58 bit','GDDR7'],['PAM4',4,'2 bit','GDDR6X'],['QPSK',-4,'2 bit',''],['16-QAM',16,'4 bit',''],['64-QAM',64,'6 bit',''],['256-QAM',256,'8 bit','']];
+C.pam={frame(S){const[x,w,h]=getCV(S.el,'cvPam');const vis=S.step===0?3:MODS.length,gap=12,pw=(w-40-gap*(MODS.length-1))/MODS.length,sp=pw-50;
+  MODS.slice(0,vis).forEach(([n,L0,b,u],i)=>{const L=Math.abs(L0),is2d=L0<0||L>4,X=20+i*(pw+gap),Y=40,a=eout((i<3?S.tsl:S.ts)*1.5-(i<3?i:i-3)*.2);box(x,X,Y,pw,380,{r:14,fill:'rgba(8,18,36,.6)',stroke:COL.line,alpha:a});
+    txt(x,n,X+pw/2,Y+40,{size:22,font:MONO,weight:600,align:'center',color:COL.a1,alpha:a});
+    const CY=Y+180,ft=Math.floor(S.t*4);line(x,X+12,CY,X+pw-12,CY,COL.mu2,1,a*.5);line(x,X+pw/2,Y+70,X+pw/2,Y+290,COL.mu2,1,a*.25);
+    if(!is2d){const s=sp/(L-1),tk=L===2?['0','1']:L===3?['−1','0','+1']:['−3','−1','+1','+3'];
+      for(let k=0;k<L;k++){const px=X+25+k*s;dot(x,px+(hash(k*31+ft)-.5)*s*.12,CY+(hash(k*13+ft+7)-.5)*14,7,COL.a1,a*.9);txt(x,tk[k],px,CY+34,{size:14,font:MONO,align:'center',color:COL.mu,alpha:a})}}
+    else{const g=Math.sqrt(L),ext=g<=2?sp*.55:g<=4?sp*.8:sp,s=ext/(g-1),x0=X+pw/2-ext/2,y0=CY-ext/2,ds=g>8?2:g>4?3.2:g>2?5:7;
+      for(let p=0;p<g;p++)for(let q=0;q<g;q++){const r=hash(p*31+q*7+ft);dot(x,x0+q*s+(r-.5)*s*.25,y0+p*s+(hash(p+q*13+ft)-.5)*s*.25,ds,COL.a1,a*.85)}}
+    txt(x,b,X+pw/2,Y+350,{size:18,font:MONO,align:'center',alpha:a});if(u)txt(x,u,X+pw/2,Y+420,{size:18,align:'center',color:COL.mu,alpha:a})})}};
+
+// reuse: 2x3 · 3x2, B above C and A left of C so a row of A and a column of B meet in their C cell.
+// Every A/B cell carries a counter of how many products it has fed so far: each ends at ×2.
+// Plays once on entering the slide and holds the final state.
+const RU={A:[[1,2,3],[4,5,6]],B:[[7,8],[9,10],[11,12]]};
+RU.C=RU.A.map(r=>[0,1].map(j=>r.reduce((a,v,k)=>a+v*RU.B[k][j],0)));
+RU.ops=[];for(let i=0;i<2;i++)for(let j=0;j<2;j++)for(let k=0;k<3;k++)RU.ops.push([i,j,k]);
+C.reuse={frame(S){const[x,w,h]=getCV(S.el,'cvReuse');const cs=92,AX=40,AY=356,BX=AX+3*cs+56,BY=30,CX=BX,CY=AY,OP=.6,T0=.7,
+    tc=S.tsl,q=(tc-T0)/OP,p=Math.min(RU.ops.length-1,Math.floor(q)),fr=q-Math.floor(q),run=q>=0&&q<RU.ops.length,cur=run?RU.ops[p]:null;
+  // use counters and the time each cell was last used (for a short flash)
+  const uA=RU.A.map(r=>r.map(()=>0)),uB=RU.B.map(r=>r.map(()=>0)),fA=RU.A.map(r=>r.map(()=>-9)),fB=RU.B.map(r=>r.map(()=>-9));
+  if(q>=0)for(let n=0;n<=p;n++){const[i,j,k]=RU.ops[n];uA[i][k]++;uB[k][j]++;fA[i][k]=fB[k][j]=T0+n*OP}
+  const done=(i,j)=>q>=0&&(i*2+j)*3+2<p||(q>=RU.ops.length)||((i*2+j)*3+2===p&&fr>.55);
+  // labels
+  txt(x,'A',AX,AY-18,{size:24,weight:800,color:COL.a3});txt(x,'2×3',AX+26,AY-18,{size:17,font:MONO,color:COL.mu});
+  txt(x,'B',BX+2*cs+22,BY+30,{size:24,weight:800,color:COL.a4});txt(x,'3×2',BX+2*cs+22,BY+56,{size:17,font:MONO,color:COL.mu});
+  txt(x,'C',CX+2*cs+22,CY+30,{size:24,weight:800,color:COL.a1});txt(x,'2×2',CX+2*cs+22,CY+56,{size:17,font:MONO,color:COL.mu});
+  // guides from the active A cell and B cell into the C cell they produce
+  if(cur){const[i,j,k]=cur,cx=CX+j*cs+cs/2,cy=CY+i*cs+cs/2;x.setLineDash([5,7]);
+    line(x,AX+k*cs+cs-4,cy,cx-cs/2+4,cy,COL.a3,1.6,.75);line(x,cx,BY+k*cs+cs-4,cx,cy-cs/2+4,COL.a4,1.6,.75);x.setLineDash([]);
+    box(x,AX-4,AY+i*cs-4,3*cs+8,cs+8,{r:10,stroke:rgba(COL.a3,.55),lw:1.5});box(x,BX+j*cs-4,BY-4,cs+8,3*cs+8,{r:10,stroke:rgba(COL.a4,.55),lw:1.5})}
+  const badge=(X,Y,n,col,flash)=>{const t=`×${n}`;x.font=`700 15px ${MONO}`;const bw=x.measureText(t).width+14,bx=X+cs-bw-2,by=Y-9;
+    x.save();if(flash>0){x.shadowColor=col;x.shadowBlur=16*flash}rr(x,bx,by,bw,22,11);x.fillStyle=n?col:COL.dim;x.fill();x.restore();
+    txt(x,t,bx+bw/2,by+16,{size:15,font:MONO,weight:700,align:'center',color:n?COL.bg:COL.mu2})};
+  const cell=(X,Y,v,col,hot,on,n,fl)=>{box(x,X+4,Y+4,cs-8,cs-8,{r:8,fill:hot?col:COL.panel,stroke:on?col:rgba(col,.45),lw:on?2:1.4});
+    txt(x,v,X+cs/2,Y+cs/2+3,{size:30,font:MONO,weight:600,align:'center',base:'middle',color:hot?COL.bg:COL.fg});if(n!==null)badge(X,Y+4,n,col,fl)};
+  const fl=t0=>clamp(1-(tc-t0)/.5);
+  cellGrid(x,AX,AY,2,3,cs,(i,k,px,py)=>cell(px,py,RU.A[i][k],COL.a3,cur&&cur[0]===i&&cur[2]===k,cur&&cur[0]===i,uA[i][k],fl(fA[i][k])));
+  cellGrid(x,BX,BY,3,2,cs,(k,j,px,py)=>cell(px,py,RU.B[k][j],COL.a4,cur&&cur[1]===j&&cur[2]===k,cur&&cur[1]===j,uB[k][j],fl(fB[k][j])));
+  cellGrid(x,CX,CY,2,2,cs,(i,j,px,py)=>{const act=cur&&cur[0]===i&&cur[1]===j,d=done(i,j);
+    box(x,px+4,py+4,cs-8,cs-8,{r:8,fill:COL.panel,stroke:act||d?COL.a1:COL.line,lw:act?2.4:1.4});
+    if(d||act){const v=d?RU.C[i][j]:RU.A[i].slice(0,cur[2]+1).reduce((a,vv,k)=>a+vv*RU.B[k][j],0);txt(x,v,px+cs/2,py+cs/2+3,{size:28,font:MONO,weight:600,align:'center',base:'middle',color:d?COL.a1:COL.fg,alpha:d?1:.8})}});
+  // the running dot product, and the tally
+  const FY=AY+2*cs+56;
+  if(cur){const[i,j,k]=cur,parts=[0,1,2].map(kk=>kk<=k?`${RU.A[i][kk]}·${RU.B[kk][j]}`:null).filter(Boolean);
+    txt(x,`C[${i}][${j}] = ${parts.join(' + ')}${k===2&&fr>.55?' = '+RU.C[i][j]:''}`,AX,FY,{size:22,font:MONO,color:COL.fg})}
+  else if(q>=RU.ops.length)txt(x,'ogni numero letto una volta, usato due volte',AX,FY,{size:22,color:COL.a4,weight:700});
+  const uses=q<0?0:Math.min(RU.ops.length,p+1)*2,SX=AX,SY=60;
+  [['letti dalla memoria','12',COL.fg],['utilizzi',String(uses),COL.a4],['riuso medio',`×${(uses/12).toFixed(1)}`,COL.a1]].forEach(([l,v,c],n)=>{
+    txt(x,l,SX,SY+n*92,{size:15,font:MONO,color:COL.mu});txt(x,v,SX,SY+n*92+42,{size:38,font:MONO,weight:700,color:c})})}};
+
+// roofline with workloads as vertical lines
+const ROOF={peak:419,bw:[['DRAM 1.8 TB/s',1.8,COL.a2],['L2 ~8 TB/s',8,COL.a4],['L1/shared ~50 TB/s',50,COL.a3]],
+  wl:[['prodotto scalare',.5,1],['GEMV, LLM a batch 1',1,1],['GEMV batch 64',64,2],['GEMM 4096²',1365,3]]};
+C.roof={frame(S){const[x,w,h]=getCV(S.el,'cvRoof');const L=70,R=w-30,T=30,B=h-60,lx=v=>L+(Math.log10(v)+1)/5*(R-L),ly=v=>B-(Math.log10(v)+1)/4*(B-T);
+  box(x,L,T,R-L,B-T,{r:0,fill:'rgba(8,18,36,.6)'});[.1,1,10,100,1000,10000].forEach(v=>{line(x,lx(v),T,lx(v),B,'rgba(241,237,228,.05)');txt(x,v,lx(v),B+22,{size:14,font:MONO,align:'center',color:COL.mu})});
+  [.1,1,10,100,1000].forEach(v=>{line(x,L,ly(v),R,ly(v),'rgba(241,237,228,.05)');txt(x,v,L-8,ly(v)+5,{size:14,font:MONO,align:'right',color:COL.mu})});
+  txt(x,'FLOP / byte',R,B+46,{size:15,align:'right',color:COL.mu});txt(x,'TFLOPS',L,T-10,{size:15,color:COL.mu});
+  ROOF.bw.forEach(([n,bw,c],i)=>{const u=eout(S.tsl*1.2-i*.25);if(u<=0)return;x.strokeStyle=c;x.lineWidth=2.5;x.globalAlpha=u;x.beginPath();x.moveTo(lx(.1),ly(Math.max(.1,bw*.1)));const knee=ROOF.peak/bw;x.lineTo(lx(knee),ly(ROOF.peak));x.lineTo(R,ly(ROOF.peak));x.stroke();x.globalAlpha=1;
+    const pf=[1.2,6,30][i],I0=pf/bw;txt(x,n,lx(I0)-8,ly(pf)-8,{size:15,color:c,align:'right',alpha:u})});
+  txt(x,`picco ~${ROOF.peak} TFLOPS FP16`,lx(.12),ly(ROOF.peak)-10,{size:15,color:COL.a1});
+  x.setLineDash([5,6]);line(x,lx(ROOF.peak/1.8),T,lx(ROOF.peak/1.8),B,COL.a4,1.2,.8);x.setLineDash([]);txt(x,'~233 FLOP/B',lx(ROOF.peak/1.8)+6,B-10,{size:14,color:COL.a4,font:MONO});
+  ROOF.wl.forEach(([n,I,st],i)=>{if(S.step<st)return;const u=eout((S.step===st?S.ts:9)*1.4),yt=ly(Math.min(ROOF.peak,1.8*I)),c=st===3?COL.a1:COL.fg;
+    line(x,lx(I),B,lx(I),lerp(B,T,u),c,2,.55);dot(x,lx(I),yt,7,c,u);txt(x,n,lx(I)+10,st===3?yt+26:yt-12,{size:16,color:c,alpha:u})});
+  if(S.step>=1)txt(x,'memory bound',lx(.15),ly(110),{size:20,color:COL.a2,alpha:.9});if(S.step>=3)txt(x,'compute bound',lx(1500),ly(60),{size:20,color:COL.a1})}};
+// ===================== 4. SOFTWARE =====================
+// loss going down while the tiny net trains
+C.lin={frame(S){const[x,w,h]=getCV(S.el,'cvLoss');const n=Math.min(200,Math.floor(S.tsl*40)),r=rng(4);box(x,0,0,w,h,{r:12,fill:'rgba(6,14,30,.9)',stroke:COL.line});
+  txt(x,'loss',16,28,{size:15,font:MONO,color:COL.mu});x.strokeStyle=COL.a1;x.lineWidth=2;x.beginPath();
+  for(let i=0;i<n;i++){const v=Math.exp(-i/45)*.85+.08+(r()-.5)*.06*Math.exp(-i/120),px=20+i/200*(w-40),py=h-20-v*(h-60);i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
+  txt(x,`step ${n*5}`,w-16,28,{size:15,font:MONO,color:COL.mu,align:'right'})}};
+
+// MLP, RNN, attention built from Linear blocks
+C.arch={frame(S){const[x,w,h]=getCV(S.el,'cvArch');const pw=420,t=S.t;const lin=(X,Y,l='Linear',c=COL.a1)=>{box(x,X,Y,130,50,{r:10,fill:rgba(c,.15),stroke:c,lw:2});txt(x,l,X+65,Y+26,{size:18,font:MONO,align:'center',base:'middle',color:c})};
+  const flow=(pts,k)=>{const f=(t*.5+k)%1,seg=pts.length-1,i=Math.min(seg-1,Math.floor(f*seg)),u=f*seg-i;dot(x,lerp(pts[i][0],pts[i+1][0],u),lerp(pts[i][1],pts[i+1][1],u),5,COL.a4)};
+  const head=(X,l,s)=>{txt(x,l,X+pw/2,40,{size:26,font:SERIF,align:'center',color:S.step>=s?COL.fg:COL.mu2})};
+  {const X=10;head(X,'MLP: in serie',0);[0,1,2].forEach(i=>{lin(X+145,90+i*120);if(i<2)arrow(x,X+210,140+i*120,X+210,210+i*120,COL.mu,.7)});flow([[X+210,70],[X+210,90],[X+210,450]],0)}
+  if(S.step>=1){const X=10+pw+30,a=eout(S.ts*1.5);x.globalAlpha=a;head(X,'RNN: con uno stato',1);lin(X+145,210);x.globalAlpha=a;
+    x.strokeStyle=COL.a5;x.lineWidth=2;x.beginPath();x.moveTo(X+275,235);x.bezierCurveTo(X+380,235,X+380,120,X+210,120);x.lineTo(X+210,205);x.stroke();arrow(x,X+210,190,X+210,208,COL.a5,a);txt(x,'h',X+372,170,{size:22,font:MONO,color:COL.a5,alpha:a});
+    arrow(x,X+210,330,X+210,262,COL.mu,a*.7);txt(x,'xₜ',X+210,355,{size:20,font:MONO,align:'center',color:COL.mu,alpha:a});x.globalAlpha=1;flow([[X+210,360],[X+210,260],[X+275,235],[X+370,180],[X+210,120],[X+210,210]],.2)}
+  if(S.step>=2){const X=10+2*(pw+30),a=eout(S.ts*1.5);x.globalAlpha=a;head(X,'Attenzione: in parallelo',2);lin(X+40,100,'Linear Q');lin(X+250,100,'Linear K');x.globalAlpha=a;
+    arrow(x,X+105,150,X+190,215,COL.mu,a*.7);arrow(x,X+315,150,X+230,215,COL.mu,a*.7);const cs=18;for(let i=0;i<5;i++)for(let j=0;j<5;j++){x.fillStyle=mix(COL.panel,COL.a1,j<=i?.3+.5*hash(i*5+j):0);x.fillRect(X+165+j*cs,220+i*cs,cs-2,cs-2)}
+    txt(x,'Q · Kᵀ',X+210,330,{size:18,font:MONO,align:'center',color:COL.a1});box(x,X+145,350,130,40,{r:8,fill:COL.panel,stroke:COL.line});txt(x,'softmax',X+210,371,{size:17,align:'center',base:'middle'});
+    lin(X+250,420,'Linear V');arrow(x,X+210,390,X+210,440,COL.mu,a*.7);txt(x,'mix',X+180,470,{size:18,font:MONO,color:COL.a4,align:'right'});x.globalAlpha=1}}};
+
+// next token and the causal mask
+const TOK=['Il','gatto','dorme','sul','divano'];
+C.next={frame(S){const[x,w,h]=getCV(S.el,'cvNext');const tw=150,X0=(w-5*tw)/2;
+  if(S.step===0){TOK.forEach((t,i)=>{const X=X0+i*tw;box(x,X+8,90,tw-16,56,{r:10,fill:COL.panel,stroke:COL.line});txt(x,t,X+tw/2,119,{size:24,align:'center',base:'middle',font:SERIF});
+      const nx=i<4?TOK[i+1]:'?',a=eout(S.tsl*1.4-i*.25);arrow(x,X+tw/2,150,X+tw/2,250,COL.mu,a*.7);box(x,X+8,260,tw-16,56,{r:10,fill:rgba(COL.a1,.15),stroke:COL.a1,lw:2,alpha:a});txt(x,nx,X+tw/2,289,{size:24,align:'center',base:'middle',font:SERIF,color:COL.a1,alpha:a})});
+    box(x,X0-40,175,5*tw+80,50,{r:10,fill:COL.bg,stroke:COL.a1,lw:1.5});txt(x,'f',w/2,201,{size:28,font:SERIF,style:'italic',align:'center',base:'middle',color:COL.a1});
+    txt(x,'ogni posizione prevede quella dopo',w/2,380,{size:22,align:'center',color:COL.mu})}
+  else{const cs=78,X=w/2-2.5*cs+60,Y=80;TOK.forEach((t,i)=>{txt(x,t,X-14,Y+i*cs+cs/2,{size:20,align:'right',base:'middle',font:SERIF});txt(x,t,X+i*cs+cs/2,Y-14,{size:18,align:'center',font:SERIF})});
+    for(let i=0;i<5;i++)for(let j=0;j<5;j++){const ok=j<=i,u=eout(S.ts*2-(i+j)*.08);box(x,X+j*cs+3,Y+i*cs+3,cs-6,cs-6,{r:8,fill:ok?rgba(COL.a1,.3+.4*hash(i*5+j)):'#0c1a30',stroke:ok?COL.a1:COL.line,alpha:u});if(!ok)txt(x,'×',X+j*cs+cs/2,Y+i*cs+cs/2+2,{size:22,align:'center',base:'middle',color:COL.mu2,alpha:u})}
+    txt(x,'i token futuri sono nascosti',w/2+60,Y+5*cs+50,{size:22,align:'center',color:COL.mu})}}};
+
+// prefill (GEMM) vs decode (GEMV)
+C.pd={frame(S){const[x,w,h]=getCV(S.el,'cvPD');const half=w/2;
+  const panel=(X,title,sub,col,act,A,ai)=>{txt(x,title,X+half/2,40,{size:30,font:SERIF,align:'center',color:col});txt(x,sub,X+half/2,72,{size:18,align:'center',color:COL.mu});
+    // matrices
+    const mx=X+60;box(x,mx,110,A[0],A[1],{r:6,fill:rgba(COL.a3,.25),stroke:COL.a3});txt(x,'×',mx+A[0]+22,180,{size:28,align:'center',color:COL.mu});box(x,mx+A[0]+44,110,140,140,{r:6,fill:rgba(COL.a4,.25),stroke:COL.a4});
+    txt(x,'=',mx+A[0]+208,180,{size:28,align:'center',color:COL.mu});box(x,mx+A[0]+230,110,140,A[1],{r:6,fill:rgba(COL.a1,.25),stroke:COL.a1});
+    // SM grid
+    const g=8,cs=30,gx=X+half/2-g*cs/2,gy=300;for(let i=0;i<g;i++)for(let j=0;j<g;j++){const id=i*g+j,on=id<act;const b=on?(ai?.25+.75*Math.abs(Math.sin(S.t*6+id)):.15+.25*Math.abs(Math.sin(S.t*1.5+id))):0;box(x,gx+j*cs,gy+i*cs,cs-4,cs-4,{r:4,fill:on?mix(COL.dim,col,b):'#0c1a30',stroke:on?col:COL.line,lw:1})}
+    txt(x,`${act} SM su 64 al lavoro`,X+half/2,gy+g*cs+30,{size:18,align:'center',color:COL.mu})};
+  panel(0,'Prefill · GEMM','tutto il prompt insieme',COL.a1,64,[140,140],1);
+  if(S.step>=1){x.globalAlpha=eout(S.ts*1.4);panel(half,'Decode · GEMV','un token alla volta',COL.a2,8,[140,14],0);x.globalAlpha=1}
+  line(x,half,20,half,h-20,COL.line,1)}};
+
+// batching: 1 user vs 64 users on the same weights
+C.batch={frame(S){const[x,w,h]=getCV(S.el,'cvBatch');const W=[w/2-150,120,300,300];
+  box(x,W[0],W[1],W[2],W[3],{r:10,fill:rgba(COL.a4,.18),stroke:COL.a4,lw:2});txt(x,'pesi W',w/2,W[1]+W[3]/2,{size:26,align:'center',base:'middle',color:COL.a4});
+  const users=S.step===0?1:64,u=eout(S.ts*1.4);for(let i=0;i<users;i++){const col=i%8,row=Math.floor(i/8),X=120+col*26,Y=150+row*30,p=(S.t*.6+i*.013)%1;dot(x,X,Y,8,COL.a3,S.step?u:1);
+    if(i%9===0||users===1)arrow(x,X+12,Y,lerp(X+12,W[0]-8,p),lerp(Y,W[1]+W[3]/2,p),COL.a3,.35,1.2,6)}
+  txt(x,users===1?'1 utente: ogni peso letto, usato 1 volta':'64 utenti: ogni peso letto, usato 64 volte',w/2,h-40,{size:24,align:'center',color:users===1?COL.a2:COL.a1});
+  txt(x,users===1?'GEMV':'GEMM',w-120,h/2,{size:40,font:MONO,weight:700,align:'center',color:users===1?COL.a2:COL.a1})}};
+
+// KV cache grows and is re-read every token
+C.kv={frame(S){const[x,w,h]=getCV(S.el,'cvKV');const n=4+Math.floor(S.tsl*1.2)%26,cw=40,X0=60;
+  for(let i=0;i<n;i++){const X=X0+i*cw,cur=i===n-1;box(x,X,80,cw-6,44,{r:6,fill:cur?rgba(COL.a1,.4):COL.panel,stroke:cur?COL.a1:COL.line});
+    box(x,X,170,cw-6,60,{r:6,fill:rgba(COL.a3,.3),stroke:COL.a3,alpha:cur?0:1});box(x,X,240,cw-6,60,{r:6,fill:rgba(COL.a5,.3),stroke:COL.a5,alpha:cur?0:1});
+    if(!cur&&S.step>=0){const p=((S.tsl*1.2)%1);if(Math.abs(p*n-i)<1.2)glow(x,X+17,200,40,rgba(COL.a1,.5))}}
+  txt(x,'token',X0-12,108,{size:16,align:'right',color:COL.mu});txt(x,'K',X0-12,206,{size:22,font:MONO,align:'right',color:COL.a3});txt(x,'V',X0-12,276,{size:22,font:MONO,align:'right',color:COL.a5});
+  txt(x,`KV cache: ${n-1} token · riletta tutta per ogni nuovo token`,X0,360,{size:22,color:COL.fg});
+  if(S.step>=1)txt(x,'la cache cresce col contesto → di nuovo limitati dalla banda',X0,410,{size:22,color:COL.a2,alpha:eout(S.ts)})}};
+
+// N^2 attention, then FlashAttention tiling
+C.flash={frame(S){const[x,w,h]=getCV(S.el,'cvFlash');
+  if(S.step===0){const N=Math.round(lerp(4,40,(Math.sin(S.t*.4-1.57)+1)/2)),cs=Math.min(13,520/N),X0=120,Y0=40;
+    for(let i=0;i<N;i++)for(let j=0;j<N;j++){x.fillStyle=mix(COL.panel,COL.a1,.2+.5*hash(i*41+j));x.fillRect(X0+j*cs,Y0+i*cs,cs-1,cs-1)}
+    txt(x,`N = ${N}`,760,180,{size:40,font:MONO});txt(x,`N² = ${N*N}`,760,240,{size:40,font:MONO,color:COL.a1});txt(x,'a 1 milione di token: 10¹² elementi',760,320,{size:24,color:COL.mu})}
+  else{const T=8,cs=56,X0=80,Y0=60,k=Math.floor(S.ts*2.5)%(T*T),qi=Math.floor(k/T),kj=k%T;
+    for(let i=0;i<T;i++)for(let j=0;j<T;j++){const done=i<qi||(i===qi&&j<kj),act=i===qi&&j===kj;box(x,X0+j*cs,Y0+i*cs,cs-4,cs-4,{r:5,fill:act?rgba(COL.a1,.6):'#0c1a30',stroke:act?COL.a1:COL.line,alpha:act?1:done?.35:.6})}
+    txt(x,'Q',X0-24,Y0+qi*cs+cs/2,{size:20,font:MONO,align:'right',base:'middle',color:COL.a3});txt(x,'K, V',X0+kj*cs+cs/2,Y0-12,{size:18,font:MONO,align:'center',color:COL.a5});
+    box(x,640,90,300,220,{r:14,fill:rgba(COL.a1,.1),stroke:COL.a1,lw:2});txt(x,'shared memory',790,125,{size:20,align:'center',color:COL.a1});box(x,720,160,140,110,{r:8,fill:rgba(COL.a1,.5)});txt(x,'tile',790,220,{size:18,align:'center',base:'middle',color:COL.bg});
+    arrow(x,X0+kj*cs+cs/2,Y0+qi*cs+cs/2,712,215,COL.a1,.6,1.5);box(x,1000,90,260,220,{r:14,fill:COL.panel,stroke:COL.a6,lw:2});txt(x,'O (output)',1130,125,{size:20,align:'center',color:COL.a6});
+    txt(x,'la matrice N×N non va mai in HBM',640,370,{size:24});txt(x,'conti: N² · memoria: N',640,410,{size:24,font:MONO,color:COL.a1})}}};
+
+// MHA -> GQA -> MLA
+C.gqa={frame(S){const[x,w,h]=getCV(S.el,'cvGQA');const rows=[['MHA',8,'8 teste K,V',8],['GQA',2,'2 teste K,V',2],['MLA',0,'un vettore latente',.6]];
+  rows.forEach(([n,kv,lab,sz],r)=>{if(r>S.step)return;const Y=40+r*170,u=eout((r===S.step?S.ts:9)*1.4);x.globalAlpha=u;txt(x,n,60,Y+60,{size:30,font:MONO,weight:700,color:COL.a1});
+    for(let i=0;i<8;i++)box(x,200+i*62,Y+20,50,36,{r:6,fill:rgba(COL.a3,.3),stroke:COL.a3});txt(x,'Q',190,Y+44,{size:16,font:MONO,align:'right',color:COL.a3});
+    if(kv){for(let i=0;i<kv;i++){const W=8/kv*62-12,X=200+i*8/kv*62;box(x,X,Y+80,W,36,{r:6,fill:rgba(COL.a5,.3),stroke:COL.a5})}txt(x,'K,V',190,Y+104,{size:16,font:MONO,align:'right',color:COL.a5})}
+    else{box(x,200+3*62,Y+80,110,36,{r:6,fill:rgba(COL.a4,.35),stroke:COL.a4,lw:2});txt(x,'c',200+3*62+55,Y+99,{size:18,font:MONO,align:'center',base:'middle',color:COL.a4});txt(x,'→ K,V ricostruiti al volo',200+3*62+125,Y+104,{size:16,color:COL.mu})}
+    txt(x,lab,760,Y+60,{size:22});box(x,1020,Y+40,250*sz/8,30,{r:5,fill:rgba(COL.a1,.5),stroke:COL.a1});txt(x,'KV cache',1020,Y+30,{size:14,color:COL.mu});x.globalAlpha=1})}};
+
+// DSA / CSA / HCA
+C.sparse={frame(S){const[x,w,h]=getCV(S.el,'cvSparse');const N=96,cw=12.5,X0=50,r=rng(9),sc=[...Array(N)].map((_,i)=>r()*(i>N-10?1.2:1));
+  const st=S.step,Y=120;txt(x,['DSA · un indicizzatore sceglie i token migliori','CSA · prima comprime 4×, poi sceglie i blocchi','HCA · comprime 128× e li guarda tutti'][st],X0,50,{size:26,font:SERIF});
+  if(st===0){const top=[...sc.keys()].sort((a,b)=>sc[b]-sc[a]).slice(0,16);for(let i=0;i<N;i++){const sel=top.includes(i),bh=sc[i]*120;box(x,X0+i*cw,Y+140-bh,cw-3,bh,{r:2,fill:sel?COL.a1:COL.mu2,alpha:sel?1:.5});box(x,X0+i*cw,Y+170,cw-3,30,{r:3,fill:sel?rgba(COL.a1,.5):COL.panel,stroke:sel?COL.a1:COL.line})}
+    txt(x,'lightning indexer: un punteggio per token',X0,Y+240,{size:20,color:COL.mu});txt(x,'l\'attenzione vera solo sui top-k (2048)',X0,Y+275,{size:20,color:COL.a1})}
+  if(st>=1){const g=st===1?4:N/3,nb=Math.ceil(N/g),bw=cw*g;for(let b=0;b<nb;b++){const s=sc.slice(b*g,b*g+g).reduce((a,c)=>a+c,0)/g,sel=st===2||s>.62;box(x,X0+b*bw,Y+100,bw-4,70,{r:6,fill:sel?rgba(COL.a1,.45):COL.panel,stroke:sel?COL.a1:COL.line,lw:sel?2:1})}
+    for(let i=N-8;i<N;i++)box(x,X0+i*cw,Y+190,cw-3,30,{r:3,fill:rgba(COL.a4,.5),stroke:COL.a4});txt(x,'finestra recente, senza compressione',X0+(N-8)*cw-10,Y+250,{size:18,color:COL.a4,align:'right'});
+    txt(x,st===1?'blocchi da 4 token, selezione come DSA':'blocchi da 128 token, attenzione densa: sono pochi',X0,Y+300,{size:20,color:COL.mu});if(st===2)txt(x,'V4-Pro a 1M token: ~10% della KV cache di V3.2',X0,Y+340,{size:22,color:COL.a1})}}};
+
+// DeltaNet: fixed state vs growing cache, 3:1 hybrid
+C.delta={frame(S){const[x,w,h]=getCV(S.el,'cvDelta');const n=Math.floor(S.tsl*2)%40+1;
+  txt(x,'KV cache: cresce',60,50,{size:24,color:COL.a2});for(let i=0;i<n;i++)box(x,60+(i%20)*24,80+Math.floor(i/20)*30,20,24,{r:3,fill:rgba(COL.a2,.4),stroke:COL.a2});
+  txt(x,'stato DeltaNet: fisso',760,50,{size:24,color:COL.a6});const r=Math.floor(S.t*2);for(let i=0;i<8;i++)for(let j=0;j<8;j++){const v=Math.sin(i*1.3+j*.7+r*.9)*Math.cos(j*.5-r*.4);box(x,760+j*34,80+i*34,30,30,{r:4,fill:mix(COL.panel,COL.a6,(v+1)/2*.8)})}
+  txt(x,'scrive e dimentica con due gate',760,380,{size:18,color:COL.mu});
+  if(S.step>=1){const L='DDDADDDADDDA',u=eout(S.ts*1.4);txt(x,'Qwen3-Next / Qwen3.5: 3 layer DeltaNet ogni layer di attenzione',60,450,{size:20,alpha:u});
+    [...L].forEach((c,i)=>{box(x,60+i*96,475,86,50,{r:8,fill:c==='A'?rgba(COL.a1,.4):rgba(COL.a6,.3),stroke:c==='A'?COL.a1:COL.a6,alpha:u});txt(x,c==='A'?'Attn':'Delta',60+i*96+43,501,{size:16,font:MONO,align:'center',base:'middle',alpha:u})})}}};
+
+// Mixture of Experts
+C.moe={frame(S){const[x,w,h]=getCV(S.el,'cvMoE');const E=16,ew=70,X0=(w-E*ew)/2,tk=Math.floor(S.t*1.2),f=(S.t*1.2)%1,dense=S.step===0;
+  const pick=[Math.floor(hash(tk)*E),Math.floor(hash(tk*7+3)*E)];
+  box(x,w/2-90,60,180,60,{r:30,fill:COL.panel,stroke:COL.a4,lw:2});txt(x,dense?'MLP':'router',w/2,91,{size:22,align:'center',base:'middle',color:COL.a4});
+  dot(x,w/2,lerp(-10,60,Math.min(1,f*3)),9,COL.a3);
+  for(let e=0;e<E;e++){const X=X0+e*ew,on=dense||pick.includes(e),a=on?1:.25;box(x,X+4,240,ew-8,180,{r:10,fill:on?rgba(COL.a1,.3+.3*Math.max(0,1-f*1.5)):COL.panel,stroke:on?COL.a1:COL.line,lw:on?2:1});
+    if(on&&f>.25)arrow(x,w/2,120,X+ew/2,236,COL.a1,(1-f)*.9,1.5,8);txt(x,`E${e+1}`,X+ew/2,330,{size:16,font:MONO,align:'center',color:COL.fg,alpha:a})}
+  txt(x,dense?'dense: tutti i pesi per ogni token':'MoE: 2 esperti su 16 per ogni token',w/2,480,{size:26,align:'center',color:dense?COL.fg:COL.a1});
+  if(!dense)txt(x,'DeepSeek V4-Pro: 1600 miliardi di parametri, 49 miliardi attivi per token',w/2,525,{size:20,align:'center',color:COL.mu})}};
+
+// looped model: same layers, several passes
+C.loop={frame(S){const[x,w,h]=getCV(S.el,'cvLoop');const L=5,X=w/2-150,lh=64,Y0=80,P=S.step>=1?4:1,T=(S.t*.5)%(P+.6),pass=Math.min(P-1,Math.floor(T)),f=T-pass;
+  for(let i=0;i<L;i++)box(x,X,Y0+(L-1-i)*lh,300,lh-12,{r:10,fill:COL.panel,stroke:COL.line});
+  for(let i=0;i<L;i++)txt(x,`layer ${i+1}`,X+150,Y0+(L-1-i)*lh+27,{size:18,align:'center',base:'middle',color:COL.mu});
+  if(T<P){const yy=Y0+L*lh-lerp(0,L*lh,clamp(f));glow(x,X+150,yy,40,rgba(COL.a1,.6));dot(x,X+150,yy,10,COL.a1)}
+  if(P>1){x.strokeStyle=rgba(COL.a1,.5);x.lineWidth=2;x.setLineDash([6,6]);x.beginPath();x.moveTo(X+300,Y0);x.bezierCurveTo(X+450,Y0,X+450,Y0+L*lh,X+300,Y0+L*lh-20);x.stroke();x.setLineDash([])}
+  txt(x,P>1?`passaggio ${Math.min(pass+1,P)} / ${P}`:'un passaggio per token',60,Y0+150,{size:28,font:MONO,color:COL.a1});
+  if(P>1)txt(x,'stessi pesi, più calcolo per byte letto',60,Y0+200,{size:22,color:COL.mu});
+  txt(x,'token',X+150,Y0+L*lh+40,{size:18,align:'center',color:COL.mu})}};
+
+// 8 GPUs, ring vs tree all-reduce
+C.ring={frame(S){const[x,w,h]=getCV(S.el,'cvRing');const cx=330,cy=h/2,R=210,pos=i=>[cx+Math.cos(i/8*Math.PI*2-Math.PI/2)*R,cy+Math.sin(i/8*Math.PI*2-Math.PI/2)*R];
+  for(let i=0;i<8;i++){const[a,b]=pos(i);box(x,a-46,b-30,92,60,{r:10,fill:COL.panel,stroke:COL.a4,lw:1.5});txt(x,`GPU ${i}`,a,b+1,{size:17,font:MONO,align:'center',base:'middle'})}
+  if(S.step===0){const st=Math.floor(S.ts*1.4)%15,f=(S.ts*1.4)%1;txt(x,st<7?'reduce-scatter':st<14?'all-gather':'',cx,cy-10,{size:20,align:'center',color:COL.mu});txt(x,st<14?`passo ${st+1} / 14`:'fatto',cx,cy+22,{size:22,font:MONO,align:'center',color:COL.a1});
+    if(st<14)for(let i=0;i<8;i++){const[a,b]=pos(i),[c,d]=pos((i+1)%8);arrow(x,lerp(a,c,.25),lerp(b,d,.25),lerp(a,c,.75),lerp(b,d,.75),COL.a1,.35,1.5,8);dot(x,lerp(a,c,.25+f*.5),lerp(b,d,.25+f*.5),7,COL.a1)}}
+  else{const R3=[[[1,0],[3,2],[5,4],[7,6]],[[2,0],[6,4]],[[4,0]]],rounds=[...R3,...R3.slice().reverse().map(r=>r.map(([s,d])=>[d,s]))],st=Math.floor(S.ts*1.1)%7,f=(S.ts*1.1)%1;
+    txt(x,st<3?'reduce':st<6?'broadcast':'fatto',cx,cy-10,{size:20,align:'center',color:COL.mu});txt(x,st<6?`round ${st+1} / 6`:'',cx,cy+22,{size:22,font:MONO,align:'center',color:COL.a1});
+    if(st<6)for(const[s,d]of rounds[st]){const[a,b]=pos(s),[c,e]=pos(d);arrow(x,a,b,c,e,COL.a3,.35,1.5,8);dot(x,lerp(a,c,f),lerp(b,e,f),8,COL.a3)}}}};
+C.tf={frame(S){S.el.querySelector('#tfl').classList.toggle('hl',S.step>=1)}};
+// ===================== ENGINE =====================
+drawGrid();
+// the same grid, extended 600px around the slide, for slides while they zoom (see .slide.zooming::before)
+(()=>{const P=600,c=document.createElement('canvas');c.width=1600+2*P;c.height=900+2*P;const x=c.getContext('2d');x.lineWidth=1;
+  for(let i=-P;i<=1600+P;i+=40){x.strokeStyle=(i%200+200)%200===0?'rgba(166,208,255,.085)':'rgba(166,208,255,.035)';x.beginPath();x.moveTo(i+P+.5,0);x.lineTo(i+P+.5,c.height);x.stroke()}
+  for(let j=-P;j<=900+P;j+=40){x.strokeStyle=(j%200+200)%200===0?'rgba(166,208,255,.085)':'rgba(166,208,255,.035)';x.beginPath();x.moveTo(0,j+P+.5);x.lineTo(c.width,j+P+.5);x.stroke()}
+  document.getElementById('stage').style.setProperty('--gridimg',`url(${c.toDataURL()})`)})();
+const stage=document.getElementById('stage'),slides=[...document.querySelectorAll('.slide')];
+slides.forEach(s=>{const fr=[...s.querySelectorAll('[data-step]')].map(e=>+e.dataset.step);s._max=Math.max(+(s.dataset.steps||0),0,...fr);try{C[s.dataset.id]?.init?.(s)}catch(e){console.error(e)}});
+let cur=0,step=0,tStep=0,tSlide=0;const now=()=>performance.now()/1000;
+const ruler=document.getElementById('ruler'),mark=document.getElementById('mark'),mark2=document.getElementById('mark2'),mm=document.getElementById('mm');
+const EXPS=[];for(let e=6;e>=-10;e--)EXPS.push(e);
+const rpos=e=>(6-e)/16*100;
+EXPS.forEach(e=>{const d=document.createElement('div');d.className='tk';d.dataset.e=e;d.style.top=rpos(e)+'%';d.textContent='10'+sup(e)+' m';ruler.appendChild(d)});
+const local=location.protocol==='file:'||/^(localhost|127\.|192\.168\.)/.test(location.hostname);
+function setDemo(f,on){f.dataset.on=on?'1':'';f.dataset.played='';f.src=on?f.dataset.src:'about:blank';f.style.display=on?'block':'none'}
+// nvidia-magic-1 pages: hide their own nav, let the clicker keys reach the deck even when the demo has focus,
+// and press their Play button once the slide is on screen (they are loaded with ?t=0, i.e. paused).
+const FWD=['PageDown','PageUp','ArrowDown','ArrowUp','Enter','Home','End','n','N','f','F'];
+function maybePlay(f){if(f.dataset.play===undefined||f.dataset.on!=='1'||f.dataset.played==='1'||ZM||!slides[cur].contains(f))return;
+  let b=null;try{b=f.contentDocument&&f.contentDocument.getElementById('play')}catch(e){}
+  if(b&&/^play$/i.test(b.textContent.trim())){b.click();f.dataset.played='1'}}
+document.querySelectorAll('.demo iframe[data-src]').forEach(f=>f.addEventListener('load',()=>{if(f.dataset.on!=='1')return;let d,w;try{d=f.contentDocument;w=f.contentWindow}catch(e){return}
+  if(!d||!d.head||d.URL==='about:blank')return;
+  if(f.dataset.src.includes('nvidia-magic-1')){const st=d.createElement('style');st.textContent='.scene-switch,.hint,.back-link,#hud a.home{display:none!important}';d.head.appendChild(st)}
+  w.addEventListener('keydown',e=>{if(!FWD.includes(e.key))return;e.preventDefault();e.stopImmediatePropagation();f.blur();window.focus();onKey({key:e.key,target:document.body,preventDefault(){}})},true);
+  maybePlay(f)}));
+
+// ===================== LENS + ZOOM =====================
+// lens geometry in stage px (1600x900): PHY SER+DES, and the big one over GDDR7 … L2
+// sm: from just after L2 to the tensor cores (L1 / shared, registers, tensor core = inside one SM)
+const LENS={phy:{cx:420,cy:505,r:188,a:45,mag:1.3},mem:{cx:451,cy:503,r:408,a:22,mag:1},sm:{cx:1156,cy:503,r:340,a:140,mag:1}};
+// [outer slide, inner slide, lens]: outer→inner zooms in through the lens, inner→outer zooms back out
+// mem3: zooms back out of the compare demo through the DRAM/L2 lens, then the lens slides over to the SM side and zooms into it
+const ZPAIRS=[['mem','lines','phy'],['mem2','pam','phy'],['mem2','dec','mem'],['mem3','cmp','mem'],['mem3','smr','sm']];
+const lensOf=(id,st)=>id==='mem'?(st>=5?'phy':null):id==='mem2'?(st>=1?'mem':'phy'):id==='mem3'?(st>=1?'sm':'mem'):null;
+const lensEl=document.getElementById('lens'),lensCv=lensEl.querySelector('canvas'),lensParts=[...lensEl.children];
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lensShown=null,ZM=null;
+// per-frame style writes skip unchanged values: re-setting the same clip-path / mask / size still costs a repaint
+function setS(e,k,v){const c=e._zs||(e._zs={});if(c[k]!==v){c[k]=v;e.style[k]=v}}
+function placeLens(cx,cy,R){setS(lensEl,'left',(cx-R)+'px');setS(lensEl,'top',(cy-R)+'px');setS(lensEl,'width',2*R+'px');setS(lensEl,'height',2*R+'px')}
+function lensStyle(L){lensEl.style.setProperty('--la',L.a+'deg');lensEl.classList.toggle('mag',L.mag>1)}
+// static lens for the current slide/step; appearing from nothing it snaps into place, between steps it morphs
+function setLens(key,instant){const was=lensShown;lensShown=key;
+  if(instant){lensEl.classList.add('instant')}
+  if(key){const L=LENS[key];if(!was)lensEl.classList.add('snap');placeLens(L.cx,L.cy,L.r);lensStyle(L);void lensEl.offsetWidth;lensEl.classList.remove('snap');lensEl.classList.add('on')}
+  else lensEl.classList.remove('on');
+  if(instant){void lensEl.offsetWidth;lensEl.classList.remove('instant')}}
+// magnifier: copy the slide canvas (and the grid) under the lens, enlarged by L.mag
+const gridCv=document.getElementById('gridbg');
+function drawLens(geo,src){const L=LENS[geo.key];if(!L||L.mag<=1||!src||!src._ok)return;
+  const sr=stage.getBoundingClientRect(),k=sr.width/1600,cr=src.getBoundingClientRect(),D=Math.max(4,Math.round(2*geo.R*DPR));
+  if(lensCv.width!==D)lensCv.width=lensCv.height=D;const x=lensCv.getContext('2d'),r=geo.R/L.mag;
+  x.setTransform(1,0,0,1,0,0);x.fillStyle=COL.bg;x.fillRect(0,0,D,D);
+  const blit=(c,X0,Y0,W,H)=>{const sx=c.width/W,sy=c.height/H;x.drawImage(c,(geo.cx-r-X0)*sx,(geo.cy-r-Y0)*sy,2*r*sx,2*r*sy,0,0,D,D)};
+  blit(gridCv,0,0,1600,900);blit(src,(cr.left-sr.left)/k,(cr.top-sr.top)/k,cr.width/k,cr.height/k)}
+// only a magnifying lens needs redrawing every frame (and the layout reads that go with it)
+function drawLensLive(){if(!lensShown||ZM||!(LENS[lensShown].mag>1))return;const sr=stage.getBoundingClientRect(),k=sr.width/1600,lr=lensEl.getBoundingClientRect();
+  drawLens({key:lensShown,cx:(lr.left+lr.width/2-sr.left)/k,cy:(lr.top+lr.height/2-sr.top)/k,R:lr.width/2/k},slides[cur].querySelector('canvas'))}
+// Demo iframes share the deck's main thread: loading or unloading one stalls every animation for 100–400 ms.
+// So the current slide's [data-auto] demos load right away (in go), and everything else is settled later, when idle and never
+// during a zoom: the next slide's paused demos ([data-play] / [data-preload]) are preloaded (a zoom then lands on a live scene,
+// and a demo that already played is reloaded so it starts from the beginning again), all the others are unloaded.
+let demoT=0;
+function scheduleDemos(){clearTimeout(demoT);demoT=setTimeout(()=>(window.requestIdleCallback||(f=>f()))(syncDemos,{timeout:600}),900)}
+function syncDemos(){if(ZM)return;slides.forEach((sl,k)=>{if(k===cur)return;sl.querySelectorAll('.demo iframe[data-src]').forEach(f=>{
+  const on=f.dataset.on==='1',want=k===cur+1&&(f.dataset.play!==undefined||f.dataset.preload!==undefined);
+  if(want?(!on||f.dataset.played==='1'):on)setDemo(f,want)})})}
+function zoomPair(a,b){for(const[o,i,l]of ZPAIRS){if(a===o&&b===i)return{dir:1,l};if(a===i&&b===o)return{dir:-1,l}}return null}
+function startZoom(from,fromStep,to,toStep){const z=zoomPair(from.dataset.id,to.dataset.id);if(!z||reduceMotion)return false;
+  const outer=z.dir>0?from:to,inner=z.dir>0?to:from,outerStep=z.dir>0?fromStep:toStep,L=LENS[z.l];
+  if(lensOf(outer.dataset.id,outerStep)!==z.l)return false;
+  // zooming out lands on a slide that may never have been drawn: draw it once so the magnifier has content
+  if(z.dir<0){try{C[outer.dataset.id]?.frame?.({el:outer,step:outerStep,t:performance.now()/1000,ts:9,tsl:9})}catch(e){}drawLens({key:z.l,cx:L.cx,cy:L.cy,R:L.r},outer.querySelector('canvas'))}
+  // iframe containers get a mask as well: Chrome clips composited iframes only to the clip-path's bounding box
+  const demos=[...inner.querySelectorAll('.demo')].map(d=>{let ox=0,oy=0;for(let e=d;e&&e!==inner;e=e.offsetParent){ox+=e.offsetLeft;oy+=e.offsetTop}return[d,ox,oy]});
+  ZM={outer,inner,L,dir:z.dir,t0:0,prime:2,dur:z.dir>0?1.7:1.4,other:from,otherStep:fromStep,demos,zi:String(inner.classList.contains('full')?6:3)};
+  outer.classList.add('zooming');inner.classList.add('zooming');setS(outer,'zIndex','2');setS(inner,'zIndex',ZM.zi);
+  lensShown=null;lensEl.classList.add('zoom');lensStyle(L);placeLens(L.cx,L.cy,L.r);applyZoom(z.dir>0?0:1);
+  // The compositor fixes a will-change layer's raster scale from the transform it first sees. The slide that will be blown up
+  // (the outer one when zooming out) would be rasterized at up to 4x, i.e. a ~20k px texture, and every frame would stall.
+  // So for two frames both slides sit at 1:1, the hidden one under the visible one (both are opaque), then the camera starts.
+  const h=z.dir>0?inner:outer;setS(h,'transform','none');setS(h,'opacity','1');setS(h,'clipPath','none');setS(h,'zIndex','1');
+  return true}
+function zoomTick(){if(ZM.prime>0){if(--ZM.prime)return;setS(ZM.dir>0?ZM.inner:ZM.outer,'zIndex',ZM.dir>0?ZM.zi:'2');ZM.t0=now()}
+  const p=(now()-ZM.t0)/ZM.dur;if(p>=1)endZoom();else applyZoom(ZM.dir>0?ease(p):1-ease(p))}
+// u = 0: inner slide sits inside the lens at scale m0; u = 1: inner slide fills the stage.
+// The camera zooms by s = K^u (constant perceived speed); the lens centre drifts to the stage centre as it grows.
+// The lens belongs to the outer picture, so it rides the camera with a transform instead of being resized (no relayout per frame).
+function applyZoom(u){const{outer,inner,L}=ZM,m0=2*L.r/1500,K=1/m0,s=Math.pow(K,u),f=(s-1)/(K-1),qx=lerp(L.cx,800,f),qy=lerp(L.cy,450,f),g=1+.3*Math.pow(clamp((f-.55)/.45),2),si=s*m0;
+  setS(outer,'transform',`translate(${qx-s*L.cx}px,${qy-s*L.cy}px) scale(${s})`);setS(outer,'opacity',String(1-clamp((f-.45)/.4)));
+  setS(inner,'transform',`translate(${qx-si*800}px,${qy-si*450}px) scale(${si})`);{const R=L.r*g/m0;setS(inner,'clipPath',`circle(${R}px at 800px 450px)`);for(const[d,ox,oy]of ZM.demos)setS(d,'maskImage',`radial-gradient(circle ${R}px at ${800-ox}px ${450-oy}px,#000 ${R-1}px,transparent ${R}px)`)}setS(inner,'opacity',String(clamp(u*9)));
+  setS(lensEl,'transform',`translate(${qx-L.cx}px,${qy-L.cy}px) scale(${s*g})`);
+  const[dim,cv,ring,handle]=lensParts;setS(cv,'opacity',String(1-clamp((u-.1)*6)));setS(handle,'opacity',String(1-clamp(u*3)));setS(dim,'opacity',String(1-clamp(f*1.6)));setS(ring,'opacity',String(1-clamp((f-.6)/.4)))}
+function endZoom(){if(!ZM)return;const{outer,inner,demos}=ZM;ZM=null;demos.forEach(([d])=>setS(d,'maskImage',''));
+  for(const e of[outer,inner]){e.style.transition='none';e.classList.remove('zooming');for(const k of['transform','opacity','clipPath','zIndex'])setS(e,k,'');void e.offsetWidth;e.style.transition=''}
+  lensParts.forEach(e=>setS(e,'opacity',''));lensEl.classList.remove('zoom');setS(lensEl,'transform','');setLens(lensOf(slides[cur].dataset.id,step),true);
+  slides[cur].querySelectorAll('.demo iframe[data-play]').forEach(maybePlay);scheduleDemos()}
+function go(i,st){i=clamp(i,0,slides.length-1);endZoom();const changed=i!==cur||!slides[i].classList.contains('active');
+  const from=slides[cur],fromStep=step;
+  if(i!==cur){slides[cur].classList.remove('active','enter');C[slides[cur].dataset.id]?.leave?.(slides[cur])}
+
+  slides[i].querySelectorAll('.demo iframe[data-auto]').forEach(f=>{if(f.dataset.on!=='1')setDemo(f,true)});
+  cur=i;const s=slides[i];step=clamp(st,0,s._max);tStep=now();
+  if(changed){tSlide=now();s.classList.remove('enter');void s.offsetWidth;s.classList.add('active','enter');
+    s.querySelectorAll('.rise').forEach((e,k)=>e.style.setProperty('--i',e.dataset.i??k));
+    }
+  s.querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('on',step>=+e.dataset.step));
+  s.querySelectorAll('[data-only]').forEach(e=>e.classList.toggle('on',step===+e.dataset.only));
+  const sc=s.dataset.scale;mark.style.opacity=sc===undefined?0:1;if(sc!==undefined)mark.style.top=rpos(+sc)+'%';
+  ruler.style.opacity=s.classList.contains('divider')||s.dataset.noruler!==undefined?.25:1;
+  const also=(s.dataset.scaleAlso||'').split(/[\s,]+/).filter(Boolean);mark2.style.opacity=also.length?1:0;if(also.length)mark2.style.top=rpos(+also[0])+'%';
+  ruler.querySelectorAll('.tk').forEach(t=>t.classList.toggle('on',t.dataset.e===sc||also.includes(t.dataset.e)));
+  mm.classList.toggle('on',s.dataset.mm!==undefined);mm.classList.toggle('hide',s.dataset.nomm!==undefined);
+  stage.classList.toggle('flash',s.classList.contains('divider'));
+  const pad=n=>String(n).padStart(2,'0'),ttl=(s.querySelector('h2:not(.frag), h2.frag.on, h1')?.textContent||s.dataset.id).trim().slice(0,46);
+  document.getElementById('hudTL').textContent=`SC ${pad(i+1)} / ${pad(slides.length)} — ${s.dataset.id}`;
+  document.getElementById('hudTR').textContent=sc!==undefined?`SCALA 10${sup(sc)} M`:'';
+  document.getElementById('hudBR').textContent=`F ${String((i+1)*100+step).padStart(4,'0')}`;
+  document.getElementById('count').textContent=`${i+1} / ${slides.length}${s._max?`  ·  ${step}/${s._max}`:''}`;
+  document.getElementById('bar').style.width=((i+(s._max?step/(s._max+1):0))/(slides.length-1)*100)+'%';
+  const n=s.querySelector('aside.notes');document.getElementById('notes').innerHTML=`<h4>NOTE · ${i+1} · ${s.dataset.id}${s._max?' · step '+step+'/'+s._max:''}</h4>`+(n?n.innerHTML:'');
+  try{history.replaceState(null,'','#s'+(i+1)+(step?'-'+step:''))}catch(e){}
+  const zoomed=changed&&from!==s&&startZoom(from,fromStep,s,step);
+  if(!zoomed){setLens(lensOf(s.dataset.id,step),changed);s.querySelectorAll('.demo iframe[data-play]').forEach(maybePlay)}
+  scheduleDemos()}
+function next(){const s=slides[cur];if(step<s._max)go(cur,step+1);else if(cur<slides.length-1)go(cur+1,0)}
+function prev(){if(step>0)go(cur,step-1);else if(cur>0)go(cur-1,slides[cur-1]._max)}
+function onKey(e){if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))e.preventDefault();
+  if(['ArrowRight','PageDown',' ','Enter','ArrowDown'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp','Backspace','ArrowUp'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='Home')go(0,0);else if(e.key==='End')go(slides.length-1,0);
+  else if((e.key==='d'||e.key==='D')){const f=slides[cur].querySelector('.demo iframe[data-src]');if(f)setDemo(f,f.dataset.on!=='1')}
+  else if(e.key==='n'||e.key==='N')document.getElementById('notes').classList.toggle('show');
+  else if(e.key==='f'||e.key==='F'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(err){}}}
+addEventListener('keydown',onKey);
+document.getElementById('nNext').onclick=e=>{e.currentTarget.blur();next()};document.getElementById('nPrev').onclick=e=>{e.currentTarget.blur();prev()};
+let tx0=null;addEventListener('touchstart',e=>tx0=e.touches[0].clientX,{passive:true});addEventListener('touchend',e=>{if(tx0===null)return;const dx=e.changedTouches[0].clientX-tx0;if(Math.abs(dx)>60)dx<0?next():prev();tx0=null});
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+const m=location.hash.match(/^#s(\d+)(?:-(\d+))?/);go(m?+m[1]-1:0,m&&m[2]?+m[2]:0);
+function loop(ms){const t=ms/1000,s=slides[cur],c=C[s.dataset.id];
+  if(ZM){const o=ZM.other,os=ZM.otherStep;zoomTick();
+    const co=C[o.dataset.id];if(ZM&&o!==s&&co&&co.frame){try{co.frame({el:o,step:os,t,ts:9,tsl:9})}catch(err){console.error(o.dataset.id,err)}}}
+  if(c&&c.frame){try{c.frame({el:s,step,t,ts:now()-tStep,tsl:now()-tSlide})}catch(err){console.error(s.dataset.id,err)}}
+  drawLensLive();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+</script>
+</body></html>
