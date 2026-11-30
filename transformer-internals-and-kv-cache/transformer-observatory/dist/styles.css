@@ -140,3 +140,33 @@ body{background:radial-gradient(circle at 50% -20%,#213025 0,#101713 48%);color:
 .operation-row:not(.detail-row) .diagram-node{background:#29482d;border-color:#7cad72;color:#e1f0dc;box-shadow:0 0 0 2px #7cad7226}.operation-row:not(.detail-row) .diagram-node .node-icon{color:#b9e0aa}.operation-row:not(.detail-row) .diagram-node small{color:#bdd5b7}
 .operation-row:not(.detail-row) .diagram-node strong{color:#e1f0dc!important}
 .detail-row .diagram-node{background:#172219;border-color:#334a35;color:#b7cbb2}.detail-row .diagram-node .node-icon{color:#80a67d}.detail-row.active .diagram-node{background:#355b38;border-color:#91c281;color:#edf8e9}
+
+/* Sticky column header for the cost table */
+.cost-head{display:none}
+.show-costs .cost-head{display:flex;justify-content:flex-end;position:sticky;top:0;z-index:20;margin:0 11px 4px;padding:4px 0;background:#121b15}
+.cost-head>div{width:var(--cost-width);display:grid;grid-template-columns:repeat(3,1fr);background:#1d2b20;border-radius:5px;overflow:hidden}
+.cost-head span{padding:5px 8px;text-align:right;color:#d5e3d0;font:600 10px var(--sans)}
+.cost-head span+span{border-left:1px solid #38503a}
+.cost-head small{display:block;margin-top:1px;color:#8aa585;font:400 8px var(--sans)}
+.function-signature .row-costs{background:transparent;border:0}
+
+/* Larger cost figures for the two big blocks (Self-attention and FC / MoE) */
+#attention-summary .row-costs .cost-absolute,#attention-summary .row-costs .cost-stored,#moe-summary .row-costs .cost-absolute,#moe-summary .row-costs .cost-stored{font-size:12px!important}
+#attention-summary .row-costs .cost-percent,#moe-summary .row-costs .cost-percent{font-size:9px!important}
+#attention-summary .row-costs td:has(.cost-stored) .cost-percent,#moe-summary .row-costs td:has(.cost-stored) .cost-percent{font-size:8px!important}
+
+/* Static view: no per-row highlighting; settings tucked into a dropdown (top left) */
+.diagram-pane{position:relative}
+.node-marker{display:none!important}
+.diagram-node,.code-button{cursor:default!important;pointer-events:none}
+.view-menu{position:absolute;top:10px;left:16px;z-index:30;font:10px var(--sans);color:#9eaf99}
+.view-menu>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid #344636;border-radius:6px;background:#19231c;color:#b4c9ae;user-select:none}
+.view-menu>summary::-webkit-details-marker{display:none}
+.view-menu>summary:hover{border-color:#5d845d}
+.view-menu-panel{position:absolute;top:calc(100% + 6px);left:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:12px;min-width:240px;border:1px solid #3b513d;border-radius:8px;background:#121b15;box-shadow:0 8px 24px #0008}
+.view-menu .basis-picker{display:flex;align-items:center;gap:6px;color:#b4c9ae}
+.view-menu select{border:1px solid #3b513d;border-radius:4px;background:#18231b;color:#d5e3d0;padding:4px 6px;font-size:10px;cursor:pointer}
+.view-menu .segmented button{padding:4px 10px;font-size:10px}
+.view-menu small{color:#8ca789;font-size:9px}
+/* Weight lookup lines stand apart from the computation that follows */
+.repeat-block>.function-row{margin-bottom:12px;padding-bottom:10px;border-bottom:1px dashed #344a36}

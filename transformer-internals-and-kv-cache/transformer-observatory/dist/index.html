@@ -1,31 +1,28 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101713"><meta name="description" content="An MLA transformer, from a diagram to Python. Explore Multi-head Latent Attention and MoE with per-operation costs."><title>Inside the MLA Transformer — Architecture & Python</title><link rel="stylesheet" href="styles.css"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101713"><meta name="description" content="A transformer with standard self-attention and a KV cache, from a diagram to Python, with per-operation costs."><title>Inside the Transformer — Architecture & Python</title><link rel="stylesheet" href="styles.css?v=attn-5"></head>
 <body>
 <main>
-<section class="workspace" aria-label="Interactive MLA transformer explorer">
+<section class="workspace" aria-label="Interactive transformer explorer">
 <div id="architecture-view"><div class="diagram-pane">
-<div class="diagram-toolbar">
-<div class="animation-tools"><button id="play" class="play-button" aria-label="Play animation" title="Play / pause">▶</button><button id="reset" class="icon-button" aria-label="Restart animation" title="Restart">↺</button><select id="speed" aria-label="Animation speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><a class="python-download" href="forward_pass.py" download title="Download Python">↓ Python</a></div>
-<div class="utility-actions"><label class="context-picker" for="context">Context <input id="context" type="range" min="0" max="4" value="1" step="1" aria-label="Context length"><strong id="context-value">2K</strong></label><div class="segmented" aria-label="Inference phase"><button id="prefill" aria-pressed="true">Prefill</button><button id="decode" aria-pressed="false">Decode</button></div></div>
-</div>
-<div class="cost-settings"><label for="cost-basis">Percentages</label><select id="cost-basis" aria-label="Percentage basis"><option value="parent-active" selected>Parent: active params</option><option value="parent-total">Parent: total params</option><option value="single">One layer / whole model</option><option value="type">All 32 layers / whole model</option></select><span>Absolute values: one occurrence</span></div>
-<div class="flow-row function-signature"><div class="node-caption" id="input-code">Persistent state → next token</div><div class="row-code"><code>kv_cache = PersistentKVCache(dtype=<span class="str">&quot;bf16&quot;</span>)  <span class="comment"># outer scope · persists</span>
+<details class="view-menu"><summary title="Context, phase and percentages">⚙ <span id="menu-summary">Prefill · 2K</span></summary><div class="view-menu-panel">
+<label class="context-picker" for="context">Context <input id="context" type="range" min="0" max="4" value="1" step="1" aria-label="Context length"><strong id="context-value">2K</strong></label>
+<div class="segmented" aria-label="Inference phase"><button id="prefill" aria-pressed="true">Prefill</button><button id="decode" aria-pressed="false">Decode</button></div>
+<label class="basis-picker" for="cost-basis">Percentages <select id="cost-basis" aria-label="Percentage basis"><option value="parent-active" selected>Parent: active params</option><option value="parent-total">Parent: total params</option><option value="single">One layer / whole model</option><option value="type">All 32 layers / whole model</option></select></label>
+<small>Absolute values: one occurrence</small>
+</div></details>
+<div class="cost-head" aria-hidden="true"><div><span>Params / KV cache<small>size · % of parent</small></span><span>MOPS<small>operations · % of parent</small></span><span>Est. time<small>per call · % of parent</small></span></div></div>
+<div class="flow-row function-signature"><div class="node-caption" id="input-code">Persistent KV cache → next token</div><div class="row-code"><code>kv_cache = KVCache(layers=32, dtype=<span class="str">&quot;bf16&quot;</span>)  <span class="comment"># outer scope · persists</span>
 <span class="kw">def</span> forward(tokens):</code></div><div id="cache-declaration-costs" class="row-costs"></div></div>
 <div id="embedding-row"></div>
-<section class="repeat-block" aria-label="Repeated MLA transformer layers"><div class="repeat-heading"><div>REPEAT <span class="repeat-count">× 32 MLA + MoE layers</span></div><code>    <span class="kw">for</span> n <span class="kw">in</span> range(32):</code></div>
-<div class="flow-row function-row"><div class="node-caption" id="layer-kind">MLA + MoE · every layer</div><div class="row-code loop-code"><code>        W_DQ, W_UQ, W_DKV, W_UKV, W_O = mla_weights[n]
+<section class="repeat-block" aria-label="Repeated transformer layers"><div class="repeat-heading"><div>REPEAT <span class="repeat-count">× 32 attention + MoE layers</span></div><code>    <span class="kw">for</span> n <span class="kw">in</span> range(32):</code></div>
+<div class="flow-row function-row"><div class="node-caption" id="layer-kind">Attention + MoE · every layer</div><div class="row-code loop-code"><code>        W_Q, W_K, W_V, W_O = attn_weights[n]
         ffn = moe_layers[n]</code></div></div>
 <section class="compact-group attention-block" aria-label="Attention"><div id="attention-summary"></div><div id="attention-rows" class="expanded-rows"></div></section>
 <section class="compact-group moe-block" aria-label="Feed-forward experts"><div id="moe-summary"></div><div id="moe-rows" class="expanded-rows"></div></section>
 </section>
-<div id="output-rows"></div>
 </div></div>
 </section>
-<details class="cost-summary"><summary>Model totals & estimate assumptions</summary>
-<section class="lower-grid"><div class="latency-panel"><div class="section-heading"><div><div class="eyebrow small">THE WHOLE MODEL · 32 LAYERS</div><h2>Where the time goes.</h2></div><span class="model-label">ESTIMATED · NOT MEASURED</span></div><div id="latency-bar" class="latency-bar"></div><div id="breakdown-legend" class="breakdown-legend"></div><p id="latency-note" class="latency-note"></p></div><div class="totals-panel"><span class="eyebrow small">FORWARD PASS ESTIMATE</span><strong id="total-time"></strong><div><span>Active params / token <b id="total-params"></b></span><span>FLOPs / pass <b id="total-flops"></b></span></div><small>Includes all 32 MLA + MoE layers,<br>embedding, and output head.</small></div></section>
-<details class="assumptions" id="field-notes"><summary>What these numbers mean <span>Model assumptions & formulas +</span></summary><div class="assumption-grid"><article><h3>An illustrative MLA model</h3><p>32 layers · hidden size 2,048 · 16 query heads · head size 128 · query latent rank 1,536 · KV latent rank 512 · vocabulary 32,000. MLA caches the compact KV latent and expands it only for attention. Each MoE has 8 SwiGLU experts: 7 routable and 1 fixed shared expert.</p></article><article><h3>Parameters & FLOPs</h3><p>Active params count weights touched by one token: one embedding row, MLA projections, two router-selected experts, and the fixed expert in every MoE layer. A gate is the learned mixing weight for a selected routed expert; the fixed expert is added after that gated mixture. FLOPs count a multiply-add as 2.</p></article><article><h3>A transparent time estimate</h3><p>Each operation uses max(FLOPs / 80 TFLOP/s, estimated bytes / 1.5 TB/s) + 5 μs. Prefill uses the causal triangle S(S+1)/2, while decode uses one query against the compact latent cache. Times are illustrative.</p></article><article><h3>MLA is an approximation</h3><p>The count models query and KV down-projections, expansion for attention, and compact KV caching. It omits hardware-specific kernel fusion, communication, batching, and some positional embedding details.</p></article></div></details>
-</details>
 </main>
-<script src="cost-model.js?v=mla-5"></script><script src="app.js?v=mla-5"></script>
+<script src="cost-model.js?v=attn-5"></script><script src="app.js?v=attn-5"></script>
 </body></html>

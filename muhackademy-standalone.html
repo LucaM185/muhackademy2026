@@ -35,6 +35,11 @@ h2{font-family:var(--sans);font-size:46px;font-weight:900;font-stretch:112%;lett
 .mu{color:var(--mu)} .clay,.orange{color:var(--orange)} .amber{color:var(--amber)} .blue{color:var(--blue)} .sage{color:var(--green)} .lilac{color:var(--lilac)} .red{color:var(--red)}
 .clay,.orange{text-shadow:0 0 18px rgba(255,120,60,.35)}
 .formula{font-family:var(--mono);font-size:21px;color:#e6efff}
+.mm-ex{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:6px 12px;margin-top:6px} .mm-ex .mm-ic{display:flex;justify-content:center} .mm-ex .mm-ic i{display:block;background:rgba(143,227,160,.18);border:1.5px solid var(--green);box-shadow:0 0 8px rgba(143,227,160,.3)} .mm-ex b{font-family:var(--mono);font-size:21px}
+.roof-side{font-size:19px;gap:12px} .roof-side .card{padding:11px 16px}
+.funnel{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:5px 10px;align-items:center;margin-top:8px;font:500 14px var(--mono)}
+.funnel em{font-style:normal;font-size:12px;color:var(--mu2)} .funnel i{display:block;height:11px;opacity:.85}
+.funnel>:nth-child(5n+3),.funnel>:nth-child(5n+4),.funnel>:nth-child(5n+5){text-align:right} .mu2{color:var(--mu2)}
 .small{font-size:15px} .tag{font:600 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(190,220,255,.65)}
 canvas{display:block}
 aside.notes{display:none}
@@ -104,9 +109,21 @@ h1.t .p{color:var(--orange);text-shadow:0 0 30px rgba(255,120,60,.45)}
 .scale figcaption b{display:block;font:600 14px var(--mono);color:var(--orange);letter-spacing:.04em;margin-bottom:2px}
 
 /* statements */
-.statement{font:900 72px/.92 var(--sans);font-stretch:112%;letter-spacing:-.015em;text-transform:uppercase;max-width:1250px;text-wrap:balance;text-shadow:0 0 30px rgba(130,185,255,.3)}
+.statement{font:900 78px/.95 var(--sans);font-stretch:112%;letter-spacing:-.015em;text-transform:uppercase;text-wrap:balance;text-shadow:0 0 30px rgba(130,185,255,.3)}
+.statement .ln{display:block}
+.statement .ln+.ln{margin-top:38px}
+.thesis-wrap{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:84px;width:100%;padding-left:60px}
+.npu{margin:0;position:relative;display:flex;flex-direction:column;gap:18px;align-items:center}
+.npu .frame{position:relative;padding:14px;border:1px solid rgba(130,185,255,.28);background:rgba(10,20,40,.55);box-shadow:0 0 60px rgba(120,180,255,.16)}
+.npu .frame::before,.npu .frame::after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--orange)}
+.npu .frame::before{top:-6px;left:-6px;border-right:0;border-bottom:0}
+.npu .frame::after{bottom:-6px;right:-6px;border-left:0;border-top:0}
+.npu img{display:block;height:440px;width:auto}
+.npu figcaption{font:600 15px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--orange);text-shadow:0 0 14px rgba(255,120,60,.5)}
 .statement em{font-style:normal;color:var(--orange);text-shadow:0 0 30px rgba(255,120,60,.45)}
-.statement .low{display:block;font:700 30px var(--sans);text-transform:none;color:var(--blue);margin-top:18px;letter-spacing:0}
+.statement .eyebrow{display:flex;align-items:center;gap:18px;font:600 20px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--blue);margin-bottom:34px}
+.statement .eyebrow::after{content:"";height:1px;width:120px;background:linear-gradient(90deg,var(--blue),transparent)}
+.statement .low{display:block;font:700 34px var(--sans);text-transform:none;color:var(--blue);margin-top:48px;padding-top:28px;border-top:1px solid rgba(130,185,255,.25);letter-spacing:0;max-width:760px}
 
 /* gigacasting: two cut-out car bodies on a diagonal, before (Model 3) and after (Model Y) */
 .car{position:absolute;margin:0;display:flex;flex-direction:column;gap:14px}
@@ -204,10 +221,6 @@ pre.code .k{color:var(--orange)} pre.code .c{color:var(--mu2)} pre.code .f{color
 .simx .frag.sx-row.on>*{opacity:1;transform:none}
 .slide.enter .simx .rise.sx-row>*{animation:rise .65s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0)*80ms + 160ms)}
 
-/* transformer blocks */
-.blk{border:1.5px solid var(--line);background:var(--panel);padding:10px 14px;font:600 18px var(--sans);text-align:center;transition:all .5s}
-.hl .mm{background:rgba(255,122,69,.14);border-color:var(--orange);color:var(--orange);box-shadow:0 0 18px rgba(255,122,69,.4)}
-
 /* buttons used by the transistor demo */
 .btns{position:absolute;display:flex;gap:12px}
 .btns button{font:600 18px var(--mono);background:var(--panel);color:var(--ink);border:1.5px solid var(--line2);padding:7px 16px;cursor:pointer}
@@ -237,9 +250,31 @@ table td{padding-right:16px}
 .slide.zooming .demo{mask-repeat:no-repeat}
 .slide.zooming::before{content:'';position:absolute;inset:-600px;z-index:-1;pointer-events:none;background:var(--bg) var(--gridimg) 0 0/2800px 2100px no-repeat}
 
+/* video slides (manim renders, 16:9 like the stage): P or a click pauses / resumes */
+.slide.full video.vid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;cursor:pointer}
+
+/* recap: windows onto earlier slides (clickable), feeding the transformer stack drawn in SVG */
+.win{position:absolute;width:320px;background:var(--bg);border:1.5px solid var(--line2);box-shadow:0 0 26px rgba(120,180,255,.18);cursor:pointer;z-index:1;transition:border-color .3s,box-shadow .3s}
+.win:hover{border-color:var(--orange);box-shadow:0 0 22px rgba(255,122,69,.45)}
+.win .wb{height:24px;display:flex;align-items:center;gap:6px;padding:0 9px;border-bottom:1px solid var(--line);font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(190,220,255,.75)}
+.win .wb i{width:7px;height:7px;border:1px solid var(--line2);border-radius:50%}
+.win .wb i:last-of-type{margin-right:6px}
+.win .wb span{margin-left:auto;color:var(--orange)}
+.win .wc{position:relative;width:317px;height:178px;overflow:hidden}
+.win .wc>img{display:block;width:100%;height:100%;object-fit:cover}
+.win .hm{display:grid;grid-template-columns:repeat(2,112px);gap:4px 14px;justify-content:center;padding-top:5px}
+.win .hm figure{display:flex;flex-direction:column;gap:1px}
+.win .hm img{display:block;width:112px;height:70px;image-rendering:pixelated;border:1px solid var(--line)}
+.win .hm figcaption{font:500 9.5px var(--mono);color:var(--mu);white-space:nowrap}
+.rc-svg{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none}
+.rc-svg text{font-family:var(--sans)}
+.rc-svg .draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.1s cubic-bezier(.16,1,.3,1)}
+.rc-svg .frag.on .draw{stroke-dashoffset:0}
+
+
 @media (prefers-reduced-motion:reduce){
   .slide.enter .rise,.slide.enter .simx .rise.sx-row>*,.slide.enter header h2,.slide.enter header .sc,.slide.enter.divider h1,.slide.enter .scale .axis{animation:none}
-  .frag{transition:none}
+  .frag,.rc-svg .draw{transition:none}
 }
 
 </style>
@@ -275,7 +310,7 @@ table td{padding-right:16px}
 </section>
 
 <!-- ============ PRESS ============ -->
-<section class="slide" data-id="press" data-steps="1" data-nomm>
+<section class="slide" data-id="press" data-steps="1" data-nomm data-off>
   <figure class="car m3 rise" style="--i:1"><img decoding="async" src="primaslide/model-3-2018.png" alt="Scocca della Tesla Model 3 del 2018: decine di pezzi stampati e saldati, evidenziati in colori diversi"><figcaption><b>2018</b>Model 3</figcaption></figure>
   <figure class="car my frag" data-step="1"><img decoding="async" src="primaslide/model-y-gigacasting.png" alt="Scocca della Tesla Model Y: anteriore e posteriore sono due grandi pezzi unici in gigacasting, evidenziati in blu"><figcaption><b>gigacasting</b>Model Y</figcaption></figure>
   <div class="credit">immagine © Michael Sura</div>
@@ -312,7 +347,7 @@ table td{padding-right:16px}
 </section>
 
 <section class="slide full" data-id="emb-demo" data-noruler data-nomm>
-  <div class="demo"><div class="ph" style="position:absolute;inset:0;align-items:center;justify-content:center"><div class="lab" style="text-align:center">caricamento demo… (serve un server locale)<b>qwen-embedding-space · gender × royalty × age</b></div></div><iframe data-auto data-src="qwen-embedding-space/index.html?embed&amp;mode=all&amp;preset=Gender%20%C2%B7%20royalty%20%C2%B7%20age&amp;refs=emperor,princess,grandfather,girl&amp;spread=4&amp;rotate=0.8" title="qwen-embedding-space" style="display:none"></iframe></div>
+  <div class="demo"><div class="ph" style="position:absolute;inset:0;align-items:center;justify-content:center"><div class="lab" style="text-align:center">caricamento demo… (serve un server locale)<b>qwen-embedding-space · gender × royalty × age</b></div></div><iframe data-auto data-src="qwen-embedding-space/index.html?embed&amp;mode=leaf&amp;preset=Gender%20%C2%B7%20royalty%20%C2%B7%20age&amp;refs=emperor,princess,grandfather,girl&amp;spread=4&amp;rotate=0.8" title="qwen-embedding-space" style="display:none"></iframe></div>
   <aside class="notes"><p>Demo a tutto schermo: Qwen layer 0, 12, 24 e il modello RAG, assi gender = man − woman, royalty = (king + queen) − (man + woman), age = old − young. Ruotano da sole, insieme. Il modello RAG non si scarica: i suoi vettori sono pre-calcolati, si scarica solo se scrivi una parola nuova. Per familiarità × genere scegli l’esempio dal menu Examples.</p><p>Perdonate la matematica, ce ne sarà un po, ma non preoccupatevi.</p><p>Questi sono degli embedding, sono quei vettori che un modello di AI usa nella fase iniziale per interpretare le parole. In particolare questi che vedete sono di Qwen. Sono vettori enormi, di 2048 valori, ciascuno associato al testo che gli diamo in input. Vediamo adesso degli esempi. Facciamo un grafico con familiarità e genere, definiti nel seguente modo:</p><p>familiarità = emb(friend) − emb(stranger)</p><p>genere = emb(male) − emb(female)</p><p>Vediamo in questo grafico un po di parole… Trovo molto curioso che secondo gli embedding di qwen dad e mom sono essenzialmente stesso livello di familiarità mentre uomo / donna sono molto spostati. Questo mostra come ci possa essere un bias intrinseco nei pesi del modello. Le operazioni che abbiamo fatto fino ad adesso sono indexing in un dizionario per estrarre gli embedding, somme vettoriali e moltiplicazioni. La moltiplicazione è lo step finale che ci restituisce la cosine similarity.</p><p>Demo: si carica da sola entrando nella slide, D per toglierla/ricaricarla; anche dopo aver cliccato nella demo le frecce cambiano slide (serve un server locale, es. python3 -m http.server nella cartella del talk). Dal menu Model si può passare ai layer 12/24 o al modello RAG.</p></aside>
 </section>
 
@@ -384,23 +419,23 @@ table td{padding-right:16px}
   <div class="body" style="transform:scale(.94);transform-origin:center">
     <canvas id="cvNmos1" data-w="760" data-h="620" style="cursor:pointer"></canvas>
     <div style="position:relative">
-      <canvas id="cvNmos2" data-w="700" data-h="620"></canvas>
+      <canvas id="cvNmos2" data-w="760" data-h="620" style="margin-left:-60px"></canvas>
       <div class="btns frag" data-step="1" style="left:10px;top:-6px"><button id="bA">A = 0</button><button id="bB">B = 0</button><button id="bT">↻ auto</button></div>
-      <div class="frag a1" data-step="3" style="position:absolute;left:0;right:0;bottom:-44px;text-align:center;font-size:22px">AND + NOT ⇒ qualsiasi funzione logica</div>
+      <div class="frag a1" data-step="3" style="position:absolute;left:0;right:0;bottom:-44px;text-align:center;font-size:22px">AND + XOR ⇒ qualsiasi funzione logica <span class="mu" style="font-size:17px">(NOT A = A XOR 1)</span></div>
     </div>
   </div>
   <aside class="notes">Quando mettiamo assieme silicio drogato n e drogato p in questo modo otteniamo un interruttore controllato da una tensione: tensione sul gate → si forma un canale di elettroni tra source e drain.
 (click sulla sezione per forzare V_G)
 [step] Con due in serie facciamo una porta AND (premi A / B).
-[step] Rigirando i collegamenti facciamo una NOT.
-[step] Queste due sono sufficienti per costruire qualsiasi funzione logica.
+[step] Con due rami in parallelo facciamo una XOR: 1 solo se A e B sono diversi. Ogni ramo ha un NMOS (si chiude con 1) e un PMOS (il pallino: si chiude con 0). Il ramo sinistro conduce con A=1, B=0; il destro con A=0, B=1.
+[step] AND e XOR bastano per qualsiasi funzione logica: la NOT è una XOR con un 1 fisso. E sono proprio le due porte che servono per sommare: la XOR scrive la cifra, la AND fa il riporto.
 (Nota tecnica: in CMOS reale la porta "naturale" è la NAND, NMOS in serie + PMOS in parallelo, anch'essa universale.)</aside>
 </section>
 
-<section class="slide" data-id="bits" data-steps="3" data-scale="-7">
-  <header><span class="sc">bit</span><div style="display:grid"><h2 class="frag" data-only="0" style="grid-area:1/1">Contare in bit</h2><h2 class="frag" data-only="1" style="grid-area:1/1">Notazione esponenziale</h2><h2 class="frag" data-only="2" style="grid-area:1/1">Segno, esponente, mantissa</h2><h2 class="frag" data-only="3" style="grid-area:1/1">NVFP4 e GGUF: 4 bit e mezzo</h2></div></header>
+<section class="slide" data-id="bits" data-steps="4" data-scale="-7">
+  <header><span class="sc">bit</span><div style="display:grid"><h2 class="frag" data-only="0" style="grid-area:1/1">Contare in bit</h2><h2 class="frag" data-only="1" style="grid-area:1/1">Sommare in bit</h2><h2 class="frag" data-only="2" style="grid-area:1/1">Notazione esponenziale</h2><h2 class="frag" data-only="3" style="grid-area:1/1">Segno, esponente, mantissa</h2><h2 class="frag" data-only="4" style="grid-area:1/1">NVFP4 e GGUF: 4 bit e mezzo</h2></div></header>
   <div class="body"><canvas id="cvBits" data-w="1340" data-h="600"></canvas></div>
-  <aside class="notes"><p>Questo è uno zero, se aggiungo uno, diventa 1, se aggiungo 1 diventa 0 con riporto di 1 (10), ancora 1 (11), ancora 1, si fanno 2 riporti (100). E cosi si conta in binario. semplice no?</p><p>Questo sistema funziona bene se vogliamo salvarci i centesimi di un conto in banca, ma se dovessimo rappresentare delle misurazioni? Che magari non necessitano di precisione assoluta…</p><p>Usiamo lo stesso metodo per il raggio della terra e la larghezza dei transistor dei processori. Da 6400 km a 14 nanometri. Con il metodo esponenziale diventano 6.4 * 10^6 e 1.4 * 10^-8.</p><p>10 perche siamo in base 10, l’esponente è il numero che sposta la posizione della mantissa, che è il coefficiente 6.4 o 1.4 in questi casi. In base 2 è uguale. Abbiamo un nostro numero che spostiamo a destra/sinistra in base ad un esponente.</p><p>Impacchettiamo mantissa ed esponente assieme ad un bit per il segno e abbiamo modo di rappresentare numeri decimali. Da notare come l’ho spiegato, i decimali ci sono utili perche ci permettono in base alla dimensione della mantissa e dell’esponente di ottenere rispettivamente piu capacità di rappresentare dettagli o piu capacità di descrivere un range ampio.</p><p>Ci sono tantissimi formati, FP64, FP32 FP16, BF16, FP8, FP4, NVFP4 sono i piu noti. Perche non possiamo crearci il nostro? Possiamo, ma i processori sono pensati per questi, quindi conviene (quasi) sempre usare questi.</p><p>Nota speciale per NVFP4, è un formato per grandi quantità di dati, che rappresenta ogni singolo valore in circa 4.5 bit e ogni blocco ha un esponente extra che si aggiunge ai singoli esponenti. Quando dati vicini sono abbastanza simili tra di loro, questo aiuta a comprimere meglio le informazioni.</p><p>Fuori dalle GPU datacenter, chi gira modelli in locale (llama.cpp, LM Studio, Ollama) usa i formati GGUF. Stessa idea di NVFP4: pesi interi a 4 bit più una scala per blocco. Q4_0 e Q4_K costano 4.5 bit per peso. Gli IQ4 non usano livelli equidistanti: i 4 bit sono un indice in una tabella di 16 valori, più fitti vicino allo zero dove stanno quasi tutti i pesi. IQ4_XS scende a 4.25 bit con superblocchi da 256. Unsloth Dynamic (UD-Q4_K_XL) non è un formato nuovo: è una ricetta che sceglie quanti bit dare a ogni tensore in base a dati di calibrazione. I tensori sensibili restano a 6-8 bit, gli altri scendono a 4.</p></aside>
+  <aside class="notes"><p>Questo è uno zero, se aggiungo uno, diventa 1, se aggiungo 1 diventa 0 con riporto di 1 (10), ancora 1 (11), ancora 1, si fanno 2 riporti (100). E cosi si conta in binario. semplice no?</p><p>A destra la stessa cosa con una somma vera: 0110 + 0111, cioè 6 + 7. Si fa come alle elementari, da destra a sinistra: 1 + 1 = 10, scrivo 0 e riporto 1. Risultato 1101 = 13. La cifra è una XOR, il riporto una AND: le porte che abbiamo costruito con i transistor.</p><p>Questo sistema funziona bene se vogliamo salvarci i centesimi di un conto in banca, ma se dovessimo rappresentare delle misurazioni? Che magari non necessitano di precisione assoluta…</p><p>Usiamo lo stesso metodo per il raggio della terra e la larghezza dei transistor dei processori. Da 6400 km a 14 nanometri. Con il metodo esponenziale diventano 6.4 * 10^6 e 1.4 * 10^-8.</p><p>10 perche siamo in base 10, l’esponente è il numero che sposta la posizione della mantissa, che è il coefficiente 6.4 o 1.4 in questi casi. In base 2 è uguale. Abbiamo un nostro numero che spostiamo a destra/sinistra in base ad un esponente.</p><p>Impacchettiamo mantissa ed esponente assieme ad un bit per il segno e abbiamo modo di rappresentare numeri decimali. Da notare come l’ho spiegato, i decimali ci sono utili perche ci permettono in base alla dimensione della mantissa e dell’esponente di ottenere rispettivamente piu capacità di rappresentare dettagli o piu capacità di descrivere un range ampio.</p><p>Ci sono tantissimi formati, FP64, FP32 FP16, BF16, FP8, FP4, NVFP4 sono i piu noti. Perche non possiamo crearci il nostro? Possiamo, ma i processori sono pensati per questi, quindi conviene (quasi) sempre usare questi.</p><p>Nota speciale per NVFP4, è un formato per grandi quantità di dati, che rappresenta ogni singolo valore in circa 4.5 bit e ogni blocco ha un esponente extra che si aggiunge ai singoli esponenti. Quando dati vicini sono abbastanza simili tra di loro, questo aiuta a comprimere meglio le informazioni.</p><p>Fuori dalle GPU datacenter, chi gira modelli in locale (llama.cpp, LM Studio, Ollama) usa i formati GGUF. Stessa idea di NVFP4: pesi interi a 4 bit più una scala per blocco. Q4_0 e Q4_K costano 4.5 bit per peso. Gli IQ4 non usano livelli equidistanti: i 4 bit sono un indice in una tabella di 16 valori, più fitti vicino allo zero dove stanno quasi tutti i pesi. IQ4_XS scende a 4.25 bit con superblocchi da 256. Unsloth Dynamic (UD-Q4_K_XL) non è un formato nuovo: è una ricetta che sceglie quanti bit dare a ogni tensore in base a dati di calibrazione. I tensori sensibili restano a 6-8 bit, gli altri scendono a 4.</p></aside>
 </section>
 
 <section class="slide" data-id="prec" data-steps="2" data-scale="-3" data-nomm>
@@ -420,18 +455,15 @@ table td{padding-right:16px}
       <div class="spec">dalla scheda tecnica: “FP4 Tensor TFLOPS<br>with FP32 Accumulate”</div>
     </div>
   </figure>
-  <div class="prec-line frag" data-step="2">si moltiplica in <em>pochi bit</em>, si somma in <em>tanti</em>: il moltiplicatore cresce come N², il sommatore come N</div>
   <aside class="notes"><p>Questi formati non sono teoria, sono quelli che girano davvero nel silicio. La Tesla HW3, del 2019: ogni NPU è una griglia di 96 per 96 moltiplicatori che lavorano in INT8, interi a 8 bit, e accumulano il risultato in un intero a 32 bit. 144 TOPS in meno di 100 watt.</p><p>[step] Il tensor core di Blackwell fa la stessa cosa con i float: moltiplica in FP4 e accumula in FP32, oppure moltiplica in FP8 e accumula in FP16.</p><p>[step] Il trucco è sempre lo stesso: la moltiplicazione costa N² in area di silicio, la somma costa N. Quindi si moltiplica con meno bit possibili e si somma con più bit, così gli errori non si accumulano.</p></aside>
 </section>
 
-<section class="slide" data-id="mem"  data-mm data-scale="-3" data-steps="5">
+<section class="slide" data-id="mem"  data-mm data-scale="-3" data-steps="1">
   <header><span class="sc">10⁻³ m</span><h2 style="font-size:32px">Problema: i calcoli di matmul scalano con N³ e accedere alla memoria per ogni valore sarebbe assurdo. Per questo ci servono livelli di cache</h2></header>
   <div class="body" style="transform:scale(.94);transform-origin:center"><canvas id="cvMem" data-w="1480" data-h="660"></canvas></div>
   <aside class="notes">Abbiamo un enorme problema di banda della RAM, quindi ci serve riutilizzare il più possibile. Ma non possiamo trasferire direttamente 200MB dalla DRAM al silicio della GPU e aspettarci che funzioni: non c'è lo spazio fisico e la latenza della RAM renderebbe caotico l'invio dei dati a tutti i registri.
-[step] La soluzione è una struttura a tier. Prima però i dati devono entrare nel chip: fuori, sul PCB, viaggiano su poche linee velocissime in PAM3; il PHY sul bordo del die li deserializza su tante linee lente. Poi cache L2…  [step] L1 / shared…  [step] registri.
-[step] E utilizziamo varie tecniche di latency hiding (es. double buffering) per massimizzare il throughput dei tensor core in tutte le situazioni.
-(latenze indicative)
-[step] Lente sul PHY: SER e DES. Avanti = zoom dentro la lente, sulle linee fisiche.</aside>
+[step] La soluzione è una struttura a tier. Prima però i dati devono entrare nel chip: fuori, sul PCB, viaggiano su poche linee velocissime in PAM3; il PHY sul bordo del die li deserializza su tante linee lente. Poi cache L2. Lente sul PHY: SER e DES. Avanti = zoom dentro la lente, sulle linee fisiche.
+(latenze indicative)</aside>
 </section>
 
 <section class="slide" data-id="lines" data-scale="-2" data-steps="3">
@@ -440,7 +472,7 @@ table td{padding-right:16px}
   <aside class="notes"><p>Dentro il chip il segnale è un semplice 0/1 a 2.4 GHz: per arrivare a 1.8 TB/s servono circa 6000 linee. Su pochi millimetri di silicio l'occhio è pulitissimo.</p><p>[step] Fuori dal chip non possiamo permetterci migliaia di piste sul PCB. Il segnale parte dalla RAM a 1.75 GHz (8200 linee), viene serializzato a 7 GHz: 4 volte più veloce, 2100 linee.</p><p>[step] Con DDR usiamo sia il fronte di salita che quello di discesa del clock: il doppio dei bit, 1050 linee.</p><p>[step] Con PAM3 usiamo 3 livelli di tensione per simbolo invece di 2: circa 1.5 volte l'informazione, ~700 linee. Bastano ~700 linee; una 5090 reale ne ha 704. Ma guardate gli occhi a destra: dentro il chip è spalancato, fuori, dopo pochi cm di PCB e con 3 livelli, è piccolissimo. Il PHY deve leggere, deserializzare e ridistribuire tutto sulle 6000 linee interne.</p></aside>
 </section>
 
-<section class="slide" data-id="pam" data-scale="-2" data-steps="1">
+<section class="slide" data-id="pam" data-scale="-2" data-steps="1" data-off>
   <header><span class="sc">10⁻² m</span><h2>Non bit: simboli</h2></header>
   <div class="body"><canvas id="cvPam" data-w="1340" data-h="600"></canvas></div>
   <aside class="notes"><p>Sono le interfacce fisiche che permettono ad un processore di interfacciarsi con un chip di RAM, quelli moderni sono in grado di trasferire un simbolo nel tempo in cui la luce impega a percorrere 1cm. Non ho detto un bit ma un simbolo, perche con le GDDR7 non strasferiamo semplicemente +1V o 0V, 3 diversi livelli di tensione, per farci stare il 50% di info in piu. Non è una tecnica nuova, GDDR6x usava 4 livelli, la 4g ne usa fino a 64? e starlink e 5g ne usano fino a 256 contando anche la modulazione di fase (?)</p><p>Sono tutti modi diversi di trasferire dati, nel modo piu veloce possibile data una certa integrità di segnale.</p></aside>
@@ -457,33 +489,29 @@ table td{padding-right:16px}
   <aside class="notes"><p>nvidia-magic-1 · decode, Memory → SMs. Parte da sola alla fine dello zoom. Spazio = pausa, ← → = scorre la timeline (se hai cliccato dentro la demo). PagGiù / ↓ = slide successiva anche con il focus nella demo.</p><p>Una sola riga di input contro tutta la matrice dei pesi: ogni peso letto dalla DRAM viene usato una volta sola. ~0.5 FLOP/byte: memory bound.</p></aside>
 </section>
 
+<section class="slide" data-id="memdec" data-mm data-scale="-3" data-steps="1">
+  <header><span class="sc">10⁻³ m</span><h2 style="font-size:32px">Problema: i calcoli di matmul scalano con N³ e accedere alla memoria per ogni valore sarebbe assurdo. Per questo ci servono livelli di cache</h2></header>
+  <div class="body" style="transform:scale(.94);transform-origin:center"><canvas id="cvMemDec" data-w="1480" data-h="660"></canvas></div>
+  <aside class="notes"><p>Usciamo dalla demo del decode: siamo di nuovo sulla gerarchia di memoria, con la lente su DRAM e L2.</p><p>[step] La lente sparisce, poi costruiamo i livelli successivi: L1 / shared e registri, sempre più vicini e più veloci. Più vicino, più veloce, più piccolo.</p></aside>
+</section>
+
 
 <section class="slide" data-id="roof" data-scale="-3" data-steps="3" data-mm>
   <header><span class="sc">FLOP/B</span><h2>Intensità aritmetica</h2></header>
   <div class="body">
     <canvas id="cvRoof" data-w="880" data-h="620" class="rise"></canvas>
-    <div class="side">
-      <div class="card rise">intensità aritmetica<div class="formula amber" style="margin-top:4px">= FLOP / byte letti</div></div>
-      <div class="card frag" data-step="1">prodotto scalare e GEMV (LLM a batch 1): <b class="red">memory bound</b></div>
-      <div class="card frag" data-step="3">GEMM grande: <b class="clay">compute bound</b><div class="mu small" style="margin-top:4px">dalla DRAM servono ~200 FLOP per byte: il riuso 100+ di prima</div></div>
+    <div class="side roof-side">
+      <div class="card rise"><div class="tag">matmul N×N · FP16 · FLOP/byte (DRAM → chip)</div>
+        <div class="mm-ex">
+          <span class="mm-ic"><i style="width:8px;height:8px"></i></span><span class="mono">16 × 16</span><b class="red">~5</b>
+          <span class="mm-ic"><i style="width:20px;height:20px"></i></span><span class="mono">256 × 256</span><b class="amber">~85</b>
+          <span class="mm-ic"><i style="width:44px;height:44px"></i></span><span class="mono">4096 × 4096</span><b class="clay">~1365</b>
+        </div></div>
     </div>
   </div>
   <aside class="notes"><p>In particolare e interessante capire come diverse forme di matrici impattano il modo di mapparsi all hardware delle gpu. Quindi suddividiamo i livelli di memoria in 2, da HBM a Streaming ultiprocoessor e da shared memory ai tensor cores. vediamo 2 casi, con entrambe le matrici grandi oppure una piccola e una grande. Leffetto che ha questo cambiamento e di modificare lintensita aritmetica delle operaizoni, cambiando il livello di utilizzo</p><p>Quando una delle due matrici e piccola, l intensita aritmetica totale e tale che risulta come fattore limitante lo spostamento dei dati, non il calcolo, quindi abbiamo un leggero vantaggio a distribuire i pesi, a riusare quello che possiamo, ma i calcoli sono talmente pochi che anche coprendo pochi SMs si puo ottenere un buon risultato</p><p>Con due matrici grandi, lintensita aritmetica e elevata, e per mantenere buone performance, dobbiamo distribuire le informazoni in modo gerarchico tra i livelli di cache in modo che si riescano a distribuire i calcoli e tenere gli SM sempre alimentati</p></aside>
 </section>
 
-<section class="slide" data-id="reuse" data-steps="2" data-mm data-scale="-3">
-  <header><span class="sc">riuso</span><h2>Ogni numero letto, usato più volte</h2></header>
-  <div class="body">
-    <canvas id="cvReuse" data-w="860" data-h="620" class="rise"></canvas>
-    <div class="side">
-      <div class="card rise">A 2×3 · B 3×2 → <b class="clay">12 numeri</b> letti dalla memoria, <b class="clay">24 utilizzi</b><div class="mu small" style="margin-top:4px">ogni valore entra in 2 moltiplicazioni</div></div>
-      <div class="card frag" data-step="1">A <span class="mono">n×k</span> · B <span class="mono">k×m</span>: ogni peso di B viene riusato <b class="amber">n volte</b>, una per ogni riga di A</div>
-      <div class="card frag" data-step="2"><b class="red">decode</b>: n = 1 → ogni peso usato <b class="red">una volta sola</b><div class="mu small" style="margin-top:4px">memory bound</div></div>
-      <div class="card frag" data-step="2"><b class="clay">prefill</b>: n = migliaia di token → ogni peso riusato <b class="clay">migliaia di volte</b><div class="mu small" style="margin-top:4px">compute bound</div></div>
-    </div>
-  </div>
-  <aside class="notes"><p>Matrice 2×3 per 3×2. Guardate i contatori: ogni numero viene letto una volta dalla memoria ma entra in due moltiplicazioni. La riga di A serve a entrambe le colonne di B, la colonna di B serve a entrambe le righe di A.</p><p>[step] In generale: se A ha n righe, ogni elemento di B viene riusato n volte.</p><p>[step] Nel decode n = 1: ogni peso viene letto per una sola moltiplicazione, e il collo di bottiglia è la memoria. Nel prefill n sono migliaia di token, e lo stesso peso, letto una volta, alimenta migliaia di moltiplicazioni. Vediamolo.</p></aside>
-</section>
 
 <section class="slide full" data-id="pre" data-noruler data-nomm>
   <div class="demo"><div class="ph" style="position:absolute;inset:0;align-items:center;justify-content:center"><div class="lab" style="text-align:center">caricamento demo… (serve la build: npm run build:deck in nvidia-magic-1)<b>prefill · DRAM → SM</b></div></div><iframe data-auto data-play data-src="nvidia-magic-1/dist/HBMtoSM/index.html?t=0" title="Prefill: dalla DRAM agli SM" style="display:none"></iframe></div>
@@ -494,10 +522,10 @@ table td{padding-right:16px}
   <div class="demo"><div class="ph" style="position:absolute;inset:0;align-items:center;justify-content:center"><div class="lab" style="text-align:center">caricamento demo… (serve la build: npm run build:deck in nvidia-magic-1)<b>prefill vs decode</b></div></div><iframe data-auto data-play data-src="nvidia-magic-1/dist/HBMtoSM-compare/index.html?t=0" title="Prefill contro decode" style="display:none"></iframe></div>
   <aside class="notes"><p>nvidia-magic-1 · prefill vs decode sullo stesso clock: il decode finisce prima, ma le sue unità di calcolo lavorano pochissimo.</p></aside>
 </section>
-<section class="slide" data-id="mem3" data-mm data-scale="-3" data-steps="1">
+<section class="slide" data-id="mem3" data-mm data-scale="-3" data-steps="2">
   <header><span class="sc">10⁻³ m</span><h2 style="font-size:32px">Problema: i calcoli di matmul scalano con N³ e accedere alla memoria per ogni valore sarebbe assurdo. Per questo ci servono livelli di cache</h2></header>
   <div class="body" style="transform:scale(.94);transform-origin:center"><canvas id="cvMem3" data-w="1480" data-h="660"></canvas></div>
-  <aside class="notes"><p>Usciamo dalla demo: siamo di nuovo sulla gerarchia di memoria, con la lente su DRAM e L2. Quella parte l'abbiamo vista.</p><p>[step] La lente si sposta: da dopo la L2 fino ai tensor core. L1 / shared, registri, tensor core, tutto dentro un singolo SM. Avanti = zoom dentro: il prefill visto da dentro un SM.</p></aside>
+  <aside class="notes"><p>Usciamo dalla demo: siamo di nuovo sulla gerarchia di memoria, con la lente su DRAM e L2. Quella parte l'abbiamo vista.</p><p>[step] La lente sparisce, poi costruiamo i livelli successivi: L1 / shared e registri, sempre più vicini e più veloci.</p><p>[step] E utilizziamo varie tecniche di latency hiding (es. double buffering) per massimizzare il throughput dei tensor core. La lente si sposta a destra: da dopo la L2 fino ai tensor core, tutto dentro un singolo SM. Avanti = zoom dentro: il prefill visto da dentro un SM.</p></aside>
 </section>
 
 <section class="slide full" data-id="smr" data-noruler data-nomm>
@@ -505,8 +533,11 @@ table td{padding-right:16px}
   <aside class="notes"><p>nvidia-magic-1 · prefill, SM → risultati. Parte da sola alla fine dello zoom. Dentro un SM dodici warp si alternano: mentre uno aspetta la shared memory, un altro tiene occupato il tensor core.</p></aside>
 </section>
 <section class="slide" data-id="thesis" data-scale="-2" data-nomm>
-  <div class="body" style="justify-content:flex-start;padding-left:200px">
-    <div class="statement rise"><span class="low" style="margin:0 0 14px">alla fine dell'hardware:</span>Il compute è <em>economico</em>.<br>La banda è <em>costosa</em>.<span class="low">nella RAM, nella scheda, nel PHY.</span></div>
+  <div class="body">
+   <div class="thesis-wrap">
+    <figure class="npu rise" style="--i:1"><div class="frame"><img decoding="async" src="precisioni/web/tesla-npu.webp" alt="Die shot di una NPU del chip Tesla FSD (HW3)"></div><figcaption>Tesla HW3 · una NPU</figcaption></figure>
+    <div class="statement rise" style="--i:2"><div class="eyebrow">alla fine dell'hardware</div><span class="ln">Il compute è <em>economico</em>.</span><span class="ln">La banda è <em>costosa</em>.</span><span class="low">nella RAM, nella scheda, nel PHY.</span></div>
+   </div>
   </div>
   <aside class="notes"><p>Detto questo abbiamo visto le origini di costo della velocità di inference negli acceleratori moderni.</p><p>Il compute è relativamente economico soprattutto a bassa precisione, mentre il bandwidth è estremamente costoso sia nella ram, che nella complessità della board, che nella complessità del PHY nel silicio che fa signal processing e deserializzazione.</p></aside>
 </section>
@@ -514,211 +545,128 @@ table td{padding-right:16px}
 <section class="slide divider" data-id="d4" data-scale="0">
   <div class="num rise">PLATE 04</div>
   <h1 class="rise">The software that turns MatMuls into intelligence</h1>
-  <div class="sub rise">nn.Linear, transformer, e come si mappa sul silicio</div>
+  <div class="sub rise">dal perceptron al transformer</div>
   <div class="rule"></div>
-  <aside class="notes"></aside>
+  <aside class="notes"><p>Abbiamo visto il silicio che fa le matmul. Adesso vediamo come, con le stesse matmul, si costruisce qualcosa che sembra intelligente.</p></aside>
 </section>
 
-<section class="slide" data-id="lin" data-steps="2" data-mm data-scale="0">
-  <header><span class="sc">nn.Linear</span><h2>Una matmul più un bias</h2></header>
-  <div class="body" style="align-items:flex-start;padding-top:10px">
-<pre class="code rise" style="width:760px"><span class="k">import</span> torch, torch.nn <span class="k">as</span> nn
-
-<span class="frag" data-step="0">layer = nn.<span class="f">Linear</span>(<span class="n">784</span>, <span class="n">10</span>)   <span class="c"># y = x @ W.T + b</span></span>
-<span class="c"># ...</span>
-<span class="frag" data-step="1">pred = layer(x)                 <span class="c"># forward pass</span>
-loss = loss_fn(pred, y)
-loss.<span class="f">backward</span>()                 <span class="c"># backward pass</span>
-opt.<span class="f">step</span>()                       <span class="c"># aggiorna i pesi</span></span></pre>
-    <div class="side" style="width:520px">
-      <canvas id="cvLoss" data-w="520" data-h="280" class="rise"></canvas>
-      <div class="card frag" data-step="1"><b>inference</b> = solo forward<br><b>training</b> = forward + backward, ripetuti</div>
-      <div class="frag clay" data-step="2" style="font-size:24px">nn.Linear astrae tutto: è il mattoncino delle reti neurali.</div>
-    </div>
+<!-- ============ PERCEPTRON: intelligence in one matmul ============ -->
+<section class="slide" data-id="perc" data-steps="2" data-mm data-noruler>
+  <header><span class="sc">perceptron</span><h2>L'intelligenza in una matmul</h2></header>
+  <div class="body" style="flex-direction:column;gap:16px">
+    <canvas id="cvPerc" data-w="1400" data-h="470"></canvas>
+    <pre class="code frag" data-step="2" style="font-size:19px;padding:12px 22px">pred = torch.<span class="f">sigmoid</span>(images <span class="k">@</span> w + b)   <span class="c"># (N, 784) @ (784,) → N probabilità che sia un «1»</span></pre>
   </div>
-  <aside class="notes"><p>Qualsiasi rete neurale usa layer lineari. Composti da una semplice matmul + bias.</p><p>Questa e una classe di pytorch, e alla base di tutte le reti neurali, vediamo in breve perche, alleniamo una piccola rete neurale.</p><p>Nella prima parte ci sono inizializzazioni poi facciamo una forward pass, quindi applichiamo all input i pesi del modello per ottenere un output, e poi facciamo una backward pass, quindi prendiamo le derivate di tutti i pesi e le usiamo per aggiornare i pesi stessi.</p><p>Solo forward pass e detta inference, quando chiediamo qualcosa ad un modello facciamo inference, il training e una serie di fwd bwd pass. e una backward pass in genere costa molto piu di una fwd, perche durante lallenamento usiamo una precisione maggiore.</p><p>Fin qui molto semplice concettualmente. Cio che fa nn.Linear() e astrarre tutto, e il blocco di base per creare reti neurali.</p></aside>
+  <aside class="notes"><p>Torniamo a una matmul sola. Questo è il perceptron dell'anno scorso: un classificatore «0» contro «1» su MNIST. L'immagine è 28 × 28, quindi 784 numeri, e il modello ha 784 pesi, uno per pixel.</p><p>Disegnati come immagine, i pesi dopo il training sono un «1» arancione (positivo) al centro e uno «0» blu (negativo) intorno. Nessuno gliel'ha detto: l'ottimizzatore ha trovato da solo lo stampo.</p><p>La scansione: moltiplichiamo pixel per pixel e sommiamo. È un prodotto scalare, cioè la similarità di prima. L'«1» cade sui pesi arancioni: somma positiva, la sigmoide va verso 1.</p><p>[step] Lo «0» cade sull'anello blu: somma molto negativa, il modello dice «0».</p><p>[step] Con tante immagini insieme ogni riga di X fa il suo prodotto scalare con w, tutte nello stesso momento: è una matmul, images @ w. È letteralmente la riga del notebook dell'anno scorso. Le prime due righe sono le immagini originali, le altre sono le stesse ruotate e spostate.</p><p>(Pixel e pesi sono ricostruiti dagli screenshot dell'anno scorso: la forma dei pesi è quella vera, la scala e il bias sono ricalibrati.)</p></aside>
 </section>
 
-<section class="slide" data-id="arch" data-steps="2" data-mm data-scale="0">
-  <header><span class="sc">nn.Linear</span><h2>Le stesse matmul, collegate in modi diversi</h2></header>
-  <div class="body"><canvas id="cvArch" data-w="1340" data-h="560"></canvas></div>
-  <aside class="notes"><p>Piu layer in serie… sono un MLP, LINEAR che aggiornano uno stato interno, hai una RNN, due layer in parallelo e prodotto scalare tra loro, si ottiene una matrice di similarita, un altro paio di operazioni e hai il meccanismo dell’Attenzione</p></aside>
-</section>
-
-<section class="slide" data-id="recipe" data-steps="3" data-scale="0">
-  <header><span class="sc">opt</span><h2>Non costruiamo cosa imparare. Lasciamo che l'ottimizzatore lo trovi.</h2></header>
-  <div class="body" style="gap:30px">
-    <div class="card frag" data-step="1" style="width:400px;height:300px;display:flex;flex-direction:column;gap:14px"><div class="tag">1</div><div class="serif" style="font-size:36px">Espressività</div><div class="mu">per capire il problema</div></div>
-    <div class="card frag" data-step="2" style="width:400px;height:300px;display:flex;flex-direction:column;gap:14px"><div class="tag">2</div><div class="serif" style="font-size:36px">Scalabilità</div><div class="mu">in contesto e in dimensioni</div></div>
-    <div class="card frag" data-step="3" style="width:400px;height:300px;display:flex;flex-direction:column;gap:14px;border-color:var(--clay)"><div class="tag">3</div><div class="serif clay" style="font-size:36px">Si mappa sull'hardware</div><div class="mu">quello che abbiamo appena visto</div></div>
+<!-- ============ MLP: matmuls in series ============ -->
+<section class="slide" data-id="mlp" data-steps="1" data-mm data-noruler>
+  <header><span class="sc">nn.Linear × 2</span><h2>Matmul in serie: l'MLP</h2></header>
+  <div class="body" style="flex-direction:column;gap:12px">
+    <canvas id="cvMLP" data-w="1400" data-h="540"></canvas>
+    <pre class="code frag" data-step="1" style="font-size:18px;padding:11px 22px">mlp = nn.<span class="f">Sequential</span>(nn.<span class="f">Linear</span>(<span class="n">784</span>, <span class="n">5</span>), nn.<span class="f">Sigmoid</span>(), nn.<span class="f">Linear</span>(<span class="n">5</span>, <span class="n">2</span>))   <span class="c"># due matmul in serie</span></pre>
   </div>
-  <aside class="notes"><p>Prendiamoci un secondo per contemplare quanto sia magico un ottimizzatore, che senza una struttura esplicita si inventa una combianzione di numeri che fanno risulttare un errore basso.</p><p>In particolare lo stato di una RNN intuitivamente puo sembrare difficile da ispezionare e interpretare, ma facendo vari test si possono trovare neuroni che rispondono specificatamente a certi input. Quindi per tutte le architetture mostrate vale la seguente logica… noi non costuiamo un architettura con lintento di far imparare una determinata cosa, ma noi costuiamo qualcosa di abbastanza generico e abbastanza espressivo da permettere all ottimizzatore di imparare cio che serve. Un modello perfetto deve avere</p><p>Espressività, per capire il tuo problema, scalabilita in modo da avere contesto E dimenisioni, e deve mapparsi bene all hardware che abbiamo</p></aside>
+  <aside class="notes"><p>Un neurone solo impara un solo stampo. Mettiamo due layer in serie: 784 → 5 → 2.</p><p>Ogni neurone nascosto ha i suoi 784 pesi, cioè il suo stampo: sono le 5 rappresentazioni intermedie della rete a 2 layer dell'anno scorso. Ognuno risponde a una cosa diversa: l'anello, il tratto verticale, il tratto obliquo.</p><p>Il secondo layer non guarda più i pixel: guarda le 5 risposte e le combina nelle due uscite, «0» e «1». Arancione = peso positivo, blu = negativo. L'input alterna da solo tra «1» e «0».</p><p>[step] In codice sono due nn.Linear, due matmul in serie con una non linearità in mezzo. Più layer, più stampi, combinati tra loro.</p><p>(Pesi del primo layer dagli screenshot; quelli del secondo layer sono ricostruiti per separare i due input mostrati.)</p></aside>
 </section>
 
-<section class="slide" data-id="tf" data-steps="1" data-mm data-scale="0">
-  <header><span class="sc">transformer</span><h2>Attenzione e MLP, ripetuti N volte</h2></header>
-  <div class="body" style="gap:70px">
-    <div class="rise" style="display:flex;flex-direction:column;gap:10px;width:440px">
-      <div class="blk">Embedding <span class="mu small">testo → numeri</span></div>
-      <div style="border:2px dashed var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:9px;position:relative" class="frag on" data-step="0" id="tfl">
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><div class="blk mm">x·Wq</div><div class="blk mm">x·Wk</div><div class="blk mm">x·Wv</div></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div class="blk mm">Q·Kᵀ</div><div class="blk">softmax</div><div class="blk mm">·V</div></div>
-        <div class="blk mm">·Wo</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div class="blk mm">up</div><div class="blk">attivazione</div><div class="blk mm">down</div></div>
-        <div style="position:absolute;right:-64px;top:50%;font:700 30px var(--mono);color:var(--mu)">×N</div>
-      </div>
-      <div class="blk">Unembedding <span class="mu small">numeri → testo</span></div>
-    </div>
-    <div class="side">
-      <div class="rise">Due matrici ai bordi per passare dal mondo del testo a quello dei numeri. In mezzo, blocchi identici.</div>
-      <div class="frag clay" data-step="1" style="font-size:26px">Ogni blocco arancione è una matmul.</div>
-    </div>
-  </div>
-  <aside class="notes"><p>Larchitettura che rispetta molto bene tutti questi requisiti e il trasnformer. Composto da un mlp seguito da un attenzione per N volte. All inizio e alla fine del transofmer ci sono due matrici che ci aiutano a spostarci dal mondo del testo al mondo dei numeri che usano i modelli ai internamente.</p></aside>
+<!-- ============ COMMUNICATION: variable-size inputs ============ -->
+<section class="slide full" data-id="comm" data-noruler data-nomm data-steps="10">
+  <!-- stops: python3 video-stops.py "Handling variable size inputs.mp4" --px 50 --min 0.15 (its camera eases to a near stop instead of stopping) -->
+  <video class="vid" data-src="Handling%20variable%20size%20inputs.mp4" data-stops="1.35>1.55,5.92>6.98,8.65>10.25,13.62>14.45,22.28>22.45,28.88>28.98,32.02>32.35,37.32>38.02,38.58>39.82,40.35>41.42" muted playsinline preload="auto"></video>
+  <aside class="notes"><p>Problema: un MLP accetta un numero fisso di valori, e i suoi pesi non cambiano dopo il training. Una frase ha un numero variabile di parole.</p><p>Idea: lo stesso MLP su ogni token, con gli stessi pesi, e ognuno prevede la parola successiva. Ma così ogni token è isolato: non sa niente degli altri. Serve un layer di comunicazione.</p><p>Requisito: ogni token deve vedere i token passati, e non quelli futuri. Una RNN passa uno stato da un token al successivo, ma in serie, e non si parallelizza. Serve qualcosa che faccia comunicare tutti i token insieme: l'attenzione.</p><p>(Il video parte da solo e si ferma a ogni pausa dell'animazione; → riparte. P o click = pausa/riprendi.)</p></aside>
 </section>
 
-<section class="slide" data-id="train" data-steps="3" data-scale="0">
-  <header><span class="sc">training</span><h2>Come si allena un LLM</h2></header>
-  <div class="body" style="align-items:stretch;gap:24px;padding:10px 0">
-    <div class="frag" data-step="1" style="flex:1;display:flex;flex-direction:column;gap:12px">
-      <div class="serif" style="font-size:32px">Pretraining</div>
-      <div class="card"><div class="tag">dati</div>internet grezzo: migliaia di miliardi di parole, bassa qualità, tanta quantità</div>
-      <div class="card"><div class="tag">algoritmo</div>prevedere il token successivo</div>
-      <div class="card" style="border-color:var(--clay)"><div class="tag">risultato</div><b class="clay">base model</b>: completa documenti</div>
-      <div class="mu small">migliaia di GPU, mesi</div>
-    </div>
-    <div class="frag" data-step="2" style="flex:1;display:flex;flex-direction:column;gap:12px">
-      <div class="serif" style="font-size:32px">Supervised finetuning</div>
-      <div class="card"><div class="tag">dati</div>decine di migliaia di conversazioni scritte da persone, alta qualità</div>
-      <div class="card"><div class="tag">algoritmo</div>prevedere il token successivo</div>
-      <div class="card" style="border-color:var(--clay)"><div class="tag">risultato</div><b class="clay">assistente</b></div>
-      <div class="mu small">poche GPU, giorni</div>
-    </div>
-    <div class="frag" data-step="3" style="flex:1;display:flex;flex-direction:column;gap:12px">
-      <div class="serif" style="font-size:32px">Reinforcement learning</div>
-      <div class="card"><div class="tag">dati</div>prompt, e un punteggio per ogni risposta</div>
-      <div class="card"><div class="tag">algoritmo</div>generare token che massimizzano il punteggio</div>
-      <div class="card" style="border-color:var(--clay)"><div class="tag">risultato</div><b class="clay">modello che ragiona</b></div>
-      <div class="mu small">problemi verificabili: matematica, codice</div>
-    </div>
-  </div>
-  <div class="tag rise" style="text-align:right">schema adattato da A. Karpathy, State of GPT (2023)</div>
-  <aside class="notes"><p>Prima un attimo di nomi. LLM vuol dire Large Language Model, modello di linguaggio. GPT è il nome della famiglia di OpenAI e sta per Generative Pre-trained Transformer. Il nome dice già tutto: genera testo, è stato pre-allenato, ed è un transformer.</p><p>Il pretraining è la parte enorme. Si prende testo da internet, migliaia di miliardi di parole, di qualità bassa ma in quantità enorme. Si allena il modello a fare una sola cosa: prevedere il token successivo. Servono migliaia di GPU per mesi.</p><p>Quello che esce è un base model. Non è un assistente, è un completatore di documenti: se gli scrivete una domanda, magari vi risponde con altre dieci domande, perché su internet le domande stanno spesso in lista.</p><p>Poi il supervised finetuning. Stesso algoritmo, prevedere il token successivo, ma su dati diversi: decine di migliaia di conversazioni scritte da persone, con la risposta ideale. Poche ma di alta qualità. Bastano pochi giorni su poche GPU, e il completatore di documenti diventa un assistente.</p><p>Infine il reinforcement learning. Qui non gli diamo più la risposta giusta: gli diamo un prompt, il modello genera, e un punteggio gli dice quanto è andata bene. Il modello impara a generare i token che massimizzano quel punteggio. Su problemi verificabili, come matematica e codice, il punteggio è semplicemente se la risposta è giusta: è da qui che vengono i modelli che ragionano.</p><p>Per il silicio, in tutte e tre le fasi il lavoro è lo stesso: forward pass, backward pass, matmul. Cambiano i dati, non le operazioni.</p></aside>
+<!-- ============ ATTENTION: prefill ============ -->
+<section class="slide full" data-id="prefill" data-noruler data-nomm data-steps="3">
+  <video class="vid" data-src="Forme%20di%20attenzione.mp4" data-stops="3.78>4.08,4.78>6.22,8.25>8.85" data-end="12.92" muted playsinline preload="auto"></video>
+  <aside class="notes"><p>Prefill: tutti gli S token del prompt insieme. Tre matmul (S, d) × (d, d) danno Q, K e V.</p><p>Q · Kᵀ è una matrice S × S: quanto ogni token è rilevante per ogni altro. Sono di nuovo prodotti scalari, cioè similarità. Softmax per riga, con la maschera causale: niente futuro.</p><p>Poi ogni riga pesa i V e li somma: ogni token riceve un aggiornamento dagli altri, che si somma al suo vettore (la connessione residua). K e V finiscono nella KV cache, ci servirà nel decode.</p><p>(Il video si ferma da solo a ogni pausa dell'animazione, e alla fine sul diagramma completo; → riparte. P o click = pausa/riprendi.)</p></aside>
 </section>
 
-<section class="slide" data-id="next" data-steps="1" data-scale="0">
-  <header><span class="sc">f(x)</span><h2>Una funzione che sposta la sequenza di un passo</h2></header>
-  <div class="body"><canvas id="cvNext" data-w="1340" data-h="520"></canvas></div>
-  <aside class="notes"><p>Funzione f Che trasforma una serie in successivo di ogni elemento.</p><p>Ovviamente i tokenfuturi devono essere nascosti</p></aside>
+<!-- ============ RECAP: three pieces, one transformer ============ -->
+<section class="slide" data-id="recap" data-steps="2" data-noruler>
+  <header><span class="sc">recap</span><h2>Tre pezzi, un transformer</h2></header>
+  <div class="win rise" data-goto="emb" style="left:110px;top:180px"><div class="wb"><i></i><i></i><i></i>embedding<span></span></div>
+    <div class="wc"><div class="hm">
+      <figure><img decoding="async" src="embedding/heat-king.png" alt="Heatmap del vettore king"><figcaption>king</figcaption></figure>
+      <figure><img decoding="async" src="embedding/heat-queen.png" alt="Heatmap del vettore queen"><figcaption>queen</figcaption></figure>
+      <figure><img decoding="async" src="embedding/heat-man-woman.png" alt="Heatmap del vettore man − woman"><figcaption>man − woman</figcaption></figure>
+      <figure><img decoding="async" src="embedding/heat-king-minus-man-plus-woman.png" alt="Heatmap del vettore king − man + woman"><figcaption>king − man + woman</figcaption></figure>
+    </div></div></div>
+  <div class="win rise" data-goto="prefill" style="left:110px;top:410px"><div class="wb"><i></i><i></i><i></i>attenzione · prefill<span></span></div>
+    <div class="wc"><img decoding="async" src="transformer/prefill-still.jpg" alt="Diagramma dell'attenzione in prefill: Q, K, V, matrice di rilevanza, softmax, somma pesata dei V e connessione residua"></div></div>
+  <div class="win rise" data-goto="mlp" style="left:110px;top:640px"><div class="wb"><i></i><i></i><i></i>mlp<span></span></div>
+    <div class="wc"><canvas id="cvRecMLP" data-w="320" data-h="180"></canvas></div></div>
+  <svg class="rc-svg" viewBox="0 0 1600 900" aria-hidden="true">
+    <defs>
+      <marker id="rcA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff7a45"/></marker>
+      <marker id="rcB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a6d0ff"/></marker>
+    </defs>
+    <!-- step 1: the stack, fed by the three windows -->
+    <g class="frag" data-step="1">
+      <path class="draw" pathLength="1" d="M434 294C690 294 690 230 932 230" fill="none" stroke="#ff7a45" stroke-width="2" marker-end="url(#rcA)"/>
+      <path class="draw" pathLength="1" d="M434 524C690 524 690 395 932 395" fill="none" stroke="#ff7a45" stroke-width="2" marker-end="url(#rcA)" style="transition-delay:.15s"/>
+      <path class="draw" pathLength="1" d="M434 754C690 754 690 585 932 585" fill="none" stroke="#ff7a45" stroke-width="2" marker-end="url(#rcA)" style="transition-delay:.3s"/>
+      <path class="draw" pathLength="1" d="M1090 262V356M1090 432V546M1090 622V744" fill="none" stroke="#a6d0ff" stroke-width="2.5" style="transition-delay:.2s"/>
+      <rect x="940" y="200" width="300" height="60" fill="#0f1f38" stroke="#bedcff" stroke-width="1.5"/>
+      <text x="1090" y="229" text-anchor="middle" fill="#eef4ff" font-size="22" font-weight="900" letter-spacing=".04em">EMBEDDINGS</text>
+      <text x="1090" y="250" text-anchor="middle" fill="#8aa3c4" font-size="14" font-family="IBM Plex Mono,monospace">testo → vettori</text>
+      <rect x="940" y="360" width="300" height="70" fill="rgba(255,122,69,.14)" stroke="#ff7a45" stroke-width="2"/>
+      <text x="1090" y="393" text-anchor="middle" fill="#ff7a45" font-size="24" font-weight="900" letter-spacing=".04em">ATTENTION</text>
+      <text x="1090" y="416" text-anchor="middle" fill="#8aa3c4" font-size="14" font-family="IBM Plex Mono,monospace">i token comunicano</text>
+      <rect x="940" y="550" width="300" height="70" fill="rgba(255,122,69,.14)" stroke="#ff7a45" stroke-width="2"/>
+      <text x="1090" y="583" text-anchor="middle" fill="#ff7a45" font-size="24" font-weight="900" letter-spacing=".04em">MLP</text>
+      <text x="1090" y="606" text-anchor="middle" fill="#8aa3c4" font-size="14" font-family="IBM Plex Mono,monospace">ogni token calcola</text>
+    </g>
+    <!-- step 2: residual stream, the repeated block, the way out -->
+    <g class="frag" data-step="2">
+      <rect x="900" y="300" width="390" height="420" fill="none" stroke="rgba(166,208,255,.55)" stroke-width="1.5" stroke-dasharray="7 6"/>
+      <text x="1312" y="522" fill="#8aa3c4" font-size="34" font-weight="700" font-family="IBM Plex Mono,monospace">×N</text>
+      <path class="draw" pathLength="1" d="M1090 330H1262V480H1108" fill="none" stroke="#a6d0ff" stroke-width="2" marker-end="url(#rcB)"/>
+      <path class="draw" pathLength="1" d="M1090 516H1262V670H1108" fill="none" stroke="#a6d0ff" stroke-width="2" marker-end="url(#rcB)" style="transition-delay:.2s"/>
+      <circle cx="1090" cy="330" r="4.5" fill="#a6d0ff"/><circle cx="1090" cy="516" r="4.5" fill="#a6d0ff"/>
+      <g fill="#0a1528" stroke="#a6d0ff" stroke-width="2"><circle cx="1090" cy="480" r="16"/><circle cx="1090" cy="670" r="16"/></g>
+      <path d="M1080 480h20M1090 470v20M1080 670h20M1090 660v20" stroke="#a6d0ff" stroke-width="2"/>
+      <text x="1272" y="410" fill="#a6d0ff" font-size="13" font-family="IBM Plex Mono,monospace" letter-spacing=".1em">RESIDUO</text>
+      <rect x="920" y="748" width="340" height="48" fill="none" stroke="rgba(166,208,255,.45)" stroke-width="1.5" stroke-dasharray="5 5"/>
+      <text x="1090" y="778" text-anchor="middle" fill="#8aa3c4" font-size="16" font-weight="800" letter-spacing=".04em">UNEMBEDDING → prossimo token</text>
+    </g>
+  </svg>
+  <aside class="notes"><p>Rimettiamo insieme i pezzi. Embedding: le parole diventano vettori, l'abbiamo visto all'inizio. Attenzione: il layer di comunicazione tra i token. MLP: il calcolo su ogni token, matmul in serie.</p><p>[step] Il transformer è questo: embedding, poi attenzione e MLP, uno sopra l'altro.</p><p>[step] Con le connessioni residue: nessun blocco sostituisce il vettore, gli somma un aggiornamento. E il blocco attenzione + MLP si ripete N volte. Alla fine l'unembedding riporta i numeri a una distribuzione sul prossimo token.</p><p>(Le finestre sono cliccabili: portano alle slide originali.)</p></aside>
 </section>
 
-<section class="slide" data-id="detail" data-scale="0" data-mm>
-  <header><span class="sc">transformer</span><h2>Dove stanno i pesi, dove stanno i calcoli</h2></header>
-  <div class="body"><div class="ph rise" style="width:1300px;height:620px"><div class="lab">animazione in corso<b>Particolari del transformer</b></div></div></div>
-  <aside class="notes"><p>Detto questo, visualizziamo un attimo il transformer di per se… e vediamo come sono distribuiti i pesi. E i calcoli.</p><p>Iniziamo a definire dei particolari.</p></aside>
+<!-- ============ SITE: inside the transformer ============ -->
+<section class="slide full" data-id="site" data-noruler data-nomm>
+  <div class="demo"><div class="ph" style="position:absolute;inset:0;align-items:center;justify-content:center"><div class="lab" style="text-align:center">caricamento demo… (serve un server locale: ./run.sh)<b>Inside the Transformer · transformer-observatory</b></div></div><iframe data-auto data-src="transformer-internals-and-kv-cache/transformer-observatory/dist/index.html" title="Inside the Transformer" style="display:none"></iframe></div>
+  <aside class="notes"><p>Inside the Transformer (transformer-internals-and-kv-cache/transformer-observatory): ogni operazione del forward pass, con il codice Python accanto e i costi di ognuna: parametri, operazioni, tempo stimato.</p><p>In alto: Play per animare il percorso, lo slider del contesto, Prefill / Decode. Si carica da sola entrando nella slide; D per toglierla e ricaricarla. Le frecce ↑ ↓ e PagGiù cambiano slide anche con il focus nella demo.</p></aside>
 </section>
 
-<section class="slide" data-id="pd" data-steps="1" data-mm data-scale="-3">
-  <header><span class="sc">10⁻³ m</span><h2>Prefill e decode: due forme diverse</h2></header>
-  <div class="body"><canvas id="cvPD" data-w="1340" data-h="600"></canvas>
-    <div class="rise" style="position:absolute;left:0;bottom:0;width:50%;text-align:center;font:600 24px var(--mono)" ><span class="clay">~43 FLOP/byte</span> <span class="mu">· compute-bound</span></div>
-    <div class="frag" data-step="1" style="position:absolute;right:0;bottom:0;width:50%;text-align:center;font:600 24px var(--mono)"><span class="red">~0.5 FLOP/byte</span> <span class="mu">· memory-bound</span></div></div>
-  <aside class="notes"><p>Torniamo alla domanda che avevamo lasciato alla fine dell&#x27;hardware: una matrice piccola o due matrici grandi. Nel transformer sono le due fasi dell&#x27;inference, prefill e decode.</p><p>Prefill: il modello legge tutto il prompt in una volta. Migliaia di token entrano insieme, quindi moltiplichiamo una matrice grande di attivazioni per una matrice grande di pesi. È una GEMM.</p><p>Ogni SM prende un pannello di righe di A e un pannello di colonne di B, e calcola un pezzo di C. Ogni dato letto dalla memoria viene riusato tantissime volte: in questa demo circa 43 FLOP per byte. Siamo compute-bound.</p><p>Dentro un SM dodici warp si alternano. Mentre uno aspetta la shared memory, un altro tiene occupato il tensor core. È il latency hiding di cui parlavamo, visto ciclo per ciclo.</p><p>Decode: il modello genera un token alla volta. Ogni nuovo token è una riga sola, quindi moltiplichiamo un vettore per tutta la matrice dei pesi. È una GEMV.</p><p>Per produrre un solo token dobbiamo leggere tutti i pesi, e ognuno lo usiamo una volta sola: mezzo FLOP per byte. Bastano 8 SM su 64, gli altri restano fermi, e anche quelli attivi passano quasi tutto il tempo ad aspettare la memoria.</p><p>Con una riga sola non c&#x27;è una tile da dare al tensor core: le FMA le fanno le normali unità FP32, e anche loro sono ferme la maggior parte del tempo.</p></aside>
+<!-- ============ ATTENTION: decode ============ -->
+<section class="slide full" data-id="decode" data-noruler data-nomm data-steps="2">
+  <video class="vid" data-src="Forme%20di%20attenzione%20-%20Decode.mp4" data-stops="4.75>6.22,8.42>8.85" data-end="12.92" muted playsinline preload="auto"></video>
+  <aside class="notes"><p>Decode: un token alla volta. Q è una riga sola: (1, d) × (d, S) → 1 × S.</p><p>K e V dei token passati non si ricalcolano: si leggono dalla KV cache, e si aggiunge solo la riga del token nuovo. Ma ogni token generato rilegge tutta la cache: è lì che va la banda, ed è lì che lavorano le prossime forme di attenzione.</p><p>(Il video si ferma da solo a ogni pausa dell'animazione, e alla fine sul diagramma completo; → riparte. P o click = pausa/riprendi.)</p></aside>
 </section>
 
-<section class="slide" data-id="demo" data-mm data-scale="-3" data-noruler>
-  <header><span class="sc">demo</span><h2>nvidia-magic-1</h2></header>
-  <div class="body"><div class="demo"><div class="ph" style="position:absolute;inset:0;align-items:center;justify-content:center"><div class="lab" style="text-align:center">premi D per caricare la demo<b>Memory → SMs · Inside one SM · Prefill vs decode · Across eight GPUs</b></div></div><iframe data-src="nvidia-magic-1/dist/index.html" title="nvidia-magic-1" style="display:none"></iframe></div></div>
-  <aside class="notes"><p>Demo dal repo nvidia-magic-1: premi D per caricarla (e di nuovo D per toglierla). Usa la build in nvidia-magic-1/dist: dopo ogni modifica alle demo, npm run build:deck dentro nvidia-magic-1.</p><p>Ordine: prefill Memory → SMs, prefill dentro un SM, decode Memory → SMs, decode dentro un SM, prefill vs decode sullo stesso clock.</p></aside>
+<!-- ============ ATTENTION SHAPES: MHA → HCA ============ -->
+<section class="slide full" data-id="forme" data-noruler data-nomm data-steps="14">
+  <video class="vid" data-src="Forme%20di%20attenzione%20-%20MHA.mp4" data-stops="4.78>6.22,12.92>13.98,15.02>15.45,19.32>21.95,23.55>23.98,25.02>25.45,29.45>31.95,33.65>33.98,35.05>35.45,37.82>38.58,39.55>40.68,43.55>43.98,45.02>45.48,49.42>52.95" data-end="54.55" muted playsinline preload="auto"></video>
+  <aside class="notes"><p>Forme di attenzione. Il video si ferma da solo a ogni pausa dell'animazione; → riparte. Su ogni forma si ferma sul diagramma completo.</p><p>MHA: ogni testa ha i suoi K e V, e finiscono tutti in cache.</p><p>MLA: K e V passano da un vettore latente piccolo, la cache tiene solo quello e li ricostruisce al volo. Si scambia banda con calcolo.</p><p>DSA, DeepSeek Sparse Attention: un indicizzatore leggero dà un punteggio a tutti i token passati e sceglie i top-k per ogni query; l'attenzione vera si fa solo su quelli.</p><p>CSA: comprime K e V lungo la sequenza, a blocchi di token, e poi seleziona i blocchi migliori.</p><p>HCA: compressione molto più forte, e poi li guarda tutti, tanto sono pochi.</p><p>(P o click = pausa/riprendi.)</p></aside>
 </section>
 
-<section class="slide" data-id="batch" data-steps="1" data-mm data-scale="-3">
-  <header><span class="sc">batch</span><h2>Perché i provider fanno batching</h2></header>
-  <div class="body"><canvas id="cvBatch" data-w="1340" data-h="560"></canvas></div>
-  <aside class="notes"><p>Il decode finisce prima, ma fa 256 volte meno conti: per ogni FLOP è molto più lento. Ecco perché la velocità con cui un modello vi scrive la risposta dipende dalla banda di memoria, non dai TFLOPS.</p><p>Ed ecco perché i provider fanno batching. Se servo 64 utenti insieme, la GEMV torna a essere una GEMM, e ogni peso letto una volta serve 64 volte.</p></aside>
-</section>
-
-<section class="slide" data-id="kv" data-steps="1" data-scale="-3">
-  <header><span class="sc">trucchi</span><h2>KV cache</h2></header>
-  <div class="body"><canvas id="cvKV" data-w="1340" data-h="460"></canvas></div>
-  <aside class="notes"><p>Il transformer di base ha due problemi: la memoria che cresce col contesto e l&#x27;attenzione che costa N². Quasi tutta la ricerca degli ultimi anni è un modo di aggirarli.</p><p>KV cache. Nel decode ogni nuovo token deve guardare tutti i token precedenti. Ricalcolare chiavi e valori di tutto il contesto a ogni token sarebbe uno spreco, quindi li salviamo in memoria: la KV cache. Risparmiamo calcoli, ma la cache cresce a ogni token e va riletta tutta a ogni token generato. Siamo di nuovo limitati dalla banda.</p></aside>
-</section>
-
-<section class="slide" data-id="flash" data-steps="1" data-mm data-scale="-3">
-  <header><span class="sc">trucchi</span><div style="display:grid"><h2 class="frag" data-only="0" style="grid-area:1/1">L'attenzione costa N²</h2><h2 class="frag" data-only="1" style="grid-area:1/1">FlashAttention</h2></div></header>
-  <div class="body"><canvas id="cvFlash" data-w="1340" data-h="560"></canvas></div>
-  <aside class="notes"><p>L&#x27;attenzione costa N². Ogni token si confronta con tutti gli altri: con N token sono N² prodotti scalari. Nella versione ingenua costa N² anche in memoria, perché la matrice N×N delle similarità va scritta da qualche parte. A un milione di token sono 10^12 elementi.</p><p>FlashAttention. Non cambia il risultato, cambia dove lo calcoliamo. Spezza Q, K e V in tile che stanno nella shared memory, calcola softmax e somme pezzo per pezzo, e non scrive mai la matrice N×N in HBM. I conti restano N², la memoria diventa lineare. È lo stesso tiling che abbiamo visto per le matmul, applicato all&#x27;attenzione.</p></aside>
-</section>
-
-<section class="slide" data-id="gqa" data-steps="2" data-scale="-3">
-  <header><span class="sc">trucchi</span><h2>Una KV cache più piccola</h2></header>
-  <div class="body"><canvas id="cvGQA" data-w="1340" data-h="560"></canvas></div>
-  <aside class="notes"><p>GQA e MLA: una KV cache più piccola. Con GQA più teste di query condividono le stesse chiavi e valori: Llama 2 70B ha 64 teste di query e 8 di KV, quindi una cache 8 volte più piccola. MLA, introdotta da DeepSeek, va oltre: comprime chiavi e valori di ogni token in un piccolo vettore latente e li ricostruisce al volo. Si scambia banda con calcolo, che come abbiamo visto è il lato economico.</p></aside>
-</section>
-
-<section class="slide" data-id="sparse" data-steps="2" data-scale="-3">
-  <header><span class="sc">trucchi</span><h2>Guardare solo quello che serve</h2></header>
-  <div class="body"><canvas id="cvSparse" data-w="1340" data-h="520"></canvas></div>
-  <aside class="notes"><p>DSA: guardare solo i token che servono. Con DeepSeek Sparse Attention un indicizzatore leggerissimo, il lightning indexer, dà un punteggio a tutti i token precedenti. L&#x27;attenzione vera si fa solo sui 2048 migliori. L&#x27;indicizzatore resta quadratico ma costa pochissimo, e l&#x27;attenzione passa da N² a N per k.</p><p>CSA e HCA: comprimere il contesto. DeepSeek V4 alterna due attenzioni. CSA comprime chiavi e valori 4 volte lungo la sequenza e poi sceglie i blocchi migliori, come DSA. HCA li comprime 128 volte e poi li guarda tutti, tanto sono pochi. Entrambe tengono i token più recenti senza compressione. A un milione di token V4-Pro usa circa il 10% della KV cache di V3.2.</p></aside>
-</section>
-
-<section class="slide" data-id="delta" data-steps="1" data-scale="-3">
-  <header><span class="sc">trucchi</span><h2>DeltaNet: una memoria di dimensione fissa</h2></header>
-  <div class="body"><canvas id="cvDelta" data-w="1340" data-h="560"></canvas></div>
-  <aside class="notes"><p>DeltaNet: una memoria di dimensione fissa. L&#x27;altra strada è togliere la KV cache. Gated DeltaNet è un&#x27;attenzione lineare: invece di ricordare tutti i token, aggiorna uno stato di dimensione fissa, con due gate che decidono quanto dimenticare e quanto scrivere. È di nuovo l&#x27;idea della RNN, layer lineari che aggiornano uno stato interno. Da sola perde precisione nel richiamo esatto, quindi si mescola: Qwen3-Next e Qwen3.5 hanno 3 layer DeltaNet per ogni layer di attenzione completa, e Kimi Linear fa lo stesso con una sua variante.</p></aside>
-</section>
-
-<section class="slide" data-id="moe" data-steps="1" data-scale="-3">
-  <header><span class="sc">trucchi</span><h2>Dense vs Mixture of Experts</h2></header>
-  <div class="body"><canvas id="cvMoE" data-w="1340" data-h="560"></canvas></div>
-  <aside class="notes"><p>Dense vs MoE. Nel transformer la maggior parte dei pesi sta negli MLP. Un modello dense usa tutti i pesi per ogni token. Un Mixture of Experts divide l&#x27;MLP in tanti esperti, e un router sceglie i pochi da usare per ogni token. DeepSeek V4-Pro ha 1600 miliardi di parametri ma ne usa 49 miliardi per token. Il calcolo scala con i parametri attivi, la memoria con quelli totali: servono tante GPU per tenerli, e i token vanno smistati tra le GPU. Ci arriviamo tra un attimo.</p></aside>
-</section>
-
-<section class="slide" data-id="loop" data-steps="1" data-scale="-3">
-  <header><span class="sc">trucchi</span><h2>Più passaggi sullo stesso token</h2></header>
-  <div class="body"><canvas id="cvLoop" data-w="1340" data-h="520"></canvas></div>
-  <aside class="notes"><p>Più passaggi sullo stesso token. Finora ogni token attraversa i layer una volta sola. Alcuni modelli recenti ripassano più volte negli stessi layer prima di emettere il token: ragionano nello spazio latente invece che scrivendo. Ouro, un looped language model da 1.4 e 2.6 miliardi di parametri, raggiunge modelli fino a 12 miliardi. Tiny Recursive Model ragiona in modo ricorsivo con una rete da 7 milioni di parametri, su puzzle come ARC-AGI e Sudoku.</p><p>Per l&#x27;hardware è una bella notizia: più calcolo per ogni byte di pesi letto, cioè più intensità aritmetica. Proprio quello che al decode manca.</p></aside>
-</section>
-
-<section class="slide" data-id="ring" data-steps="1" data-mm data-scale="0">
-  <header><span class="sc">10⁰ m</span><h2>Più GPU: sommare i pezzi</h2></header>
-  <div class="body">
-    <canvas id="cvRing" data-w="660" data-h="600" class="rise"></canvas>
-    <div class="side" style="width:620px">
-      <div class="rise">La GEMM è divisa in 8 lungo K: ogni GPU ottiene un C parziale. Il C vero è la somma: un <b class="clay">all-reduce</b>.</div>
-      <table class="rise mono" style="border-collapse:collapse;font-size:19px;width:100%">
-        <tr class="mu"><td style="padding:8px 0"></td><td>prefill · 32 MiB</td><td>decode · 16 KiB</td></tr>
-        <tr style="border-top:1px solid var(--line)"><td style="padding:10px 0" class="clay">ring</td><td><b>~2 ms</b></td><td>~43 µs</td></tr>
-        <tr style="border-top:1px solid var(--line)"><td style="padding:10px 0" class="blue">tree</td><td>~7 ms</td><td><b>~22 µs</b></td></tr>
-      </table>
-      <div class="frag" data-step="1">Prefill: conta la <b class="clay">banda</b>. Decode: conta la <b class="blue">latenza</b>.</div>
-      <div class="mu small rise">8 GPU su PCIe 4.0, 28 GB/s, 3 µs per salto</div>
-    </div>
-  </div>
-  <aside class="notes"><p>Ultimo gradino: un modello così non sta su una GPU sola. Lo dividiamo su più GPU, e ognuna tiene un pezzo dei pesi.</p><p>Qui la stessa GEMM è divisa in 8 lungo K: ogni GPU ha 1024 colonne di A e le righe corrispondenti di B. Tutte e 8 calcolano in parallelo, ma ognuna ottiene solo un C parziale. Il C vero è la somma degli 8, quindi dobbiamo sommarli tra le GPU: è un all-reduce.</p><p>In prefill ogni GPU ha un C parziale da 2048×8192 in BF16, 32 MiB. Con un ring all-reduce lo dividiamo in 8 fette, e a ogni passo ogni GPU passa una fetta al vicino, che ci somma la sua: 7 passi per ridurre, 7 per ridistribuire. Ogni GPU manda solo 2 × 7/8 dei dati, il minimo possibile. Su PCIe 4.0 il ring ci mette circa 2 ms, un albero circa 7: vince il ring, perché qui conta la banda.</p><p>In decode il parziale è una riga sola, 16 KiB. Adesso i 14 passi del ring pagano 14 volte la latenza del link, 3 microsecondi ciascuna, per spostare pochi KiB. Un albero fa solo 6 passaggi: circa 22 µs contro 43. Stesso problema, stesso hardware, algoritmo opposto: il prefill è limitato dalla banda, il decode dalla latenza.</p><p>E PCIe è il caso economico. Nei server veri le GPU sono collegate con NVLink, fino a 900 GB/s per GPU su H100. Fuori dal server si passa alla rete, e lì tornano i PHY, gli eye diagram e le modulazioni che abbiamo visto: a ogni scala lo stesso problema, spostare bit il più velocemente possibile data una certa integrità del segnale.</p></aside>
-</section>
-
-<section class="slide" data-id="end" data-nomm data-scale="5">
-  <div class="tgrid">
-    <div class="ph rise"><div class="lab">foto<b>Litografia EUV · 13.5 nm</b></div></div>
-    <div class="tcenter" style="justify-content:center;gap:30px">
-      <h1 class="t rise">torch<span class="p">.</span>matmul<span class="p">()</span></h1>
-      <div class="statement rise" style="font-size:38px;text-align:center">Dai nanometri all'orbita,<br>la stessa operazione.</div>
-      <div class="tag rise">chiusura da scrivere · grazie</div>
-    </div>
-    <div class="ph rise"><div class="lab">foto<b>Starlink · 550 km</b></div></div>
-  </div>
-  <aside class="notes"><p>[DA SCRIVERE] Chiusura: riprendere Starlink e il parallelismo con la cybersecurity dell'apertura.</p></aside>
+<!-- ============ THROUGHPUT: dense vs MoE ============ -->
+<section class="slide full" data-id="throughput" data-noruler data-nomm data-steps="3">
+  <video class="vid" data-src="Throughput%20Dense%20vs%20MoE.mp4" data-stops="10.05>10.38,12.75>14.55,16.62>18.28" data-end="24.05" muted playsinline preload="auto"></video>
+  <aside class="notes"><p>Throughput aggregato, Dense vs MoE: 300B parametri (30B attivi nel MoE), pesi FP4 da 150 GB, NVL72, 7% di utilizzo del compute. T(S) = S / (t_mem(S) + t_comp(S)), con S utenti in parallelo.</p><p>Con la KV da 4 GB il denso e il MoE si appiattiscono presto: è la cache a tenerli giù. Con la KV da 0,5 GB il denso sale un po', il MoE vola.</p><p>[step] Ipotesi: routing uniforme, HBM satura, nessun overlap memoria/compute, FLOP dell'attenzione e comunicazione trascurati.</p><p>[step] Zoom sulla curva del MoE: la pendenza cresce con S, perché più utenti riusano gli stessi esperti.</p><p>[step] Riutilizzo dei pesi MoE: R(S) = 4S / E(S), con E(S) = 512 · [1 − (508/512)^S] esperti toccati. Con pochi utenti ogni esperto letto serve a un token solo; con migliaia, ogni esperto si riusa decine di volte.</p><p>(Il video si ferma da solo a ogni pausa dell'animazione, e alla fine sul grafico completo; → riparte. P o click = pausa/riprendi.)</p></aside>
 </section>
 
 <div id="lens" aria-hidden="true"><div class="dim"></div><canvas></canvas><div class="ring"></div><div class="handle"></div></div>
 <div id="ruler"><div class="line"></div><div id="mark"></div><div id="mark2"></div></div>
 <div id="count"></div>
 <div id="bar"></div>
-<div class="hint">→ / spazio avanti · ← indietro · N note · F schermo intero</div>
+<div class="hint">→ / spazio avanti · ← indietro · N note · F schermo intero · P pausa video</div>
 </div>
 <div id="notes"></div>
-<div id="nav"><button id="nPrev" aria-label="Indietro">◀</button><button id="nNext" aria-label="Avanti">▶</button></div>
+<div id="nav"><button id="nPrev" aria-label="Indietro">◀</button><button id="nNext" aria-label="Avanti">▶</button><button id="nFull" aria-label="Schermo intero" title="Schermo intero (F)">⛶</button></div>
 <script>
 // ===================== UTIL =====================
 const DPR=2;
@@ -760,7 +708,7 @@ function drawGrid(){const c=document.getElementById('gridbg');if(!c)return;c.wid
   for(let i=0;i<=1600;i+=40){x.strokeStyle=i%200===0?'rgba(166,208,255,.085)':'rgba(166,208,255,.035)';x.lineWidth=1;x.beginPath();x.moveTo(i+.5,0);x.lineTo(i+.5,900);x.stroke()}
   for(let j=0;j<=900;j+=40){x.strokeStyle=j%200===0?'rgba(166,208,255,.085)':'rgba(166,208,255,.035)';x.beginPath();x.moveTo(0,j+.5);x.lineTo(1600,j+.5);x.stroke()}}
 // ===================== 9. NMOS =====================
-const NM={A:0,B:0,auto:true,manual:null,vgS:0,sA:0,sB:0,l0:0,l1:0,l2:0,l3:0,xAnd:380,notIn:0,rowY:0,hits:[]};
+const NM={A:0,B:0,auto:true,manual:null,vgS:0,sA:0,sB:0,l0:0,l1:0,l2:0,l3:0,l4:0,xAnd:380,notIn:0,rowY:0,hits:[]};
 const HOLES=(()=>{const r=rng(3),o=[];while(o.length<46){const px=50+r()*660,py=300+r()*265;if((px<190||px>570||py>360)&&!(py<360&&(px<200||px>560)))o.push([px,py]);else if(py>360)o.push([px,py])}return o})();
 C.nmos={init(el){const tog=k=>{NM.auto=false;NM[k]^=1};NM.tog=tog;
   NM.flipG=()=>{NM.manual=NM.manual===null?(NM.vgS>.5?0:1):NM.manual?0:1};
@@ -769,7 +717,7 @@ C.nmos={init(el){const tog=k=>{NM.auto=false;NM[k]^=1};NM.tog=tog;
   el.querySelector('#bT').onclick=e=>{e.currentTarget.blur();NM.auto=!NM.auto};
   el.querySelector('#cvNmos1').addEventListener('click',NM.flipG);
   const c2=el.querySelector('#cvNmos2');
-  const at=e=>{const r=c2.getBoundingClientRect(),px=(e.clientX-r.left)*c2._w/r.width,py=(e.clientY-r.top)*c2._h/r.height;return NM.hits.find(h=>px>=h[0]&&px<=h[2]&&py>=h[1]&&py<=h[3])};
+  const at=e=>{const r=c2.getBoundingClientRect(),px=(e.clientX-r.left)*c2._w/r.width-NM.OX,py=(e.clientY-r.top)*c2._h/r.height;return NM.hits.find(h=>px>=h[0]&&px<=h[2]&&py>=h[1]&&py<=h[3])};
   c2.addEventListener('click',e=>{const h=at(e);if(h)h[4]()});
   c2.addEventListener('mousemove',e=>{c2.style.cursor=at(e)?'pointer':'default'})},
  frame(S){
@@ -793,7 +741,8 @@ C.nmos={init(el){const tog=k=>{NM.auto=false;NM[k]^=1};NM.tog=tog;
    txt(x,v>.5?'canale formato → conduce':'nessun canale → isolato',380,420,{size:20,align:'center',color:v>.5?COL.a1:COL.mu});
    txt(x,'click per cambiare V_G',380,615,{size:13,align:'center',color:'#4b5266'});
   }
-  {const[x,w,h]=getCV(S.el,'cvNmos2');const st=S.step;NM.hits=[];
+  // cvNmos2 sporge di OX px a sinistra (margin negativo): tutto è disegnato traslato, così la tabella può scivolare in quello spazio
+  {const OX=NM.OX=60,[x,W,h]=getCV(S.el,'cvNmos2');x.translate(OX,0);const w=W-OX,st=S.step;NM.hits=[];
    // AND: in automatico scorre la tabella di verità 00 → 01 → 10 → 11
    if(st>=1&&NM.auto){const i=Math.floor(S.ts/1.8)%4;NM.A=i>>1;NM.B=i&1}
    const bA=S.el.querySelector('#bA'),bB=S.el.querySelector('#bB'),bT=S.el.querySelector('#bT');
@@ -803,7 +752,7 @@ C.nmos={init(el){const tog=k=>{NM.auto=false;NM[k]^=1};NM.tog=tog;
    NM.sA=lerp(NM.sA,NM.A,.14);NM.sB=lerp(NM.sB,NM.B,.14);
    const cl=s=>s>.92;
    NM.l0=lerp(NM.l0,cl(v)?1:0,.15);NM.l1=lerp(NM.l1,cl(NM.sA)&&cl(NM.sB)?1:0,.15);
-   NM.l2=lerp(NM.l2,cl(NM.sA)?0:1,.15);NM.l3=lerp(NM.l3,cl(NM.sA)?1:0,.15);
+   const op=v=>v<.08,bL=cl(NM.sA)&&op(NM.sB),bR=op(NM.sA)&&cl(NM.sB);NM.l3=lerp(NM.l3,bL?1:0,.15);NM.l4=lerp(NM.l4,bR?1:0,.15);NM.l2=lerp(NM.l2,bL||bR?1:0,.15);
    const vdd=(X,Y)=>{line(x,X-22,Y,X+22,Y,COL.fg,3);txt(x,'VDD',X,Y-10,{size:15,align:'center',color:COL.mu})};
    const gnd=(X,Y)=>{line(x,X-22,Y,X+22,Y,COL.fg,3);line(x,X-14,Y+7,X+14,Y+7,COL.fg,2);line(x,X-6,Y+14,X+6,Y+14,COL.fg,2)};
    const led=(X,Y,b)=>{if(b>.02){x.save();x.globalAlpha=b*.9;x.shadowColor=COL.a4;x.shadowBlur=36;x.fillStyle=rgba(COL.a4,.22);x.beginPath();x.arc(X,Y,30+2*Math.sin(t*5),0,7);x.fill();x.restore();glow(x,X,Y,78+5*Math.sin(t*5),COL.a4,b)}
@@ -811,42 +760,46 @@ C.nmos={init(el){const tog=k=>{NM.auto=false;NM[k]^=1};NM.tog=tog;
      line(x,X-16,Y+12,X+16,Y+12,COL.fg,2.5);
      for(const d of[0,1]){const ox=X+20,oy=Y-8+d*12;arrow(x,ox,oy,ox+14,oy-9,b>.1?COL.a4:COL.mu2,.4+.6*b,1.5,6)}
      txt(x,'LED',X-24,Y+5,{size:12,font:MONO,color:COL.mu,align:'right'})};
-   const sw=(X,Y,s,lab,fn)=>{x.fillStyle=COL.bg;x.fillRect(X-6,Y-21,12,42);
+   // p = PMOS: si chiude con ingresso 0 (pallino sul gate); il tasto mostra sempre il valore dell'ingresso
+   const sw=(X,Y,s,lab,fn,p)=>{x.fillStyle=COL.bg;x.fillRect(X-6,Y-21,12,42);const bv=p?1-s:s;
      const th=(1-s)*.62,ex=X+48*Math.sin(th),ey=Y+24-48*Math.cos(th);
      line(x,X,Y+24,ex,ey,mix(COL.mu,COL.a1,s),4);dot(x,X,Y-24,4.5,COL.fg);dot(x,X,Y+24,4.5,COL.fg);
-     rr(x,X-74,Y-17,40,34,6);x.fillStyle=mix('#1c2233',COL.a4,s);x.fill();x.strokeStyle=rgba(COL.a3,.45);x.lineWidth=1;x.stroke();
-     txt(x,lab,X-54,Y+1,{size:16,font:MONO,align:'center',base:'middle',color:s>.5?'#111':COL.fg,weight:700});line(x,X-34,Y,X-12,Y,COL.fg,2);
-     txt(x,'NMOS',X+22,Y+44,{size:12,color:'#4b5266'});if(fn)NM.hits.push([X-80,Y-34,X+44,Y+34,fn])};
+     rr(x,X-74,Y-17,40,34,6);x.fillStyle=mix('#1c2233',COL.a4,bv);x.fill();x.strokeStyle=rgba(COL.a3,.45);x.lineWidth=1;x.stroke();
+     txt(x,lab,X-54,Y+1,{size:16,font:MONO,align:'center',base:'middle',color:bv>.5?'#111':COL.fg,weight:700});line(x,X-34,Y,p?X-23:X-12,Y,COL.fg,2);if(p)ring(x,X-17,Y,5,COL.fg,2);
+     txt(x,p?'PMOS':'NMOS',X+22,Y+44,{size:12,color:p?'#8a7fc0':'#4b5266'});if(fn)NM.hits.push([X-80,Y-34,X+44,Y+34,fn])};
    // elettroni che scorrono lungo una spezzata a velocità costante
    const flow=(pts,a)=>{if(a<.03)return;const L=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(d);tot+=d}
      const n=Math.round(tot/30);for(let k=0;k<n;k++){let s=(k*tot/n+t*110)%tot,i=0;while(i<L.length-1&&s>L[i]){s-=L[i];i++}const f=s/L[i];
        dot(x,lerp(pts[i][0],pts[i+1][0],f),lerp(pts[i][1],pts[i+1][1],f),3.2,COL.a4,.9*a)}};
    if(st===0){const X=w/2;line(x,X,90,X,540,COL.fg,2);vdd(X,90);gnd(X,540);led(X,190,NM.l0);sw(X,370,v,'G',NM.flipG);flow([[X,90],[X,540]],NM.l0);
      txt(x,'astrazione: interruttore',X,40,{size:22,align:'center',weight:600})}
-   else{NM.xAnd=lerp(NM.xAnd,st>=2?250:380,.08);NM.notIn=lerp(NM.notIn,st>=2?1:0,.08);const X=NM.xAnd,out=NM.A&NM.B;
-     // tabella di verità con la riga corrente evidenziata
-     const tx=16,ty=170,rh=40,row=NM.A*2+NM.B;NM.rowY=lerp(NM.rowY,row,.2);
+   else{NM.xAnd=lerp(NM.xAnd,st>=2?570:380,.08);NM.notIn=lerp(NM.notIn,st>=2?1:0,.08);const X=NM.xAnd,out=NM.A&NM.B,xo=NM.A^NM.B,q=NM.notIn;
+     // tabella di verità con la riga corrente evidenziata; dallo step 2 compare la colonna XOR tra B e AND, e la tabella scivola a sinistra per non toccare il circuito XOR
+     const tx=16-46*q,ty=170,rh=40,row=NM.A*2+NM.B,TW=150+15*q;NM.rowY=lerp(NM.rowY,row,.2);
      txt(x,'TABELLA DI VERITÀ',tx-4,ty-34,{size:12,font:MONO,color:COL.mu});
-     [['A',tx+14],['B',tx+54],['OUT',tx+108]].forEach(([s,cx])=>txt(x,s,cx,ty,{size:15,font:MONO,align:'center',color:COL.mu,weight:700}));
-     line(x,tx-6,ty+12,tx+144,ty+12,COL.line,1.5);
-     box(x,tx-6,ty+20+NM.rowY*rh,150,rh-6,{r:6,fill:rgba(COL.a4,.16),stroke:COL.a4,lw:1.5});
-     for(let i=0;i<4;i++){const a=i>>1,b=i&1,o=a&b,yy=ty+37+i*rh,hl=i===row;
-       txt(x,a,tx+14,yy,{size:18,font:MONO,align:'center',base:'middle',color:hl?COL.fg:COL.mu});txt(x,b,tx+54,yy,{size:18,font:MONO,align:'center',base:'middle',color:hl?COL.fg:COL.mu});
-       txt(x,o,tx+108,yy,{size:18,font:MONO,align:'center',base:'middle',weight:700,color:o?COL.a1:COL.mu2});
-       NM.hits.push([tx-6,yy-17,tx+144,yy+17,()=>{NM.auto=false;NM.A=a;NM.B=b}])}
-     txt(x,NM.auto?'↻ in automatico':'click per scegliere',tx+69,ty+37+4*rh,{size:12,align:'center',color:'#4b5266'});
+     const cA=tx+14-2*q,cB=tx+54-10*q,cN=tx+108+42*q,cX=tx+92;
+     [['A',cA],['B',cB],['AND',cN]].forEach(([s,cx])=>txt(x,s,cx,ty,{size:15,font:MONO,align:'center',color:COL.mu,weight:700}));
+     txt(x,'XOR',cX,ty,{size:15,font:MONO,align:'center',color:COL.mu,weight:700,alpha:q});
+     line(x,tx-6,ty+12,tx-6+TW,ty+12,COL.line,1.5);
+     box(x,tx-6,ty+20+NM.rowY*rh,TW,rh-6,{r:6,fill:rgba(COL.a4,.16),stroke:COL.a4,lw:1.5});
+     for(let i=0;i<4;i++){const a=i>>1,b=i&1,o=a&b,e=a^b,yy=ty+37+i*rh,hl=i===row;
+       txt(x,a,cA,yy,{size:18,font:MONO,align:'center',base:'middle',color:hl?COL.fg:COL.mu});txt(x,b,cB,yy,{size:18,font:MONO,align:'center',base:'middle',color:hl?COL.fg:COL.mu});
+       txt(x,o,cN,yy,{size:18,font:MONO,align:'center',base:'middle',weight:700,color:o?COL.a1:COL.mu2});
+       txt(x,e,cX,yy,{size:18,font:MONO,align:'center',base:'middle',weight:700,color:e?COL.a1:COL.mu2,alpha:q});
+       NM.hits.push([tx-6,yy-17,tx-6+TW,yy+17,()=>{NM.auto=false;NM.A=a;NM.B=b}])}
+     txt(x,NM.auto?'↻ in automatico':'click per scegliere',tx-6+TW/2,ty+37+4*rh,{size:12,align:'center',color:'#4b5266'});
      txt(x,'AND (serie)',X,70,{size:22,align:'center',weight:650});
      line(x,X,110,X,560,COL.fg,2);vdd(X,110);gnd(X,560);led(X,190,NM.l1);sw(X,310,NM.sA,'A',()=>NM.tog('A'));sw(X,450,NM.sB,'B',()=>NM.tog('B'));flow([[X,110],[X,560]],NM.l1);
      txt(x,`OUT = A · B = ${out}`,X,600,{size:18,font:MONO,align:'center',color:COL.a1});
-     if(NM.notIn>.01){const X2=420+(1-NM.notIn)*260,XL=X2+120,ny=270;
-       txt(x,'NOT',X2+60,70,{size:22,align:'center',weight:650});
-       line(x,X2,110,X2,560,COL.fg,2);vdd(X2,110);gnd(X2,560);
-       x.fillStyle=COL.bg;x.fillRect(X2-14,140,28,90);x.strokeStyle=COL.fg;x.lineWidth=2;x.beginPath();x.moveTo(X2,140);for(let i=0;i<6;i++)x.lineTo(X2+(i%2?-12:12),150+i*13);x.lineTo(X2,230);x.stroke();
-       txt(x,'R',X2+20,190,{size:15,color:COL.mu});
-       line(x,X2,ny,XL,ny,COL.fg,2);line(x,XL,ny,XL,560,COL.fg,2);gnd(XL,560);dot(x,X2,ny,5,COL.fg);txt(x,'OUT',X2+12,ny-10,{size:13,font:MONO,color:COL.a1});
-       led(XL,380,NM.l2);sw(X2,420,NM.sA,'A',()=>NM.tog('A'));
-       flow([[X2,110],[X2,ny],[XL,ny],[XL,560]],NM.l2);flow([[X2,110],[X2,560]],NM.l3);
-       txt(x,`OUT = ¬A = ${1-NM.A}`,X2+60,600,{size:18,font:MONO,align:'center',color:COL.a1})}}
+     // XOR: due rami in parallelo, ciascuno con un NMOS e un PMOS in serie. Sinistra conduce con A=1,B=0; destra con A=0,B=1
+     if(q>.01){const XC=310-(1-q)*100,XL=XC-62,XR=XC+62,YS=250,YJ=520;x.globalAlpha=1;
+       txt(x,'XOR (parallelo)',XC,70,{size:22,align:'center',weight:650});
+       line(x,XC,110,XC,YS,COL.fg,2);line(x,XL,YS,XR,YS,COL.fg,2);line(x,XL,YS,XL,YJ,COL.fg,2);line(x,XR,YS,XR,YJ,COL.fg,2);line(x,XL,YJ,XR,YJ,COL.fg,2);line(x,XC,YJ,XC,560,COL.fg,2);
+       dot(x,XC,YS,5,COL.fg);dot(x,XC,YJ,5,COL.fg);vdd(XC,110);gnd(XC,560);led(XC,180,NM.l2);
+       sw(XL,330,NM.sA,'A',()=>NM.tog('A'));sw(XL,450,1-NM.sB,'B',()=>NM.tog('B'),1);
+       sw(XR,330,1-NM.sA,'A',()=>NM.tog('A'),1);sw(XR,450,NM.sB,'B',()=>NM.tog('B'));
+       flow([[XC,110],[XC,YS],[XL,YS],[XL,YJ],[XC,YJ],[XC,560]],NM.l3);flow([[XC,110],[XC,YS],[XR,YS],[XR,YJ],[XC,YJ],[XC,560]],NM.l4);
+       txt(x,`OUT = A ⊕ B = ${xo}`,XC,600,{size:18,font:MONO,align:'center',color:COL.a1})}}
   }
 }};
 
@@ -882,18 +835,19 @@ function memFrame(S,id){const[x,w,h]=getCV(S.el,id);const cy=300,bw=150,vis=i=>i
     txt(x,B.n,X+bw/2,Y+36,{size:22,weight:700,align:'center',color:B.c,alpha:al});txt(x,B.s,X+bw/2,Y+62,{size:14,align:'center',alpha:al});
     if(B.l)txt(x,B.l,X+bw/2,Y+B.h-16,{size:15,font:MONO,align:'center',color:COL.mu,alpha:al})};
   const SD=14;
-  for(const i of V){const B=MEMB[i],X=bx(i),Y=cy-B.h/2,al=S.step===i&&i>0&&i<4?ease(S.ts/.5):1,nS=i>=2?3:1;
+  for(const i of V){const B=MEMB[i],X=bx(i),Y=cy-B.h/2,al=(S.pop?S.pop.includes(i):S.step===i&&i>0&&i<4)?ease(S.ts/.5):1,nS=i>=2?3:1;
     for(let k=nS-1;k>=0;k--)blk(B,X+k*SD,Y-k*SD,al,k>0)}
-  if(S.step>=4){const X=bx(2)+10,Y=cy-30,ph=Math.floor(t*.8)%2;
-    [0,1].forEach(q=>{const load=q===ph;rr(x,X+q*66,Y,62,60,8);x.fillStyle=load?rgba(COL.a3,.3):rgba(COL.a2,.3);x.fill();x.strokeStyle=load?COL.a3:COL.a2;x.lineWidth=2;x.stroke();
-      txt(x,load?'carico':'calcolo',X+q*66+31,Y+35,{size:13,align:'center',color:load?COL.a3:COL.a2,weight:700})});
+  if(S.step>=4){
     txt(x,'latency hiding: carico il prossimo blocco mentre calcolo quello attuale (double buffering)',w/2,h-14,{size:21,align:'center',color:COL.a3})}
   else if(S.step>=1)txt(x,'ogni livello: più vicino, più veloce, più piccolo → ogni dato letto da DRAM viene riusato tantissime volte',w/2,h-14,{size:20,align:'center',color:COL.mu});
 }
-// mem: step 5 only adds the PHY lens (drawn by the lens engine); mem2 is the same picture, fully built
-C.mem={frame:S=>memFrame({...S,step:Math.min(S.step,4)},'cvMem')};
-C.mem2={frame:S=>memFrame({...S,step:4,ts:9},'cvMem2')};
-C.mem3={frame:S=>memFrame({...S,step:4,ts:9},'cvMem3')};
+// mem: step 1 adds L2 + PHY and the PHY lens (drawn by the lens engine); mem2 is the same picture; mem3 builds L1 + registers, then moves the lens to the SM
+C.mem={frame:S=>memFrame({...S,step:Math.min(S.step,1)},'cvMem')};
+C.mem2={frame:S=>memFrame({...S,step:1,ts:9},'cvMem2')};
+C.mem3={frame:S=>S.step===1?memFrame({...S,step:3,pop:[2,3]},'cvMem3'):memFrame({...S,step:S.step?4:1,ts:9},'cvMem3')};
+
+// memdec: leaving the decode demo zooms back out into the hierarchy (lens on DRAM/L2), then step 1 removes the lens and, once it has faded (.45s), builds L1 + registers like mem3
+C.memdec={frame:S=>S.step?memFrame({...S,step:3,pop:[2,3],ts:Math.max(0,S.ts-.55)},'cvMemDec'):memFrame({...S,step:1,ts:9},'cvMemDec')};
 
 // ===================== EYE helpers (used by the lines slide) =====================
 const SPU=24;
@@ -954,17 +908,31 @@ C.dope={frame(S){const[x,w,h]=getCV(S.el,'cvDope');const cols=7,rows=5,dx=128,dy
 
 // binary, scientific notation, float formats, NVFP4
 const FMT=[['FP32',1,8,23],['FP16',1,5,10],['BF16',1,8,7],['FP8 E4M3',1,4,3],['FP4 E2M1',1,2,1]];
-C.bits={frame(S){const[x,w,h]=getCV(S.el,'cvBits');const st=S.step;
-  if(st===0){const n=Math.floor(S.ts*1.1)%16,prev=(n+15)%16,cw=130;txt(x,'contare in binario',w/2,70,{size:22,color:COL.mu,align:'center'});
-    for(let b=0;b<4;b++){const bit=(n>>(3-b))&1,ch=((n^prev)>>(3-b))&1,X=w/2-2*cw+b*cw+10,f=ch?1-clamp((S.ts*1.1%1)*2):0;
+C.bits={frame(S){const[x,w,h]=getCV(S.el,'cvBits');const st=S.step>=2?S.step-1:0,SM=S.step===1;
+  if(st===0){const CR=2,tc=SM?15:S.ts*CR,n=Math.min(15,Math.floor(tc)),prev=Math.max(0,n-1),fr=tc>=15?1:tc%1,cw=120,LX=SM?w/2-(w/2-w*.27)*eout(S.ts*2):w/2,SS=SM?S.ts-.5:-1;{txt(x,'contare in binario',LX,70,{size:22,color:COL.mu,align:'center'});
+    for(let b=0;b<4;b++){const bit=(n>>(3-b))&1,ch=((n^prev)>>(3-b))&1,X=LX-2*cw+b*cw+10,f=ch?1-clamp(fr*2):0;
       box(x,X,170,cw-20,150,{r:14,fill:mix(COL.panel,COL.a1,bit*.35+f*.4),stroke:bit?COL.a1:COL.line,lw:2});txt(x,bit,X+(cw-20)/2,248,{size:84,font:MONO,align:'center',base:'middle',color:bit?COL.a1:COL.mu});txt(x,`2${sup(3-b)}`,X+(cw-20)/2,350,{size:18,font:MONO,align:'center',color:COL.mu})}
-    txt(x,`= ${n}`,w/2,430,{size:40,font:MONO,align:'center'});if(n&&((n^prev)>1))txt(x,'riporto',w/2,480,{size:20,color:COL.a4,align:'center',alpha:1-clamp(S.ts*1.1%1)})}
+    txt(x,`= ${n}`,LX,430,{size:40,font:MONO,align:'center'});if(n&&((n^prev)>1))txt(x,'riporto',LX,480,{size:20,color:COL.a4,align:'center',alpha:1-clamp(fr)})}
+    // a destra: 0110 + 0111 in colonna, da destra a sinistra, col riporto (come alle elementari)
+    if(SS>=0){const A=0b0110,B=0b0111,N=4,RX=w*.74,dc=84,cx=i=>RX+(N/2-.5-i)*dc,tp=(SS/1.1)%(N+4),p=Math.floor(tp),f=tp-p;
+    const cin=[0],sum=[];for(let i=0;i<N;i++){const a=(A>>i)&1,b=(B>>i)&1,r=cin[i];sum[i]=a^b^r;cin[i+1]=(a&b)|(r&(a^b))}
+    txt(x,'sommare in binario',RX,70,{size:22,color:COL.mu,align:'center'});
+    const YR=150,YA=232,YB=306,YL=332,YS=408,o={size:56,font:MONO,align:'center'};
+    txt(x,'+',cx(N-1)-dc*.9,YB,{...o,color:COL.mu});line(x,cx(N-1)-dc*1.2,YL,cx(0)+dc/2,YL,COL.mu,2);
+    for(let i=0;i<N;i++){const X=cx(i),act=i===p,done=i<p;
+      if(act)box(x,X-dc/2+6,YR-40,dc-12,YS+22-YR+40,{r:10,fill:rgba(COL.a1,.08),stroke:rgba(COL.a1,.55),lw:1.5});
+      if(i>0&&i<=p&&cin[i])txt(x,'1',X,YR,{size:30,font:MONO,align:'center',weight:700,color:COL.a4,alpha:i<p?1:clamp(f*4)});
+      txt(x,(A>>i)&1,X,YA,{...o,color:act?COL.fg:COL.a3});txt(x,(B>>i)&1,X,YB,{...o,color:act?COL.fg:COL.a3});
+      if(done||(act&&f>.35))txt(x,sum[i],X,YS,{...o,weight:700,color:COL.a1,alpha:done?1:clamp((f-.35)*5)})}
+    txt(x,'riporto',cx(N-1)-dc/2-8,YR-4,{size:18,color:COL.a4,align:'right'});
+    if(p<N){const a=(A>>p)&1,b=(B>>p)&1,r=cin[p];txt(x,`${a} + ${b}${r?' + 1':''} = ${(a+b+r).toString(2)}  →  scrivo ${sum[p]}${cin[p+1]?', riporto 1':''}`,RX,470,{size:22,font:MONO,align:'center',color:COL.fg})}
+    else txt(x,`${A} + ${B} = ${A+B}`,RX,470,{size:30,font:MONO,weight:600,align:'center',color:COL.a1})}}
   if(st===1){const L=[['raggio della Terra','6 400 000 m','6.4','6'],['larghezza di un transistor','0.000 000 014 m','1.4','−8']];
     L.forEach(([a,b,m,e],i)=>{const Y=150+i*200,u=eout(S.ts*1.5-i*.4);txt(x,a,120,Y,{size:22,color:COL.mu,alpha:u});txt(x,b,120,Y+60,{size:40,font:MONO,alpha:u});
       txt(x,m,820,Y+60,{size:56,font:MONO,color:COL.a4,align:'right',alpha:u});txt(x,' × 10',820,Y+60,{size:56,font:MONO,alpha:u});x.font=`500 56px ${MONO}`;const ww=x.measureText(' × 10').width;txt(x,e,820+ww+4,Y+28,{size:34,font:MONO,color:COL.a1,alpha:u})});
     txt(x,'mantissa',820,520,{size:20,color:COL.a4,align:'right'});txt(x,'esponente',1000,520,{size:20,color:COL.a1})}
-  if(st===2){const bw=34;FMT.forEach(([n,s,e,m],i)=>{const Y=60+i*96,u=eout(S.ts*1.4-i*.15),tot=s+e+m;txt(x,n,40,Y+30,{size:22,font:MONO,weight:600,alpha:u});
-      let X=230;[[s,COL.a5,'segno'],[e,COL.a1,'esponente'],[m,COL.a4,'mantissa']].forEach(([k,c,l])=>{const W=k*bw*u*(tot>16?.5:1);if(W<1)return;box(x,X,Y,W-3,44,{r:6,fill:rgba(c,.3),stroke:c,lw:1.5});if(W>60)txt(x,`${k}`,X+W/2,Y+23,{size:18,font:MONO,align:'center',base:'middle',color:c});X+=W});
+  if(st===2){const bw=30;FMT.forEach(([n,s,e,m],i)=>{const Y=60+i*96,u=eout(S.ts*1.4-i*.15),tot=s+e+m;txt(x,n,40,Y+30,{size:22,font:MONO,weight:600,alpha:u});
+      let X=200;[[s,COL.a5,'segno'],[e,COL.a1,'esponente'],[m,COL.a4,'mantissa']].forEach(([k,c,l])=>{const W=k*bw*u;if(W<1)return;box(x,X,Y,W-3,44,{r:6,fill:rgba(c,.3),stroke:c,lw:1.5});if(W>60)txt(x,`${k}`,X+W/2,Y+23,{size:18,font:MONO,align:'center',base:'middle',color:c});X+=W});
       txt(x,`${tot} bit`,X+16,Y+30,{size:20,font:MONO,color:COL.mu,alpha:u})});
     txt(x,'esponente = range',w-40,480,{size:20,color:COL.a1,align:'right'});txt(x,'mantissa = dettaglio',w-40,510,{size:20,color:COL.a4,align:'right'})}
   // 4 bit + scala per blocco: NVFP4 (hardware Blackwell) e quant GGUF (llama.cpp); griglie FP4 / uniforme / IQ4; Unsloth Dynamic
@@ -990,24 +958,6 @@ C.bits={frame(S){const[x,w,h]=getCV(S.el,'cvBits');const st=S.step;
       [[4,'4 bit'],[6,'6 bit'],[8,'8 bit']].forEach(([b,l],i)=>{const X=LX+i*110;box(x,X,YB+18,14,14,{r:3,fill:rgba(UC[b],.35),stroke:UC[b]});txt(x,l,X+22,YB+31,{size:16,color:UC[b]})});
       txt(x,'(schema illustrativo)',LX+340,YB+31,{size:16,color:COL.mu});
       txt(x,'NVFP4 = formato dei tensor core Blackwell · IQ = i-quant di llama.cpp · UD = ricetta di Unsloth sopra i GGUF, non un formato',40,585,{size:17,color:COL.mu})}}}};
-
-// ripple-carry adder
-C.add={frame(S){const[x,w,h]=getCV(S.el,'cvAdd');const A=0b01101101,B=0b00110111,N=8,cw=120,X0=(w-N*cw)/2,tp=(S.ts*1.6)%(N+4),p=Math.floor(tp),f=tp-p;
-  let c=0;const sum=[],car=[];for(let i=0;i<N;i++){const a=(A>>i)&1,b=(B>>i)&1;sum[i]=a^b^c;car[i]=(a&b)|(c&(a^b));c=car[i]}
-  if(S.step===0){const YC=55;
-    for(let i=0;i<N;i++){const X=X0+(N-1-i)*cw,a=(A>>i)&1,b=(B>>i)&1,done=i<p,act=i===p;
-      // riporto in arrivo dalla colonna a destra (gia' "atterrato")
-      if(i>0&&car[i-1]&&i-1<p){const hot=act;if(hot)box(x,X+cw/2-20,YC-30,40,40,{r:8,fill:rgba(COL.a4,.2),stroke:COL.a4,lw:1.5});txt(x,'1',X+cw/2,YC,{size:hot?30:26,font:MONO,align:'center',color:COL.a4,weight:hot?700:500})}
-      txt(x,a,X+cw/2,110,{size:36,font:MONO,align:'center',color:COL.a3});txt(x,b,X+cw/2,160,{size:36,font:MONO,align:'center',color:COL.a5});
-      box(x,X+14,200,cw-28,110,{r:12,fill:act?rgba(COL.a1,.25):COL.panel,stroke:act?COL.a1:COL.line,lw:act?2.5:1.2});txt(x,'XOR',X+cw/2,240,{size:16,font:MONO,align:'center',color:COL.mu});txt(x,'AND',X+cw/2,280,{size:16,font:MONO,align:'center',color:COL.mu});
-      if(done){txt(x,sum[i],X+cw/2,370,{size:40,font:MONO,align:'center',color:COL.a1});if(car[i]&&i<N-1)arrow(x,X+12,255,X-12,255,COL.a4,1,2.5)}
-      // animazione: il riporto vola dalla porta AND verso la colonna a sinistra, in alto
-      if(act&&car[i]&&i<N-1){const t=eout((f-.25)/.65);if(f>.25){const sx=X+cw/2,sy=280,ex=X-cw/2,ey=YC,px=sx+(ex-sx)*t,py=sy+(ey-sy)*t-Math.sin(Math.PI*t)*40;
-        txt(x,'1',px,py,{size:26+8*Math.sin(Math.PI*t),font:MONO,align:'center',color:COL.a4,weight:700,alpha:Math.min(1,(f-.25)*6)})}}}
-    txt(x,'riporto',X0-30,YC,{size:18,color:COL.a4,align:'right'});
-    txt(x,'A',X0-30,110,{size:24,color:COL.a3,align:'right'});txt(x,'B',X0-30,160,{size:24,color:COL.a5,align:'right'});txt(x,'A+B',X0-30,370,{size:24,color:COL.a1,align:'right'});
-    if(p>=N)txt(x,`${A} + ${B} = ${A+B}`,w/2,450,{size:32,font:MONO,align:'center'});txt(x,'il riporto viaggia da destra a sinistra',w/2,525,{size:20,color:COL.a4,align:'center'})}
-  else{const L=[4,8,16,32],u=eout(S.ts*1.2);txt(x,'porte logiche per un sommatore',80,70,{size:22,color:COL.mu});L.forEach((n,i)=>{const Y=110+i*90;txt(x,`${n} bit`,80,Y+32,{size:22,font:MONO});box(x,200,Y,n*30*u,44,{r:6,fill:rgba(COL.a1,.35),stroke:COL.a1})});txt(x,'cresce come N',w-60,480,{size:28,font:SERIF,style:'italic',align:'right',color:COL.a1})}}};
 
 // shift-and-add multiplier, then O(N) vs O(N^2)
 C.mul={frame(S){const[x,w,h]=getCV(S.el,'cvMul');const N=6,A=0b101101,B=0b110011,cs=50;
@@ -1136,147 +1086,152 @@ C.reuse={frame(S){const[x,w,h]=getCV(S.el,'cvReuse');const cs=92,AX=40,AY=356,BX
   [['letti dalla memoria','12',COL.fg],['utilizzi',String(uses),COL.a4],['riuso medio',`×${(uses/12).toFixed(1)}`,COL.a1]].forEach(([l,v,c],n)=>{
     txt(x,l,SX,SY+n*92,{size:15,font:MONO,color:COL.mu});txt(x,v,SX,SY+n*92+42,{size:38,font:MONO,weight:700,color:c})})}};
 
-// roofline with workloads as vertical lines
-const ROOF={peak:419,bw:[['DRAM 1.8 TB/s',1.8,COL.a2],['L2 ~8 TB/s',8,COL.a4],['L1/shared ~50 TB/s',50,COL.a3]],
-  wl:[['prodotto scalare',.5,1],['GEMV, LLM a batch 1',1,1],['GEMV batch 64',64,2],['GEMM 4096²',1365,3]]};
-C.roof={frame(S){const[x,w,h]=getCV(S.el,'cvRoof');const L=70,R=w-30,T=30,B=h-60,lx=v=>L+(Math.log10(v)+1)/5*(R-L),ly=v=>B-(Math.log10(v)+1)/4*(B-T);
-  box(x,L,T,R-L,B-T,{r:0,fill:'rgba(8,18,36,.6)'});[.1,1,10,100,1000,10000].forEach(v=>{line(x,lx(v),T,lx(v),B,'rgba(241,237,228,.05)');txt(x,v,lx(v),B+22,{size:14,font:MONO,align:'center',color:COL.mu})});
-  [.1,1,10,100,1000].forEach(v=>{line(x,L,ly(v),R,ly(v),'rgba(241,237,228,.05)');txt(x,v,L-8,ly(v)+5,{size:14,font:MONO,align:'right',color:COL.mu})});
-  txt(x,'FLOP / byte',R,B+46,{size:15,align:'right',color:COL.mu});txt(x,'TFLOPS',L,T-10,{size:15,color:COL.mu});
-  ROOF.bw.forEach(([n,bw,c],i)=>{const u=eout(S.tsl*1.2-i*.25);if(u<=0)return;x.strokeStyle=c;x.lineWidth=2.5;x.globalAlpha=u;x.beginPath();x.moveTo(lx(.1),ly(Math.max(.1,bw*.1)));const knee=ROOF.peak/bw;x.lineTo(lx(knee),ly(ROOF.peak));x.lineTo(R,ly(ROOF.peak));x.stroke();x.globalAlpha=1;
-    const pf=[1.2,6,30][i],I0=pf/bw;txt(x,n,lx(I0)-8,ly(pf)-8,{size:15,color:c,align:'right',alpha:u})});
-  txt(x,`picco ~${ROOF.peak} TFLOPS FP16`,lx(.12),ly(ROOF.peak)-10,{size:15,color:COL.a1});
-  x.setLineDash([5,6]);line(x,lx(ROOF.peak/1.8),T,lx(ROOF.peak/1.8),B,COL.a4,1.2,.8);x.setLineDash([]);txt(x,'~233 FLOP/B',lx(ROOF.peak/1.8)+6,B-10,{size:14,color:COL.a4,font:MONO});
-  ROOF.wl.forEach(([n,I,st],i)=>{if(S.step<st)return;const u=eout((S.step===st?S.ts:9)*1.4),yt=ly(Math.min(ROOF.peak,1.8*I)),c=st===3?COL.a1:COL.fg;
-    line(x,lx(I),B,lx(I),lerp(B,T,u),c,2,.55);dot(x,lx(I),yt,7,c,u);txt(x,n,lx(I)+10,st===3?yt+26:yt-12,{size:16,color:c,alpha:u})});
-  if(S.step>=1)txt(x,'memory bound',lx(.15),ly(110),{size:20,color:COL.a2,alpha:.9});if(S.step>=3)txt(x,'compute bound',lx(1500),ly(60),{size:20,color:COL.a1})}};
+// roofline: the same GEMM seen through each memory level, each with its own arithmetic intensity.
+// L2 and L1/shared bandwidths are indicative. Registers: estimate from the read ports FFMA peak needs
+// (4 partitions × 32 lanes × 3 operands × 4 B = 1.5 KB/clk/SM × 170 SM × 2.41 GHz ≈ 630 TB/s).
+// MMA: one mma.m16n8k16 reads 16×16 + 16×8 FP16 operands (768 B) for 4096 FLOP → 5.33 FLOP/B, reuse ×10.7.
+const ROOF={peak:419,reg:419/630,mma:4096/768,bw:[['DRAM','1,8 TB/s',1.8,COL.a2,'233'],['L2','~8 TB/s',8,COL.a4,'52,4'],['L1/shared','~50 TB/s',50,COL.a3,'8,38']]};
+C.roof={frame(S){const[x,w,h]=getCV(S.el,'cvRoof');const L=70,R=w-30,T=72,B=h-20,P=ROOF.peak,
+    lx=v=>L+(Math.log10(v)+2)/6*(R-L),ly=v=>B-(Math.log10(v)+1)/4.3*(B-T),f=v=>String(v).replace('.',','),
+    ang=Math.atan2((B-T)/4.3,(R-L)/6),su=st=>S.step<st?0:eout((S.step===st?S.ts:9)*1.4),YP=ly(P);
+  const along=(s,I,tf,dy,o)=>{x.save();x.translate(lx(I),ly(tf));x.rotate(-ang);txt(x,s,0,dy,o);x.restore()};
+  const roof=(k,c,lw,a)=>{x.save();x.beginPath();x.rect(L,T,R-L,B-T);x.clip();x.strokeStyle=c;x.lineWidth=lw;x.globalAlpha=a;x.beginPath();x.moveTo(L,ly(P*.01/k));x.lineTo(lx(k),YP);x.lineTo(R,YP);x.stroke();x.restore()};
+  box(x,L,T,R-L,B-T,{r:0,fill:'rgba(8,18,36,.6)'});
+  // single x axis, on top
+  line(x,L,T,R,T,COL.mu2,1);
+  [.01,.1,1,10,100,1000,10000].forEach(v=>{line(x,lx(v),T,lx(v),B,'rgba(241,237,228,.05)');line(x,lx(v),T-5,lx(v),T,COL.mu,1.2);txt(x,f(v),lx(v),T-12,{size:14,font:MONO,align:'center',color:COL.mu})});
+  [.1,1,10,100,1000].forEach(v=>{line(x,L,ly(v),R,ly(v),'rgba(241,237,228,.05)');txt(x,f(v),L-8,ly(v)+5,{size:14,font:MONO,align:'right',color:COL.mu})});
+  txt(x,'TFLOPS',L-8,T-40,{size:15,color:COL.mu});txt(x,'FLOP/byte',R,T-40,{size:15,align:'right',color:COL.mu});
+  txt(x,`picco ${P} TFLOPS FP16`,L+8,YP-12,{size:15,color:COL.a1,weight:600});
+  // registers first (closest to the Tensor Cores), then L1, L2, DRAM
+  const ur=eout(S.tsl*1.2);if(ur>0){roof(ROOF.reg,COL.a6,2.5,ur);along('Registri ~630 TB/s',.045,28,22,{size:15,color:COL.a6,weight:600,alpha:ur})}
+  ROOF.bw.forEach(([n,b,bw,c],i)=>{const u=eout(S.tsl*1.2-(i+1)*.25);if(u<=0)return;roof(P/bw,c,2.5,u);
+    const tf=[2.4,10,34][i];along(`${n} ${b}`,tf/bw,tf,-9,{size:15,color:c,weight:600,alpha:u})});
+  // step 1: no operand reuse → 0.5 FLOP/B, 0.9 TFLOPS from DRAM; saturating needs 838 TB/s
+  const u1=su(1);if(u1>0){const X0=lx(.5),Y0=ly(.9);
+    x.save();x.shadowColor=COL.a2;x.shadowBlur=16;dot(x,X0,Y0,7,COL.a2,u1);x.restore();
+    txt(x,'0,9 TFLOPS',X0+22,Y0+24,{size:15,font:MONO,weight:700,color:COL.a2,alpha:u1});
+    txt(x,'0,5 FLOP/B',X0+22,Y0+43,{size:14,font:MONO,color:COL.fg,alpha:u1})}
+  // step 2: saturation points, one per level
+  const u2=su(2);if(u2>0){
+    // the Tensor Core instruction itself already reuses operands: MMA 16×8×16 sits at ×10.7
+    const XM=lx(ROOF.mma);
+    x.globalAlpha=u2;x.fillStyle=COL.bg;x.strokeStyle=COL.a5;x.lineWidth=2.2;x.beginPath();x.arc(XM,T,9,0,Math.PI*2);x.fill();x.stroke();x.globalAlpha=1;
+    dot(x,XM,YP,5,COL.a5,u2);txt(x,'MMA ×10,7',XM-10,T+24,{size:15,font:MONO,weight:700,align:'right',color:COL.a5,alpha:u2})}
+  if(u2>0)[[P/ROOF.reg,COL.a6,'0,67'],...ROOF.bw.map(r=>r.slice(2))].forEach(([bw,c,s],i)=>{const k=P/bw,X=lx(k),u=eout(u2*1.6-i*.3);if(u<=0)return;
+    x.save();x.shadowColor=c;x.shadowBlur=14;dot(x,X,YP,7,c,u);x.restore();
+    txt(x,s,X+6,B-28,{size:16,font:MONO,weight:700,color:c,alpha:u});txt(x,'×'+(k<5?f((2*k).toFixed(1)):Math.round(2*k)),X+6,B-10,{size:13,font:MONO,color:COL.mu,alpha:u})});
+  // step 3: the caches move the DRAM operating point from ×1 to ×466 reuse
+  const u3=su(3);if(u3>0){const t=eout(S.step===3?S.ts*.6:9),I=.5*Math.pow(P/1.8/.5,t);
+    x.save();x.shadowColor=COL.a1;x.shadowBlur=18;x.strokeStyle=COL.a1;x.lineWidth=5;x.globalAlpha=.55;x.beginPath();x.moveTo(lx(.5),ly(.9));x.lineTo(lx(I),ly(1.8*I));x.stroke();x.restore();
+    dot(x,lx(I),ly(1.8*I),8,COL.a1)}}};
 // ===================== 4. SOFTWARE =====================
-// loss going down while the tiny net trains
-C.lin={frame(S){const[x,w,h]=getCV(S.el,'cvLoss');const n=Math.min(200,Math.floor(S.tsl*40)),r=rng(4);box(x,0,0,w,h,{r:12,fill:'rgba(6,14,30,.9)',stroke:COL.line});
-  txt(x,'loss',16,28,{size:15,font:MONO,color:COL.mu});x.strokeStyle=COL.a1;x.lineWidth=2;x.beginPath();
-  for(let i=0;i<n;i++){const v=Math.exp(-i/45)*.85+.08+(r()-.5)*.06*Math.exp(-i/120),px=20+i/200*(w-40),py=h-20-v*(h-60);i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
-  txt(x,`step ${n*5}`,w-16,28,{size:15,font:MONO,color:COL.mu,align:'right'})}};
+// 28×28 arrays rebuilt from last year's screenshots (Muhacademy.key): two MNIST digits, the trained perceptron weights and the
+// 5 first-layer weights of a 2-layer MLP. Digits: bytes 0..255. Weights: byte − 128, zero = the background grey of the imshow plot, scaled to ±127.
+const DIG_HEX={one:'0000000000000000000000000000000006080000000500000000000000000000000000000000000000000000000000030f000208000000000000000000000000000000000000000000170003000600000000000000000000000000000000000000000000020000050509000400000000000000000000000000000000000000000d0028deeebd02000000000000000000000000000000000000000000010971ffffb5050000000000000000000000000000000000000000000064ffecbd0d0200000000000000000000000000000000000000000056e7fbff650c0004000000000000000000000000000c000a0d000800a3ffffc70807000000000000000000000000000000000c000700001cfff0e553000800050000000000000000000000000400000005192683fff3920000001400000000000000000000000000000c0000000685fffcff83000b07000000000000000000000000000000000a011761dffff8e8300d0f000f000000000000000000000000000700020634f9fff8e5300b00000502090000000000000000000000000005000041fffaff8c04000807000b000000000000000000000000000600060adffff2b60800000000010001000000000006010000050301001122affff9ef4e0000000000000000000000000000010100000000000426ffecffb00000000000000000000000000003000005000000010219c0ecfffb8c04000000000000000000000000060000000000070117bcfffffdf50d00000000000000000000000000000202000003040049f3f0f3f36506050000000000000000000000000006040003000000bffff8fe5c000001000000000000000000000000000900000900002ed6f1ffa90b090507000000000000000000000000000a00000b000861fffac1060a00080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
+ zero:'0300000307030003000b000003000003080000030000000200000000000000000000000105000c00100000040002080300040800000000000000020000000102010c0008000006000b0000060702000000000000000103000002030000000c000017000000000b03000004000000000000010100000200000600191b8887bc5954190000030100000000000004000000000000000358f7ecfff9fae3f08824010002020000000000020000030000041bc1fbfdfffffffff0feffd55900000e01000000000000000600001238f6fffdf3fbfff5fffffeffe777070005000000000400000c0d0041bef6fffffbff6d58c7fff7faffea5c000000000000000a01000012a3f8ffebd896802c060816d3fffffcac000f00000000000104050000bbfffe5e380701000600008bf2ffffda3e0000000000050200000b38fcebfd14050205010001020061f9f8f9a60800000000000002000046fffff5190a00000100040a000afff6fa9b00000000000200070c0057e2ffb80003000a050000000900b7fbffde0f000000000005010013e6fff3ff2302000000000908000046f5f2ff0e000000000004030013fbeffff71e010004040e000002002ffffff715000000000600020200adf7fcfa1c0a000008000000080043f9ffff0c00000000000006030058fffbffbc15000f000802100023c8f7fb86040000000000030301000bd3f7f9ffbd4c000004000200a9fffff72f00000000000006000002003bcdfff0ffb628381c202aeff6fbee9d00010000000002010000020a0068effff0fffdf7edfffffaffefff64000100000000010003000007000471fffffffff7f9fdfbfeedfb59000001000000000000090000010d000ea7fff6fdfffffef2fff33c0013000100000000020107000004000e001b3c8ffffffcff95150610000007000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'};
+const WP_HEX='80808080808080807f807f7f7f7f7f7f7f8080807f7f7f808080808080808080808080807f7f7f7f7f7f807f7f7f7f7f7f7f7f7f8080808080808080808080807f7f7f7f7f7f807f7f80807f7f7f7f7f8080808080808080808080807f7f7f7e7e7f7e7e7e7e7e7e7e7f7f7f8080808080808080807f7f7f7f7e7c7b797979787578797b7e7f7f7f808080808080808080807f7f7e79756e6a6868686565686f74797c7f80808080808080807f7f7f7e7971665a53565c605d585658606a747c7f80808080808080807f7e7b72655648444e5d68655a4d464b5668757e7f80807f7e7e7f7e7e7c74685845393d526f827f6b523e39465a6f7c7f7f7f7f7f7f7f7e7c786c5c4838323e608ba59f825d3f33394e66797f7f7f7f7f7f7e7e7b72614f3b30324875adc9b79067463233435f777f7f7f7f7f7f7e7e786a5641322f3a5890cfe2c0916c4d36303e58747f7f7f7f7f7e7f7e736049362e34486caeebeebd8b6b503a303b53717f7f7f7f7f7e7e7c6d563e2f2f3e587fccfbeeb08268523b313b536f7e7f7f7f7e7f7e7a664c342c344b6896e1ffe6a07a654e39323e55707e7f7f7f7e7e7e795d432f2c3d5879adeeffd791735d463534435a727e7f7f7f7e7e7e75583d2b2f46658bbdeff5c28568503c32394961757e807f7f7e7e7e7455392b324d709ac6e9e1ac785642343341536a797f807f7f7e7e7e72553a2b334f759fc4d9c694644535313b4d60727c8080807f7e7e7e73593e2e324b7096b2baa4794f373039485a6c787e807f807f7e7e7e7561483533425d7c8e907e5d41343948596a757c7f8080807f7e7e7e796c58443b3e4b5b676a615043414c5c6a757b7e7f8080807f7e7f7e7c756a5b524c4c4f55595b5a565b656f777c7e7e8080807f7f7e7f7e7e7e79746f68636061686f747374777b7e7e7e7f80808080808080808080807f7e7e7c79797b7e7e7e7e7f7f7f80808080808080808080808080808080808080808081808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080';
+const WH_HEX=['80808080808080808081808081808080818281818181818180808080808080808080808080808080818081808182818282818181808080808080808080808080808080818081818181828282828182818080808080808080808080808080808181828282828282828282828180808080808080808080808080808181828687878c929291928e8782808080808080808080808080807f7f8084898b8d92989a9c9c958b8480808080808080808080807f7f7e7d7e82878c91959b9f9f9a91868180808080808080808080807f7e7d7b7c7f858e92989fa09d93897f7d7f8080808080808080807f7e7e7d7a787a828f98a1a6a195897f7a7b7f80808080808080807f7e7d7d7b7772758297a8b4ae9f8b7e76767b7f80808080808080807f7e7b7b79726d7387a6c2c6b398827471737a7f80808080808080807f7c7a7a766d6a7591bfdbcead8e79716f71787e80808080808080807e7b797771696b7ba3ddeccaa18072717171777d80808080808080807d7a77736c687185c2f7edbc8f7772727172777b80808080808080807b78746f6b6b7798dfffe1a37f7471727275777b808080808080807f7a75716d6a7185b4f0fcca8c78726e717577787b808080808080807f79736f6c6d7b9ccbf0ebae7f756f6d727577787c808080808080807e78726e6d758bb0d3e4cf9b7b726f717476777b7e808080808080807e78726e72809ab9cfd0b6927972727275787a7c7f808080808080807e7875747c8da4bac4baa58d7b757475777a7b7e80808080808080807d7a7a7e8898a6b4b3a89a8c7f787677797b7e7f80808080808080807e7c8086929da4a6a39b93897f7a78797b7e7f7f808080808080808080808589969ea19d968d8b877f7c7b7b7e7f808080808080808080808184878d959c9c978e86878682807e7f7f8080808080808080808080808282848586858482828482808080808080808080808080808080808080808081818081818181808080808080808080808080808080808080808080808080808180808080808080808080808080808080808080808080808181818081818181808080808080808080808080',
+ '808080808080808080808080808080808080808080808080808082808080808080808080808080808080808080808080808080808080828080808080808080808080808080808282808080808080808082808080808080808080808080808080828283828080808080808080808082808080808080808080807d7d7c7c7d797175807f77797d7f7f8080808280808080808080807c777671706e6558576262626874797d80808080808080828080807d77706862615c554b494b424653626d777f8080808080808082807f7a71685b534f4b4b46493f2c2f3f4f5d6e7c80808080808080807f7b756b614e41373b4b51524127212e3f4f667a80808080808080807d776e65543e28253a5f7370533224273140597780808080808080807b74685b462815215187a3976c442f292a3351718080808080808080776d5f4e3112103370aec8a9774e3a2f2b2f486a808080808080807f7665533b1c0d1e4d8fd4e0b077503b352e3142657f8080808080807d7059442812153564b2f1e8ab714e3b372f3544627f8080808080807d674b331c16254879cdfde49b684a3631323b49627f8080808080807b5d3f281b1e35598ee1ffd5895f422e2c35414f677f808080808080795435211c28426aa4e4f6c07a54352228394658717f80808080808077502f1f1f2e4a77addadea66c42241c2b415365778080808080807f75512f1f1f2f4b77a9c7bf8a532c1b213b5262707c8280808080807f74543726242f48739bab976b3f23223751626c77808080808080807f745944332c3141658284715239313d51626b767b808280808080807f7764513f35333a4e625e53453e4654626e777a7f80828080808080807a6e5d4d423b3b40443e404a535e6871777b7d7f80828080808080807f79706559565554504b56677176777a7d807f80808080808080808080807d7976736e6d6e74797d7f7f80808082828082828282808080808082808080808080828282828082828280828282828282828080828080808082808080808282828082828282808282828282828280808080808080808282828282828282828082828282828082828282',
+ '80808080808080807f807f7f7f7f7f807f7f7f7f7f7e7f7f8080808080808080808080807f7f7e7f7f7f7f7f7e7e7e7e7e7e7e7e8080808080808080808080807f7f7f7f7f7f81817e7e7e7e7e7e7e7e8080808080808080808080807f7e7f7f818283827f7e7f7e7e7e7e7e8080808080808080808080807e7b7e7e7e7e796f6f726f6c72797b7b7f808080808080808080807e7a7573727470614d47444249566570797e80808080808080807f7e7a73676365675f4a372d221c25374d60707d80808080808080807f7b75685e5857554837281e10060d1e324a637b7e80807f7e7e7e7e7b786c5f564a443b312a1f1e1709040e1e3557777e807f7f7e7e7f7e7b7063564a3a2b2428373a3a3122150e112247727f807f7f7e7e7e7e7869594c3c22141f3d5c66635944311b0c1137697e7f807f7e7f7e7e73624e3d250e10325c7f887e6c59482d100c2a5f7e7f807f7f7e7e7d6c553d250f0d224b7a9da48e72635037170d22567e7f807f7f7e7e7b63462b1009193d6394b3b39175635338191225527d80807f7e7e7f7a5832150615315073a0bfb58e73624a3119192b547b7f807f7e7e7e794a2107082546627ba9c2b3886e573c251b2234597d7f807f7e7e7e753d12011032536b85a5bdac82624428191e2b42687e80807e7e7e7e70360902173a566c8499ac9f764b2b1818283d57728080807e7e7e7e6e360a04173550657a8792875c311917283d5266798180807e7e7e7d6c3b1509172d4157666c6c6244251f2e425563727e8080807e7e7e7d6c442518182231444b4a4a483d363b4956637079808180807e7e7e7d705336221b1b222b3132363d424a525a6672797d808180807f7e7e7e77624932251c1b1e1e1f2d445661656c757a7b7d808180807f7e7e7e7b746352413b383a383d4c637278787a7b7e7e7e80808080808080807f7e7b756e6966686b70777a7b7e7f808080808081818181808080808080807f807f7f7f818080808081808181818180818181818080808080808080808080808080808081818180808181818181818180808080808080808080808080808080808181808181818081818181',
+ '808080808080808081818181818181818081808080808180808080808080808080808080818181818181818180808081818080808080808080808080808080808181818181828282808181818080808080808080808080808080808081818181828384848281828180808180808080808080808080808080807e808289909088848382828383828181808080808080808080807e7e7a797d8b9a9a90837f7e82878986828180808080808080807f7e7c797470798e9fa39582797980878884818080808080808080817f7e7974706d798fa4aa998374707a828482807f80808080808080807e7c76726f6e798ca6b5a386736c71787d7e81807f808080808080807e7974716f707889aac3b090796d6b6e727b808180808080808080807c77727272727385afcfc09c806d6a696e757d8080808080808080807a747272746f6d82b4dccea2816c65696d72797e808080808080807f79747274716a6981bcead8a67f68616a6f71757c808080808080807e777474726d656781c8f8dea47963616b727274797f8080808080807e7774726f6a616887d3fede9c7462616d747373787f8080808080807e7874706c65606d90daffd9926f62636f757473777f8080808080807e79756f676261749ad8f8ce8c6e646670767473777f8080808080807e7c776f666165799cd0ecc48a6f676a7375747479808080808080807e7e796f666367799bc5debe8b716b6e747474777d808080808080807f7e7d746d69697895bccfb68e7570727474767a7e808080808080807f80817e77716b7590aec1af907c74737476797d7f8080808080808080828384837c7274889eada28d7e7473767a7d7e808080808080808081828587898379767f8b98988b7f77777b7e7e7f8080808080808080818285878987807e838790938e847e7e7e8080808080808080808080808182838383818182858988838281808080808080808080808080808080808081818181828181818181808080808080808080808080808080808080818181818281818181818080808080808080808080808080808080808181808181818180808081808080808080808080',
+ '8080808080808080808080808080808080807f80807f807f80808080808080808080808080807f80808080807f7f807f80807f7f808080808080808080808080808080808081828280808080807f807f8080808080808080808080808080808182838583828182817f807f7f80808080808080808080807f7f7e8083888c87807e8383828383817e7f8080808080808080807f7e7d79797d868d8578717474777d7e7e7e7f808080808080807f7f7e7b77717077858983746966646a707174777e80808080808080807f7d77716e69707d817b6b605a575e626469717b7e80807f7f807f7f7d7974706b64646b7475665c575150565a5e6b7a7e80807f7f7f807e7b77716e695b515b6d7f777064544d4d4f5466777e7f7f7f7f7f807e79746d6b614b42547a9b9c907b61534c484a5d747e7f7f7f7f7f7e7e776f6763533b3d5e8fb8bca1836757514945546f7e7f807f7f7f7f7e746761564338476da1d6d3a9836757544e484f697e807f80807f7f7d6f5f57493b3f5677b8f0dea57d645757504b4f647e7f807f7f7f7f7b67544c42424b6083ccfdd99976615353515051637e7f7f7f7f7e807b604d454349546d90dcffce8c705c4c4e545454667e7f807f7f7f7f795a4642474e5e7a9fdbf5be836953454b54565c707e80807f7f807e7757434249536481a2cddeb07f6048414c575e697780807f7f7f7f7e775a45424954667f9dbac4a274534245576369717b8080807f807e7e76604e495059667b93a6ab916a4f4957676e71777e807f80807f7f7e75645b575b616677859197856d5d5e697071767b7f8080807f7f7f7e776b66616466696f7b83857d6d696a6f74777a7e808080807f7f7f7f7b746d676766636266646f7575767476787b7d7e8080807f7f7f7f7e7e7b7774706f6b696964717e83827b7b7d7e7e7f80808080808080807f807e7a777674747679808280807f7f8080808080808080808080808080807f80807f7f818181808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080'];
+const HEX=s=>Uint8Array.from(s.match(/../g),h=>parseInt(h,16));
+const unW=s=>Float32Array.from(HEX(s),b=>(b-128)/127);
+const DIGIT={one:Float32Array.from(HEX(DIG_HEX.one),b=>b/255),zero:Float32Array.from(HEX(DIG_HEX.zero),b=>b/255)};
+const W_P=unW(WP_HEX),W_H=WH_HEX.map(unW);
+const dot784=(a,b)=>{let s=0;for(let k=0;k<784;k++)s+=a[k]*b[k];return s};
+// rotate / shift / scale a 28×28 digit (bilinear), for the extra rows of the batch
+function warp(a,deg,dx=0,dy=0,sc=1){const o=new Float32Array(784),c=Math.cos(deg*Math.PI/180),s=Math.sin(deg*Math.PI/180),g=(y,x)=>x>=0&&x<28&&y>=0&&y<28?a[y*28+x]:0;
+  for(let i=0;i<28;i++)for(let j=0;j<28;j++){const u=j-13.5-dx,v=i-13.5-dy,X=(c*u+s*v)/sc+13.5,Y=(-s*u+c*v)/sc+13.5,x0=Math.floor(X),y0=Math.floor(Y),fx=X-x0,fy=Y-y0;
+    o[i*28+j]=g(y0,x0)*(1-fx)*(1-fy)+g(y0,x0+1)*fx*(1-fy)+g(y0+1,x0)*(1-fx)*fy+g(y0+1,x0+1)*fx*fy}return o}
+// colour maps → [r,g,b]: digits white on navy, weights blue (−) · navy (0) · orange (+), like the embedding heatmaps
+const lerp3=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*clamp(t)));
+const CM_D=v=>lerp3([10,21,40],[238,244,255],v);
+const CM_W=v=>{const t=Math.sqrt(Math.min(1,Math.abs(v)*1.15));return v>=0?lerp3([18,34,61],[255,122,69],t):lerp3([18,34,61],[166,208,255],t)};
+// a 28×28 array as a tiny offscreen canvas (or a 784×1 strip), drawn scaled up with smoothing off
+function mkImg(a,cm,W=28,H=28){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),d=x.createImageData(W,H);
+  for(let k=0;k<784;k++){const[r,g,b]=cm(a[k]);d.data[k*4]=r;d.data[k*4+1]=g;d.data[k*4+2]=b;d.data[k*4+3]=255}x.putImageData(d,0,0);return c}
+function pix(x,c,X,Y,W,H,alpha=1,sx=0,sy=0,sw=c.width,sh=c.height){if(alpha<=0)return;x.save();x.globalAlpha=alpha;x.imageSmoothingEnabled=false;x.drawImage(c,sx,sy,sw,sh,X,Y,W,H);x.restore()}
+const frameBox=(x,X,Y,W,H,col=COL.line,a=1)=>box(x,X-1,Y-1,W+2,H+2,{r:0,stroke:col,lw:1.5,alpha:a});
+const sgm=z=>1/(1+Math.exp(-z));
+const fmt=(v,d=2)=>(v>=0?'+':'−')+Math.abs(v).toFixed(d);
 
-// MLP, RNN, attention built from Linear blocks
-C.arch={frame(S){const[x,w,h]=getCV(S.el,'cvArch');const pw=420,t=S.t;const lin=(X,Y,l='Linear',c=COL.a1)=>{box(x,X,Y,130,50,{r:10,fill:rgba(c,.15),stroke:c,lw:2});txt(x,l,X+65,Y+26,{size:18,font:MONO,align:'center',base:'middle',color:c})};
-  const flow=(pts,k)=>{const f=(t*.5+k)%1,seg=pts.length-1,i=Math.min(seg-1,Math.floor(f*seg)),u=f*seg-i;dot(x,lerp(pts[i][0],pts[i+1][0],u),lerp(pts[i][1],pts[i+1][1],u),5,COL.a4)};
-  const head=(X,l,s)=>{txt(x,l,X+pw/2,40,{size:26,font:SERIF,align:'center',color:S.step>=s?COL.fg:COL.mu2})};
-  {const X=10;head(X,'MLP: in serie',0);[0,1,2].forEach(i=>{lin(X+145,90+i*120);if(i<2)arrow(x,X+210,140+i*120,X+210,210+i*120,COL.mu,.7)});flow([[X+210,70],[X+210,90],[X+210,450]],0)}
-  if(S.step>=1){const X=10+pw+30,a=eout(S.ts*1.5);x.globalAlpha=a;head(X,'RNN: con uno stato',1);lin(X+145,210);x.globalAlpha=a;
-    x.strokeStyle=COL.a5;x.lineWidth=2;x.beginPath();x.moveTo(X+275,235);x.bezierCurveTo(X+380,235,X+380,120,X+210,120);x.lineTo(X+210,205);x.stroke();arrow(x,X+210,190,X+210,208,COL.a5,a);txt(x,'h',X+372,170,{size:22,font:MONO,color:COL.a5,alpha:a});
-    arrow(x,X+210,330,X+210,262,COL.mu,a*.7);txt(x,'xₜ',X+210,355,{size:20,font:MONO,align:'center',color:COL.mu,alpha:a});x.globalAlpha=1;flow([[X+210,360],[X+210,260],[X+275,235],[X+370,180],[X+210,120],[X+210,210]],.2)}
-  if(S.step>=2){const X=10+2*(pw+30),a=eout(S.ts*1.5);x.globalAlpha=a;head(X,'Attenzione: in parallelo',2);lin(X+40,100,'Linear Q');lin(X+250,100,'Linear K');x.globalAlpha=a;
-    arrow(x,X+105,150,X+190,215,COL.mu,a*.7);arrow(x,X+315,150,X+230,215,COL.mu,a*.7);const cs=18;for(let i=0;i<5;i++)for(let j=0;j<5;j++){x.fillStyle=mix(COL.panel,COL.a1,j<=i?.3+.5*hash(i*5+j):0);x.fillRect(X+165+j*cs,220+i*cs,cs-2,cs-2)}
-    txt(x,'Q · Kᵀ',X+210,330,{size:18,font:MONO,align:'center',color:COL.a1});box(x,X+145,350,130,40,{r:8,fill:COL.panel,stroke:COL.line});txt(x,'softmax',X+210,371,{size:17,align:'center',base:'middle'});
-    lin(X+250,420,'Linear V');arrow(x,X+210,390,X+210,440,COL.mu,a*.7);txt(x,'mix',X+180,470,{size:18,font:MONO,color:COL.a4,align:'right'});x.globalAlpha=1}}};
+// ---- perceptron: p(«1») = σ(w·x + b). The screenshot keeps the shape of w, not its scale: w/8 and b put the two digits at ±4.6
+const PER=(()=>{const WS=1/8,ins=[DIGIT.one,DIGIT.zero,warp(DIGIT.one,12,1,0),warp(DIGIT.zero,-10,0,1),warp(DIGIT.one,-9,-2,0),warp(DIGIT.zero,7,1,-1,.92)];
+  const d=ins.map(a=>dot784(a,W_P)*WS),b=-(d[0]+d[1])/2;
+  return{WS,b,ins,d,z:d.map(v=>v+b),img:ins.map(a=>mkImg(a,CM_D)),strip:ins.map(a=>mkImg(a,CM_D,784,1)),w:mkImg(W_P,CM_W),wStrip:mkImg(W_P,CM_W,784,1),
+    prod:ins.slice(0,2).map(a=>mkImg(a.map((v,k)=>v*W_P[k]),CM_W)),
+    cum:ins.slice(0,2).map(a=>{const c=new Float32Array(785);for(let k=0;k<784;k++)c[k+1]=c[k]+a[k]*W_P[k]*WS;return c})}})();
+C.perc={frame(S){const[x,w,h]=getCV(S.el,'cvPerc');if(S.step<2)percOne(x,w,h,S);else percBatch(x,w,h,S)}};
+function percOne(x,w,h,S){const k=S.step,P=PER,Y=58,Z=280,XI=30,XW=390,XP=750,p=clamp((S.ts-.35)/1.7),n=Math.floor(p*784),r=Math.floor(n/28),c=n%28;
+  const lab=(s,X)=>txt(x,s,X,Y-16,{size:15,font:MONO,color:COL.mu});
+  lab('x · 784 pixel',XI);lab('w · pesi dopo il training',XW);lab('x ⊙ w · pixel per pixel',XP);
+  pix(x,P.img[k],XI,Y,Z,Z);frameBox(x,XI,Y,Z,Z);pix(x,P.w,XW,Y,Z,Z);frameBox(x,XW,Y,Z,Z);
+  box(x,XP,Y,Z,Z,{r:0,fill:'#0c1a30'});pix(x,P.prod[k],XP,Y,Z,r*10,1,0,0,28,r);if(c)pix(x,P.prod[k],XP,Y+r*10,c*10,10,1,0,r,c,1);frameBox(x,XP,Y,Z,Z);
+  dot(x,XI+Z+40,Y+Z/2,6,COL.mu);txt(x,'=',XW+Z+40,Y+Z/2+2,{size:44,align:'center',base:'middle',color:COL.mu});
+  if(p<1)for(const X of[XI,XW,XP])box(x,X+c*10-1,Y+r*10-1,12,12,{r:0,stroke:COL.a4,lw:2});
+  // legend under the weights
+  const ly=Y+Z+22;box(x,XW,ly,14,14,{r:0,fill:COL.a3});txt(x,'peso −',XW+20,ly+12,{size:14,font:MONO,color:COL.mu});box(x,XW+100,ly,14,14,{r:0,fill:COL.a1});txt(x,'peso +',XW+120,ly+12,{size:14,font:MONO,color:COL.mu});
+  txt(x,`${n} / 784 moltiplicazioni`,XP,ly+12,{size:14,font:MONO,color:COL.mu});
+  // right panel: running sum, bias, sigmoid, verdict
+  const RX=1080,s=P.cum[k][n],done=p>=1,z=s+P.b,pr=sgm(z),win=pr>.5;
+  txt(x,'Σ xᵢ · wᵢ',RX,Y+8,{size:15,font:MONO,color:COL.mu});txt(x,fmt(s),RX,Y+52,{size:42,font:MONO,weight:700,color:s>=0?COL.a1:COL.a3});
+  txt(x,'+ b',RX,Y+100,{size:15,font:MONO,color:COL.mu});txt(x,fmt(P.b),RX+50,Y+102,{size:22,font:MONO,color:COL.fg,alpha:.8});
+  const a=done?eout((S.ts-2.05)*2.5):0;
+  txt(x,`σ(${done?fmt(z):'…'}) = p(«1»)`,RX,Y+148,{size:15,font:MONO,color:COL.mu});
+  const BW=220,BY=Y+162;box(x,RX,BY,BW,16,{r:0,fill:'#0c1a30',stroke:COL.line,lw:1});box(x,RX,BY,BW*pr*a,16,{r:0,fill:win?COL.a1:COL.a3});line(x,RX+BW/2,BY-5,RX+BW/2,BY+21,COL.mu,1.5);
+  txt(x,done?(pr*100).toFixed(pr>.99||pr<.01?1:0)+'%':'',RX+BW+12,BY+15,{size:18,font:MONO,color:COL.fg,alpha:a});
+  txt(x,win?'«1»':'«0»',RX-6,Y+292,{size:88,weight:900,color:win?COL.a1:COL.a3,alpha:a});
+  txt(x,win?'cade sui pesi arancioni':'cade sui pesi blu',RX,Y+330,{size:18,color:COL.mu,alpha:a});
+  txt(x,'784 moltiplicazioni e 783 somme: un prodotto scalare, cioè una similarità',w/2,h-14,{size:20,align:'center',color:COL.mu})}
+function percBatch(x,w,h,S){const P=PER,SX=110,SW=784,TX=30,RX=930;
+  txt(x,'wᵀ',SX-14,46,{size:22,font:MONO,weight:700,align:'right',color:COL.a1});pix(x,P.wStrip,SX,24,SW,34);frameBox(x,SX,24,SW,34);
+  txt(x,'784 pesi, una riga',SX+SW+12,46,{size:14,font:MONO,color:COL.mu});
+  txt(x,'X · righe = immagini',SX,82,{size:14,font:MONO,color:COL.mu});txt(x,'σ(X @ w + b)',RX,82,{size:17,font:MONO,color:COL.a4});
+  const g=eout((S.ts-.9)*1.4);
+  P.ins.forEach((_,i)=>{const Y=96+i*62,a=eout(S.ts*2.2-i*.18),z=P.z[i],pr=sgm(z),win=pr>.5;
+    pix(x,P.img[i],TX,Y,52,52,a);frameBox(x,TX,Y,52,52,COL.line,a);pix(x,P.strip[i],SX,Y+6,SW,40,a);frameBox(x,SX,Y+6,SW,40,COL.line,a);
+    if(g>0){x.save();x.globalAlpha=g*.5*(1-g)*4;x.strokeStyle=COL.a4;x.lineWidth=2;x.strokeRect(SX-2,Y+4,SW+4,44);x.restore()}
+    txt(x,fmt(z,1),RX,Y+33,{size:19,font:MONO,color:z>=0?COL.a1:COL.a3,alpha:a});
+    box(x,RX+80,Y+18,230,16,{r:0,fill:'#0c1a30',stroke:COL.line,lw:1,alpha:a});box(x,RX+80,Y+18,230*pr*g,16,{r:0,fill:win?COL.a1:COL.a3,alpha:a});
+    txt(x,win?'«1»':'«0»',RX+330,Y+36,{size:30,weight:900,color:win?COL.a1:COL.a3,alpha:g*a})})}
 
-// next token and the causal mask
-const TOK=['Il','gatto','dorme','sul','divano'];
-C.next={frame(S){const[x,w,h]=getCV(S.el,'cvNext');const tw=150,X0=(w-5*tw)/2;
-  if(S.step===0){TOK.forEach((t,i)=>{const X=X0+i*tw;box(x,X+8,90,tw-16,56,{r:10,fill:COL.panel,stroke:COL.line});txt(x,t,X+tw/2,119,{size:24,align:'center',base:'middle',font:SERIF});
-      const nx=i<4?TOK[i+1]:'?',a=eout(S.tsl*1.4-i*.25);arrow(x,X+tw/2,150,X+tw/2,250,COL.mu,a*.7);box(x,X+8,260,tw-16,56,{r:10,fill:rgba(COL.a1,.15),stroke:COL.a1,lw:2,alpha:a});txt(x,nx,X+tw/2,289,{size:24,align:'center',base:'middle',font:SERIF,color:COL.a1,alpha:a})});
-    box(x,X0-40,175,5*tw+80,50,{r:10,fill:COL.bg,stroke:COL.a1,lw:1.5});txt(x,'f',w/2,201,{size:28,font:SERIF,style:'italic',align:'center',base:'middle',color:COL.a1});
-    txt(x,'ogni posizione prevede quella dopo',w/2,380,{size:22,align:'center',color:COL.mu})}
-  else{const cs=78,X=w/2-2.5*cs+60,Y=80;TOK.forEach((t,i)=>{txt(x,t,X-14,Y+i*cs+cs/2,{size:20,align:'right',base:'middle',font:SERIF});txt(x,t,X+i*cs+cs/2,Y-14,{size:18,align:'center',font:SERIF})});
-    for(let i=0;i<5;i++)for(let j=0;j<5;j++){const ok=j<=i,u=eout(S.ts*2-(i+j)*.08);box(x,X+j*cs+3,Y+i*cs+3,cs-6,cs-6,{r:8,fill:ok?rgba(COL.a1,.3+.4*hash(i*5+j)):'#0c1a30',stroke:ok?COL.a1:COL.line,alpha:u});if(!ok)txt(x,'×',X+j*cs+cs/2,Y+i*cs+cs/2+2,{size:22,align:'center',base:'middle',color:COL.mu2,alpha:u})}
-    txt(x,'i token futuri sono nascosti',w/2+60,Y+5*cs+50,{size:22,align:'center',color:COL.mu})}}};
+// ---- MLP 784 → 5 → 2. Hidden: σ(wⱼ·x / 12) with the real first-layer weights. Output weights: rebuilt as k·(a(«1») − a(«0»)), biases at the midpoint
+const MLPN=(()=>{const xs=[DIGIT.one,DIGIT.zero],act=a=>W_H.map(w=>sgm(dot784(w,a)/12)),A=xs.map(act),K=6;
+  const D=A[0].map((v,j)=>v-A[1][j]),M=A[0].map((v,j)=>(v+A[1][j])/2),V=[D.map(d=>-K*d),D.map(d=>K*d)],c=V.map(v=>-v.reduce((s,q,j)=>s+q*M[j],0));
+  const out=a=>{const z=V.map((v,o)=>v.reduce((s,q,j)=>s+q*a[j],c[o])),m=Math.max(...z),e=z.map(q=>Math.exp(q-m));return e.map(q=>q/(e[0]+e[1]))};
+  return{A,V,P:A.map(out),vmax:Math.max(...V[1].map(Math.abs)),in:[mkImg(DIGIT.one,CM_D),mkImg(DIGIT.zero,CM_D)],th:W_H.map(w=>mkImg(w,CM_W))}})();
+// draws in a 1400×540 box; the recap reuses it scaled down
+function drawMLP(x,t){const M=MLPN,per=4.6,cyc=Math.floor(t/per),p=t%per,sel=cyc%2,A=M.A[sel],P=M.P[sel];
+  const f1=clamp(p/.9),fh=eout((p-.8)/.45),f2=clamp((p-1.25)/.8),fo=eout((p-1.95)/.45),fade=1-clamp((p-(per-.35))/.35);
+  const IX=250,NY=[90,140,190,240,300,350,400,450],TX=520,TS=84,HX=700,HY=[70,170,270,370,470],OX=1010,OY=[170,370];
+  // input image and the 784 input units
+  txt(x,'x',95,178,{size:20,font:MONO,color:COL.mu,align:'center'});pix(x,M.in[sel],20,195,150,150,fade);frameBox(x,20,195,150,150);arrow(x,180,270,222,270,COL.mu,.6,1.5,8);
+  for(let i=0;i<8;i++)for(let j=0;j<5;j++)line(x,IX,NY[i],TX-4,HY[j],COL.a3,1,.1);
+  if(p<.9)for(let i=0;i<8;i++)for(let j=0;j<5;j++)if((i+j)%3===0)dot(x,lerp(IX,TX-4,f1),lerp(NY[i],HY[j],f1),3,COL.a4,.8);
+  NY.forEach(y=>{dot(x,IX,y,8,COL.panel);ring(x,IX,y,8,COL.a3,1.5)});txt(x,'⋮',IX,275,{size:26,align:'center',base:'middle',color:COL.mu});
+  // hidden units: each one's 784 weights drawn as a picture, left of the neuron
+  HY.forEach((y,j)=>{pix(x,M.th[j],TX,y-TS/2,TS,TS);frameBox(x,TX,y-TS/2,TS,TS);line(x,TX+TS,y,HX-30,y,COL.mu,1.5,.6);
+    const a=A[j]*fh*fade;dot(x,HX,y,30,mix(COL.panel,COL.a1,a*.85));ring(x,HX,y,30,a>.05?COL.a1:COL.line,2);
+    if(fh>0)txt(x,A[j].toFixed(2),HX,y+1,{size:15,font:MONO,weight:600,align:'center',base:'middle',color:a>.55?COL.bg:COL.fg,alpha:fh*fade})});
+  // output layer, edges coloured by the sign of the weight
+  HY.forEach((y,j)=>OY.forEach((oy,o)=>{const v=M.V[o][j],c=v>=0?COL.a1:COL.a3;line(x,HX+30,y,OX-40,oy,c,1+3*Math.abs(v)/M.vmax,.18+.45*f2*A[j]*fade);
+    if(f2>0&&f2<1)dot(x,lerp(HX+30,OX-40,f2),lerp(y,oy,f2),3.5,c,A[j])}));
+  OY.forEach((oy,o)=>{const a=P[o]*fo*fade;dot(x,OX,oy,40,mix(COL.panel,COL.a1,a*.85));ring(x,OX,oy,40,a>.05?COL.a1:COL.line,2.5);
+    txt(x,String(o),OX,oy+2,{size:40,weight:900,align:'center',base:'middle',color:a>.55?COL.bg:COL.fg});
+    box(x,OX+60,oy-10,220,20,{r:0,fill:'#0c1a30',stroke:COL.line,lw:1});box(x,OX+60,oy-10,220*P[o]*fo*fade,20,{r:0,fill:COL.a1});
+    txt(x,fo>0?(P[o]*100).toFixed(P[o]>.99||P[o]<.01?1:0)+'%':'',OX+292,oy+7,{size:18,font:MONO,color:COL.fg,alpha:fo*fade})});
+  // layer sizes
+  const tag=(s,X,c=COL.mu)=>txt(x,s,X,528,{size:16,font:MONO,align:'center',color:c});
+  tag('784',IX);tag('5',HX);tag('2',OX);tag('Linear(784, 5)',(IX+HX)/2-40,COL.a1);tag('Linear(5, 2)',(HX+OX)/2,COL.a1)}
+C.mlp={frame(S){const[x]=getCV(S.el,'cvMLP');drawMLP(x,S.tsl)}};
 
-// prefill (GEMM) vs decode (GEMV)
-C.pd={frame(S){const[x,w,h]=getCV(S.el,'cvPD');const half=w/2;
-  const panel=(X,title,sub,col,act,A,ai)=>{txt(x,title,X+half/2,40,{size:30,font:SERIF,align:'center',color:col});txt(x,sub,X+half/2,72,{size:18,align:'center',color:COL.mu});
-    // matrices
-    const mx=X+60;box(x,mx,110,A[0],A[1],{r:6,fill:rgba(COL.a3,.25),stroke:COL.a3});txt(x,'×',mx+A[0]+22,180,{size:28,align:'center',color:COL.mu});box(x,mx+A[0]+44,110,140,140,{r:6,fill:rgba(COL.a4,.25),stroke:COL.a4});
-    txt(x,'=',mx+A[0]+208,180,{size:28,align:'center',color:COL.mu});box(x,mx+A[0]+230,110,140,A[1],{r:6,fill:rgba(COL.a1,.25),stroke:COL.a1});
-    // SM grid
-    const g=8,cs=30,gx=X+half/2-g*cs/2,gy=300;for(let i=0;i<g;i++)for(let j=0;j<g;j++){const id=i*g+j,on=id<act;const b=on?(ai?.25+.75*Math.abs(Math.sin(S.t*6+id)):.15+.25*Math.abs(Math.sin(S.t*1.5+id))):0;box(x,gx+j*cs,gy+i*cs,cs-4,cs-4,{r:4,fill:on?mix(COL.dim,col,b):'#0c1a30',stroke:on?col:COL.line,lw:1})}
-    txt(x,`${act} SM su 64 al lavoro`,X+half/2,gy+g*cs+30,{size:18,align:'center',color:COL.mu})};
-  panel(0,'Prefill · GEMM','tutto il prompt insieme',COL.a1,64,[140,140],1);
-  if(S.step>=1){x.globalAlpha=eout(S.ts*1.4);panel(half,'Decode · GEMV','un token alla volta',COL.a2,8,[140,14],0);x.globalAlpha=1}
-  line(x,half,20,half,h-20,COL.line,1)}};
+// ---- recap: windows onto earlier slides (click = go there), the MLP window is live
+C.recap={init(el){el.querySelectorAll('[data-goto]').forEach(e=>{const k=slides.findIndex(s=>s.dataset.id===e.dataset.goto);
+    e.querySelector('.wb span').textContent=k>=0?'SC '+String(k+1).padStart(2,'0'):'';e.addEventListener('click',()=>{if(k>=0)go(k,slides[k]._max)})})},
+  frame(S){const[x,w,h]=getCV(S.el,'cvRecMLP'),k=w/1400;x.save();x.translate(0,(h-540*k)/2);x.scale(k,k);drawMLP(x,S.t);x.restore()}};
 
-// batching: 1 user vs 64 users on the same weights
-C.batch={frame(S){const[x,w,h]=getCV(S.el,'cvBatch');const W=[w/2-150,120,300,300];
-  box(x,W[0],W[1],W[2],W[3],{r:10,fill:rgba(COL.a4,.18),stroke:COL.a4,lw:2});txt(x,'pesi W',w/2,W[1]+W[3]/2,{size:26,align:'center',base:'middle',color:COL.a4});
-  const users=S.step===0?1:64,u=eout(S.ts*1.4);for(let i=0;i<users;i++){const col=i%8,row=Math.floor(i/8),X=120+col*26,Y=150+row*30,p=(S.t*.6+i*.013)%1;dot(x,X,Y,8,COL.a3,S.step?u:1);
-    if(i%9===0||users===1)arrow(x,X+12,Y,lerp(X+12,W[0]-8,p),lerp(Y,W[1]+W[3]/2,p),COL.a3,.35,1.2,6)}
-  txt(x,users===1?'1 utente: ogni peso letto, usato 1 volta':'64 utenti: ogni peso letto, usato 64 volte',w/2,h-40,{size:24,align:'center',color:users===1?COL.a2:COL.a1});
-  txt(x,users===1?'GEMV':'GEMM',w-120,h/2,{size:40,font:MONO,weight:700,align:'center',color:users===1?COL.a2:COL.a1})}};
-
-// KV cache grows and is re-read every token
-C.kv={frame(S){const[x,w,h]=getCV(S.el,'cvKV');const n=4+Math.floor(S.tsl*1.2)%26,cw=40,X0=60;
-  for(let i=0;i<n;i++){const X=X0+i*cw,cur=i===n-1;box(x,X,80,cw-6,44,{r:6,fill:cur?rgba(COL.a1,.4):COL.panel,stroke:cur?COL.a1:COL.line});
-    box(x,X,170,cw-6,60,{r:6,fill:rgba(COL.a3,.3),stroke:COL.a3,alpha:cur?0:1});box(x,X,240,cw-6,60,{r:6,fill:rgba(COL.a5,.3),stroke:COL.a5,alpha:cur?0:1});
-    if(!cur&&S.step>=0){const p=((S.tsl*1.2)%1);if(Math.abs(p*n-i)<1.2)glow(x,X+17,200,40,rgba(COL.a1,.5))}}
-  txt(x,'token',X0-12,108,{size:16,align:'right',color:COL.mu});txt(x,'K',X0-12,206,{size:22,font:MONO,align:'right',color:COL.a3});txt(x,'V',X0-12,276,{size:22,font:MONO,align:'right',color:COL.a5});
-  txt(x,`KV cache: ${n-1} token · riletta tutta per ogni nuovo token`,X0,360,{size:22,color:COL.fg});
-  if(S.step>=1)txt(x,'la cache cresce col contesto → di nuovo limitati dalla banda',X0,410,{size:22,color:COL.a2,alpha:eout(S.ts)})}};
-
-// N^2 attention, then FlashAttention tiling
-C.flash={frame(S){const[x,w,h]=getCV(S.el,'cvFlash');
-  if(S.step===0){const N=Math.round(lerp(4,40,(Math.sin(S.t*.4-1.57)+1)/2)),cs=Math.min(13,520/N),X0=120,Y0=40;
-    for(let i=0;i<N;i++)for(let j=0;j<N;j++){x.fillStyle=mix(COL.panel,COL.a1,.2+.5*hash(i*41+j));x.fillRect(X0+j*cs,Y0+i*cs,cs-1,cs-1)}
-    txt(x,`N = ${N}`,760,180,{size:40,font:MONO});txt(x,`N² = ${N*N}`,760,240,{size:40,font:MONO,color:COL.a1});txt(x,'a 1 milione di token: 10¹² elementi',760,320,{size:24,color:COL.mu})}
-  else{const T=8,cs=56,X0=80,Y0=60,k=Math.floor(S.ts*2.5)%(T*T),qi=Math.floor(k/T),kj=k%T;
-    for(let i=0;i<T;i++)for(let j=0;j<T;j++){const done=i<qi||(i===qi&&j<kj),act=i===qi&&j===kj;box(x,X0+j*cs,Y0+i*cs,cs-4,cs-4,{r:5,fill:act?rgba(COL.a1,.6):'#0c1a30',stroke:act?COL.a1:COL.line,alpha:act?1:done?.35:.6})}
-    txt(x,'Q',X0-24,Y0+qi*cs+cs/2,{size:20,font:MONO,align:'right',base:'middle',color:COL.a3});txt(x,'K, V',X0+kj*cs+cs/2,Y0-12,{size:18,font:MONO,align:'center',color:COL.a5});
-    box(x,640,90,300,220,{r:14,fill:rgba(COL.a1,.1),stroke:COL.a1,lw:2});txt(x,'shared memory',790,125,{size:20,align:'center',color:COL.a1});box(x,720,160,140,110,{r:8,fill:rgba(COL.a1,.5)});txt(x,'tile',790,220,{size:18,align:'center',base:'middle',color:COL.bg});
-    arrow(x,X0+kj*cs+cs/2,Y0+qi*cs+cs/2,712,215,COL.a1,.6,1.5);box(x,1000,90,260,220,{r:14,fill:COL.panel,stroke:COL.a6,lw:2});txt(x,'O (output)',1130,125,{size:20,align:'center',color:COL.a6});
-    txt(x,'la matrice N×N non va mai in HBM',640,370,{size:24});txt(x,'conti: N² · memoria: N',640,410,{size:24,font:MONO,color:COL.a1})}}};
-
-// MHA -> GQA -> MLA
-C.gqa={frame(S){const[x,w,h]=getCV(S.el,'cvGQA');const rows=[['MHA',8,'8 teste K,V',8],['GQA',2,'2 teste K,V',2],['MLA',0,'un vettore latente',.6]];
-  rows.forEach(([n,kv,lab,sz],r)=>{if(r>S.step)return;const Y=40+r*170,u=eout((r===S.step?S.ts:9)*1.4);x.globalAlpha=u;txt(x,n,60,Y+60,{size:30,font:MONO,weight:700,color:COL.a1});
-    for(let i=0;i<8;i++)box(x,200+i*62,Y+20,50,36,{r:6,fill:rgba(COL.a3,.3),stroke:COL.a3});txt(x,'Q',190,Y+44,{size:16,font:MONO,align:'right',color:COL.a3});
-    if(kv){for(let i=0;i<kv;i++){const W=8/kv*62-12,X=200+i*8/kv*62;box(x,X,Y+80,W,36,{r:6,fill:rgba(COL.a5,.3),stroke:COL.a5})}txt(x,'K,V',190,Y+104,{size:16,font:MONO,align:'right',color:COL.a5})}
-    else{box(x,200+3*62,Y+80,110,36,{r:6,fill:rgba(COL.a4,.35),stroke:COL.a4,lw:2});txt(x,'c',200+3*62+55,Y+99,{size:18,font:MONO,align:'center',base:'middle',color:COL.a4});txt(x,'→ K,V ricostruiti al volo',200+3*62+125,Y+104,{size:16,color:COL.mu})}
-    txt(x,lab,760,Y+60,{size:22});box(x,1020,Y+40,250*sz/8,30,{r:5,fill:rgba(COL.a1,.5),stroke:COL.a1});txt(x,'KV cache',1020,Y+30,{size:14,color:COL.mu});x.globalAlpha=1})}};
-
-// DSA / CSA / HCA
-C.sparse={frame(S){const[x,w,h]=getCV(S.el,'cvSparse');const N=96,cw=12.5,X0=50,r=rng(9),sc=[...Array(N)].map((_,i)=>r()*(i>N-10?1.2:1));
-  const st=S.step,Y=120;txt(x,['DSA · un indicizzatore sceglie i token migliori','CSA · prima comprime 4×, poi sceglie i blocchi','HCA · comprime 128× e li guarda tutti'][st],X0,50,{size:26,font:SERIF});
-  if(st===0){const top=[...sc.keys()].sort((a,b)=>sc[b]-sc[a]).slice(0,16);for(let i=0;i<N;i++){const sel=top.includes(i),bh=sc[i]*120;box(x,X0+i*cw,Y+140-bh,cw-3,bh,{r:2,fill:sel?COL.a1:COL.mu2,alpha:sel?1:.5});box(x,X0+i*cw,Y+170,cw-3,30,{r:3,fill:sel?rgba(COL.a1,.5):COL.panel,stroke:sel?COL.a1:COL.line})}
-    txt(x,'lightning indexer: un punteggio per token',X0,Y+240,{size:20,color:COL.mu});txt(x,'l\'attenzione vera solo sui top-k (2048)',X0,Y+275,{size:20,color:COL.a1})}
-  if(st>=1){const g=st===1?4:N/3,nb=Math.ceil(N/g),bw=cw*g;for(let b=0;b<nb;b++){const s=sc.slice(b*g,b*g+g).reduce((a,c)=>a+c,0)/g,sel=st===2||s>.62;box(x,X0+b*bw,Y+100,bw-4,70,{r:6,fill:sel?rgba(COL.a1,.45):COL.panel,stroke:sel?COL.a1:COL.line,lw:sel?2:1})}
-    for(let i=N-8;i<N;i++)box(x,X0+i*cw,Y+190,cw-3,30,{r:3,fill:rgba(COL.a4,.5),stroke:COL.a4});txt(x,'finestra recente, senza compressione',X0+(N-8)*cw-10,Y+250,{size:18,color:COL.a4,align:'right'});
-    txt(x,st===1?'blocchi da 4 token, selezione come DSA':'blocchi da 128 token, attenzione densa: sono pochi',X0,Y+300,{size:20,color:COL.mu});if(st===2)txt(x,'V4-Pro a 1M token: ~10% della KV cache di V3.2',X0,Y+340,{size:22,color:COL.a1})}}};
-
-// DeltaNet: fixed state vs growing cache, 3:1 hybrid
-C.delta={frame(S){const[x,w,h]=getCV(S.el,'cvDelta');const n=Math.floor(S.tsl*2)%40+1;
-  txt(x,'KV cache: cresce',60,50,{size:24,color:COL.a2});for(let i=0;i<n;i++)box(x,60+(i%20)*24,80+Math.floor(i/20)*30,20,24,{r:3,fill:rgba(COL.a2,.4),stroke:COL.a2});
-  txt(x,'stato DeltaNet: fisso',760,50,{size:24,color:COL.a6});const r=Math.floor(S.t*2);for(let i=0;i<8;i++)for(let j=0;j<8;j++){const v=Math.sin(i*1.3+j*.7+r*.9)*Math.cos(j*.5-r*.4);box(x,760+j*34,80+i*34,30,30,{r:4,fill:mix(COL.panel,COL.a6,(v+1)/2*.8)})}
-  txt(x,'scrive e dimentica con due gate',760,380,{size:18,color:COL.mu});
-  if(S.step>=1){const L='DDDADDDADDDA',u=eout(S.ts*1.4);txt(x,'Qwen3-Next / Qwen3.5: 3 layer DeltaNet ogni layer di attenzione',60,450,{size:20,alpha:u});
-    [...L].forEach((c,i)=>{box(x,60+i*96,475,86,50,{r:8,fill:c==='A'?rgba(COL.a1,.4):rgba(COL.a6,.3),stroke:c==='A'?COL.a1:COL.a6,alpha:u});txt(x,c==='A'?'Attn':'Delta',60+i*96+43,501,{size:16,font:MONO,align:'center',base:'middle',alpha:u})})}}};
-
-// Mixture of Experts
-C.moe={frame(S){const[x,w,h]=getCV(S.el,'cvMoE');const E=16,ew=70,X0=(w-E*ew)/2,tk=Math.floor(S.t*1.2),f=(S.t*1.2)%1,dense=S.step===0;
-  const pick=[Math.floor(hash(tk)*E),Math.floor(hash(tk*7+3)*E)];
-  box(x,w/2-90,60,180,60,{r:30,fill:COL.panel,stroke:COL.a4,lw:2});txt(x,dense?'MLP':'router',w/2,91,{size:22,align:'center',base:'middle',color:COL.a4});
-  dot(x,w/2,lerp(-10,60,Math.min(1,f*3)),9,COL.a3);
-  for(let e=0;e<E;e++){const X=X0+e*ew,on=dense||pick.includes(e),a=on?1:.25;box(x,X+4,240,ew-8,180,{r:10,fill:on?rgba(COL.a1,.3+.3*Math.max(0,1-f*1.5)):COL.panel,stroke:on?COL.a1:COL.line,lw:on?2:1});
-    if(on&&f>.25)arrow(x,w/2,120,X+ew/2,236,COL.a1,(1-f)*.9,1.5,8);txt(x,`E${e+1}`,X+ew/2,330,{size:16,font:MONO,align:'center',color:COL.fg,alpha:a})}
-  txt(x,dense?'dense: tutti i pesi per ogni token':'MoE: 2 esperti su 16 per ogni token',w/2,480,{size:26,align:'center',color:dense?COL.fg:COL.a1});
-  if(!dense)txt(x,'DeepSeek V4-Pro: 1600 miliardi di parametri, 49 miliardi attivi per token',w/2,525,{size:20,align:'center',color:COL.mu})}};
-
-// looped model: same layers, several passes
-C.loop={frame(S){const[x,w,h]=getCV(S.el,'cvLoop');const L=5,X=w/2-150,lh=64,Y0=80,P=S.step>=1?4:1,T=(S.t*.5)%(P+.6),pass=Math.min(P-1,Math.floor(T)),f=T-pass;
-  for(let i=0;i<L;i++)box(x,X,Y0+(L-1-i)*lh,300,lh-12,{r:10,fill:COL.panel,stroke:COL.line});
-  for(let i=0;i<L;i++)txt(x,`layer ${i+1}`,X+150,Y0+(L-1-i)*lh+27,{size:18,align:'center',base:'middle',color:COL.mu});
-  if(T<P){const yy=Y0+L*lh-lerp(0,L*lh,clamp(f));glow(x,X+150,yy,40,rgba(COL.a1,.6));dot(x,X+150,yy,10,COL.a1)}
-  if(P>1){x.strokeStyle=rgba(COL.a1,.5);x.lineWidth=2;x.setLineDash([6,6]);x.beginPath();x.moveTo(X+300,Y0);x.bezierCurveTo(X+450,Y0,X+450,Y0+L*lh,X+300,Y0+L*lh-20);x.stroke();x.setLineDash([])}
-  txt(x,P>1?`passaggio ${Math.min(pass+1,P)} / ${P}`:'un passaggio per token',60,Y0+150,{size:28,font:MONO,color:COL.a1});
-  if(P>1)txt(x,'stessi pesi, più calcolo per byte letto',60,Y0+200,{size:22,color:COL.mu});
-  txt(x,'token',X+150,Y0+L*lh+40,{size:18,align:'center',color:COL.mu})}};
-
-// 8 GPUs, ring vs tree all-reduce
-C.ring={frame(S){const[x,w,h]=getCV(S.el,'cvRing');const cx=330,cy=h/2,R=210,pos=i=>[cx+Math.cos(i/8*Math.PI*2-Math.PI/2)*R,cy+Math.sin(i/8*Math.PI*2-Math.PI/2)*R];
-  for(let i=0;i<8;i++){const[a,b]=pos(i);box(x,a-46,b-30,92,60,{r:10,fill:COL.panel,stroke:COL.a4,lw:1.5});txt(x,`GPU ${i}`,a,b+1,{size:17,font:MONO,align:'center',base:'middle'})}
-  if(S.step===0){const st=Math.floor(S.ts*1.4)%15,f=(S.ts*1.4)%1;txt(x,st<7?'reduce-scatter':st<14?'all-gather':'',cx,cy-10,{size:20,align:'center',color:COL.mu});txt(x,st<14?`passo ${st+1} / 14`:'fatto',cx,cy+22,{size:22,font:MONO,align:'center',color:COL.a1});
-    if(st<14)for(let i=0;i<8;i++){const[a,b]=pos(i),[c,d]=pos((i+1)%8);arrow(x,lerp(a,c,.25),lerp(b,d,.25),lerp(a,c,.75),lerp(b,d,.75),COL.a1,.35,1.5,8);dot(x,lerp(a,c,.25+f*.5),lerp(b,d,.25+f*.5),7,COL.a1)}}
-  else{const R3=[[[1,0],[3,2],[5,4],[7,6]],[[2,0],[6,4]],[[4,0]]],rounds=[...R3,...R3.slice().reverse().map(r=>r.map(([s,d])=>[d,s]))],st=Math.floor(S.ts*1.1)%7,f=(S.ts*1.1)%1;
-    txt(x,st<3?'reduce':st<6?'broadcast':'fatto',cx,cy-10,{size:20,align:'center',color:COL.mu});txt(x,st<6?`round ${st+1} / 6`:'',cx,cy+22,{size:22,font:MONO,align:'center',color:COL.a1});
-    if(st<6)for(const[s,d]of rounds[st]){const[a,b]=pos(s),[c,e]=pos(d);arrow(x,a,b,c,e,COL.a3,.35,1.5,8);dot(x,lerp(a,c,f),lerp(b,e,f),8,COL.a3)}}}};
-C.tf={frame(S){S.el.querySelector('#tfl').classList.toggle('hl',S.step>=1)}};
 // ===================== ENGINE =====================
 drawGrid();
 // the same grid, extended 600px around the slide, for slides while they zoom (see .slide.zooming::before)
@@ -1284,7 +1239,7 @@ drawGrid();
   for(let i=-P;i<=1600+P;i+=40){x.strokeStyle=(i%200+200)%200===0?'rgba(166,208,255,.085)':'rgba(166,208,255,.035)';x.beginPath();x.moveTo(i+P+.5,0);x.lineTo(i+P+.5,c.height);x.stroke()}
   for(let j=-P;j<=900+P;j+=40){x.strokeStyle=(j%200+200)%200===0?'rgba(166,208,255,.085)':'rgba(166,208,255,.035)';x.beginPath();x.moveTo(0,j+P+.5);x.lineTo(c.width,j+P+.5);x.stroke()}
   document.getElementById('stage').style.setProperty('--gridimg',`url(${c.toDataURL()})`)})();
-const stage=document.getElementById('stage'),slides=[...document.querySelectorAll('.slide')];
+const stage=document.getElementById('stage'),slides=[...document.querySelectorAll('.slide:not([data-off])')];
 slides.forEach(s=>{const fr=[...s.querySelectorAll('[data-step]')].map(e=>+e.dataset.step);s._max=Math.max(+(s.dataset.steps||0),0,...fr);try{C[s.dataset.id]?.init?.(s)}catch(e){console.error(e)}});
 let cur=0,step=0,tStep=0,tSlide=0;const now=()=>performance.now()/1000;
 const ruler=document.getElementById('ruler'),mark=document.getElementById('mark'),mark2=document.getElementById('mark2'),mm=document.getElementById('mm');
@@ -1302,8 +1257,18 @@ function maybePlay(f){if(f.dataset.play===undefined||f.dataset.on!=='1'||f.datas
 document.querySelectorAll('.demo iframe[data-src]').forEach(f=>f.addEventListener('load',()=>{if(f.dataset.on!=='1')return;let d,w;try{d=f.contentDocument;w=f.contentWindow}catch(e){return}
   if(!d||!d.head||d.URL==='about:blank')return;
   if(f.dataset.src.includes('nvidia-magic-1')){const st=d.createElement('style');st.textContent='.scene-switch,.hint,.back-link,#hud a.home{display:none!important}';d.head.appendChild(st)}
+  if(f.dataset.src.includes('transformer-observatory'))fitDemo(d,w,'main','.workspace');
   w.addEventListener('keydown',e=>{if(!FWD.includes(e.key))return;e.preventDefault();e.stopImmediatePropagation();f.blur();window.focus();onKey({key:e.key,target:document.body,preventDefault(){}})},true);
   maybePlay(f)}));
+// scale a demo laid out at its natural size so that `box` fills the iframe (centred, aspect kept); `host` gets the transform.
+// Refits when the content changes size (prefill/decode, context) — the transform itself doesn't change layout, so no loop.
+function fitDemo(d,w,host,box){const h=d.querySelector(host),b=d.querySelector(box);if(!h||!b)return;
+  const st=d.createElement('style');st.textContent='html,body{overflow:hidden!important;height:100%}';d.head.appendChild(st);
+  const fit=()=>{h.style.transform='';h.style.transformOrigin='0 0';const W=w.innerWidth,H=w.innerHeight,hr=h.getBoundingClientRect(),br=b.getBoundingClientRect();
+    if(!br.width||!br.height)return;const s=Math.min(W*.97/br.width,H*.97/br.height);
+    const tx=(W-s*br.width)/2-hr.left-s*(br.left-hr.left),ty=(H-s*br.height)/2-hr.top-s*(br.top-hr.top);
+    h.style.transform=`translate(${tx}px,${ty}px) scale(${s})`};
+  fit();new w.ResizeObserver(fit).observe(b);w.addEventListener('resize',fit)}
 
 // ===================== LENS + ZOOM =====================
 // lens geometry in stage px (1600x900): PHY SER+DES, and the big one over GDDR7 … L2
@@ -1311,8 +1276,8 @@ document.querySelectorAll('.demo iframe[data-src]').forEach(f=>f.addEventListene
 const LENS={phy:{cx:420,cy:505,r:188,a:45,mag:1.3},mem:{cx:451,cy:503,r:408,a:22,mag:1},sm:{cx:1156,cy:503,r:340,a:140,mag:1}};
 // [outer slide, inner slide, lens]: outer→inner zooms in through the lens, inner→outer zooms back out
 // mem3: zooms back out of the compare demo through the DRAM/L2 lens, then the lens slides over to the SM side and zooms into it
-const ZPAIRS=[['mem','lines','phy'],['mem2','pam','phy'],['mem2','dec','mem'],['mem3','cmp','mem'],['mem3','smr','sm']];
-const lensOf=(id,st)=>id==='mem'?(st>=5?'phy':null):id==='mem2'?(st>=1?'mem':'phy'):id==='mem3'?(st>=1?'sm':'mem'):null;
+const ZPAIRS=[['mem','lines','phy'],['mem2','pam','phy'],['mem2','lines','phy'],['mem2','dec','mem'],['memdec','dec','mem'],['mem3','cmp','mem'],['mem3','smr','sm']];
+const lensOf=(id,st)=>id==='memdec'?(st>=1?null:'mem'):id==='mem'?(st>=1?'phy':null):id==='mem2'?(st>=1?'mem':'phy'):id==='mem3'?(st>=2?'sm':'mem'):null;
 const lensEl=document.getElementById('lens'),lensCv=lensEl.querySelector('canvas'),lensParts=[...lensEl.children];
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lensShown=null,ZM=null;
@@ -1377,8 +1342,8 @@ function endZoom(){if(!ZM)return;const{outer,inner,demos}=ZM;ZM=null;demos.forEa
   lensParts.forEach(e=>setS(e,'opacity',''));lensEl.classList.remove('zoom');setS(lensEl,'transform','');setLens(lensOf(slides[cur].dataset.id,step),true);
   slides[cur].querySelectorAll('.demo iframe[data-play]').forEach(maybePlay);scheduleDemos()}
 function go(i,st){i=clamp(i,0,slides.length-1);endZoom();const changed=i!==cur||!slides[i].classList.contains('active');
-  const from=slides[cur],fromStep=step;
-  if(i!==cur){slides[cur].classList.remove('active','enter');C[slides[cur].dataset.id]?.leave?.(slides[cur])}
+  const from=slides[cur],fromStep=step,back=i<cur;
+  if(i!==cur){slides[cur].classList.remove('active','enter');C[slides[cur].dataset.id]?.leave?.(slides[cur]);if(slides[cur]._vid){slides[cur]._vid.pause();slides[cur]._vid._tgt=null}}
 
   slides[i].querySelectorAll('.demo iframe[data-auto]').forEach(f=>{if(f.dataset.on!=='1')setDemo(f,true)});
   cur=i;const s=slides[i];step=clamp(st,0,s._max);tStep=now();
@@ -1387,6 +1352,7 @@ function go(i,st){i=clamp(i,0,slides.length-1);endZoom();const changed=i!==cur||
     }
   s.querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('on',step>=+e.dataset.step));
   s.querySelectorAll('[data-only]').forEach(e=>e.classList.toggle('on',step===+e.dataset.only));
+  if(s._vid)vidGo(s._vid,step,changed,back);
   const sc=s.dataset.scale;mark.style.opacity=sc===undefined?0:1;if(sc!==undefined)mark.style.top=rpos(+sc)+'%';
   ruler.style.opacity=s.classList.contains('divider')||s.dataset.noruler!==undefined?.25:1;
   const also=(s.dataset.scaleAlso||'').split(/[\s,]+/).filter(Boolean);mark2.style.opacity=also.length?1:0;if(also.length)mark2.style.top=rpos(+also[0])+'%';
@@ -1404,6 +1370,26 @@ function go(i,st){i=clamp(i,0,slides.length-1);endZoom();const changed=i!==cur||
   const zoomed=changed&&from!==s&&startZoom(from,fromStep,s,step);
   if(!zoomed){setLens(lensOf(s.dataset.id,step),changed);s.querySelectorAll('.demo iframe[data-play]').forEach(maybePlay)}
   scheduleDemos()}
+// Video slides play as one continuous video that pauses by itself at a few holds (data-stops), never cutting mid-motion.
+// Each stop is "t" or "t>r": pause at t; on → resume from r, skipping the rest of a static hold (the frames between are identical).
+// After the last stop it plays to data-end, or to the end. Pressing → before a stop is reached just moves the target on: no seek, no cut.
+// Going back (← or arriving from the next slide) shows that step's paused frame. P or a click pauses / resumes, never past the current stop.
+function vidAt(v,t){try{v.currentTime=t}catch(e){}}
+function vidStops(v){return v._stops||(v._stops=(v.dataset.stops||'').split(',').filter(Boolean).map(x=>{const[a,b]=x.split('>').map(Number);return{at:a,from:isNaN(b)?a:b}}))}
+function vidGo(v,st,entered,back){const stops=vidStops(v),end=+v.dataset.end||null,prevSt=v._st??0,
+    tgt=st<stops.length?stops[st].at:end;v._tgt=tgt;v._st=st;
+  if(!v.getAttribute('src'))v.src=v.dataset.src;
+  if(back||(!entered&&st<prevSt)){vidAt(v,tgt??Math.max(0,(v.duration||0)-.05));v.pause();return}
+  if(entered)vidAt(v,0);
+  else if(st>0){const p=stops[st-1];if(v.currentTime>=p.at-.05&&v.currentTime<p.from)vidAt(v,p.from)}
+  v.play().catch(()=>{})}
+// The talk's local server (run.sh, python http.server) ignores Range requests, and Chrome cannot seek in a video streamed without them.
+// So each video is fetched whole, one after the other, and played from a blob. Over file:// the fetch fails and the plain file is used (seeking works there).
+function vidLoad(){let p=Promise.resolve();slides.forEach(s=>{const v=s._vid;if(!v)return;p=p.then(()=>fetch(v.dataset.src).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()})
+  .then(b=>{const t=v.currentTime,on=!v.paused;v.src=URL.createObjectURL(b);if(t)vidAt(v,t);if(on)v.play().catch(()=>{})})
+  .catch(()=>{if(!v.getAttribute('src'))v.src=v.dataset.src}))})}
+function vidToggle(v){if(!v)return;if(!v.paused){v.pause();return}if(v._tgt!=null&&v.currentTime>=v._tgt-.05)return;if(v.ended)return;v.play().catch(()=>{})}
+slides.forEach(s=>{const v=s.querySelector('video.vid');if(v){s._vid=v;v.addEventListener('click',()=>vidToggle(v))}});
 function next(){const s=slides[cur];if(step<s._max)go(cur,step+1);else if(cur<slides.length-1)go(cur+1,0)}
 function prev(){if(step>0)go(cur,step-1);else if(cur>0)go(cur-1,slides[cur-1]._max)}
 function onKey(e){if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))e.preventDefault();
@@ -1412,17 +1398,22 @@ function onKey(e){if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter')
   else if(e.key==='Home')go(0,0);else if(e.key==='End')go(slides.length-1,0);
   else if((e.key==='d'||e.key==='D')){const f=slides[cur].querySelector('.demo iframe[data-src]');if(f)setDemo(f,f.dataset.on!=='1')}
   else if(e.key==='n'||e.key==='N')document.getElementById('notes').classList.toggle('show');
-  else if(e.key==='f'||e.key==='F'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(err){}}}
+  else if(e.key==='p'||e.key==='P')vidToggle(slides[cur]._vid);
+  else if(e.key==='f'||e.key==='F')toggleFull()}
+function toggleFull(){const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);
+  else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}}catch(err){}}
 addEventListener('keydown',onKey);
-document.getElementById('nNext').onclick=e=>{e.currentTarget.blur();next()};document.getElementById('nPrev').onclick=e=>{e.currentTarget.blur();prev()};
+document.getElementById('nNext').onclick=e=>{e.currentTarget.blur();next()};document.getElementById('nFull').onclick=e=>{e.currentTarget.blur();toggleFull()};document.getElementById('nPrev').onclick=e=>{e.currentTarget.blur();prev()};
 let tx0=null;addEventListener('touchstart',e=>tx0=e.touches[0].clientX,{passive:true});addEventListener('touchend',e=>{if(tx0===null)return;const dx=e.changedTouches[0].clientX-tx0;if(Math.abs(dx)>60)dx<0?next():prev();tx0=null});
 function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
 addEventListener('resize',fit);fit();
 const m=location.hash.match(/^#s(\d+)(?:-(\d+))?/);go(m?+m[1]-1:0,m&&m[2]?+m[2]:0);
+setTimeout(vidLoad,1200);
 function loop(ms){const t=ms/1000,s=slides[cur],c=C[s.dataset.id];
   if(ZM){const o=ZM.other,os=ZM.otherStep;zoomTick();
     const co=C[o.dataset.id];if(ZM&&o!==s&&co&&co.frame){try{co.frame({el:o,step:os,t,ts:9,tsl:9})}catch(err){console.error(o.dataset.id,err)}}}
   if(c&&c.frame){try{c.frame({el:s,step,t,ts:now()-tStep,tsl:now()-tSlide})}catch(err){console.error(s.dataset.id,err)}}
+  const v=s._vid;if(v&&v._tgt!=null&&!v.paused&&v.currentTime>=v._tgt)v.pause();
   drawLensLive();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 

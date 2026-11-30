@@ -21,7 +21,7 @@ const MODES = {
   leaf: { label: "mdbr-leaf-ir (RAG)", spaces: ["leaf"] },
 };
 const LEGACY_MODES = { qwen: "table", compare: "table-leaf" };
-const DEFAULT_MODE = "all";
+const DEFAULT_MODE = "leaf";
 
 // ?embed: compact layout for an iframe (e.g. a slide). Always starts from the example
 // given by ?preset= (default: the page default) and the view given by ?mode=, ignoring

@@ -2,7 +2,7 @@
 
 Two browser-based projects for exploring the mechanics of transformer inference.
 
-- [Inside the Transformer](transformer-observatory/) — animated MLA and Mixture-of-Experts decoder with aligned Python pseudocode and analytical costs.
+- [Inside the Transformer](transformer-observatory/) — animated standard self-attention and Mixture-of-Experts decoder with aligned Python pseudocode and analytical costs.
 - [Inside Llama](llama-observatory/) — Llama 3.2 1B Instruct with per-operation CUDA profiles across prefill and decode, plus [interactive KV-cache quantization charts](llama-observatory/kv-analysis.html).
 
 Serve this directory with Python 3:
